@@ -4,6 +4,7 @@
   "description.wurst.setting.aimassist.aim_at": "What point in the target's hitbox AimAssist should aim at.",
   "description.wurst.setting.aimassist.ignore_mouse_input": "Ignores some of your mouse input while AimAssist is aiming. This makes it harder for you to accidentally aim away from the target.",
   "description.wurst.setting.aimassist.check_line_of_sight": "Won't aim at entities behind blocks.",
+  "description.wurst.setting.aimassist.only_aim_with_weapon_in_hand": "Only aims at entities while you're holding a weapon (sword, axe, mace, spear or trident) in your main hand.",
   "description.wurst.setting.aimassist.aim_while_blocking": "Keeps aiming at entities while you're blocking with a shield or using items.",
   "description.wurst.hack.airbreak": "Mines blocks as fast in the air as on the ground.\n\nDoesn't work while gliding with an elytra, or once you've fallen far enough to take fall damage.",
   "description.wurst.hack.airjump": "Lets you jump again while you are in the air, as often as you want. Press jump mid-air to jump.",
