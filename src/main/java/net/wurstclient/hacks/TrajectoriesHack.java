@@ -9,16 +9,24 @@ package net.wurstclient.hacks;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -34,10 +42,38 @@ import net.wurstclient.util.BlockUtils;
 import net.wurstclient.util.EntityUtils;
 import net.wurstclient.util.RenderUtils;
 
+/**
+ * Shows where the item in your hand would land if you shot or threw it now.
+ *
+ * <p>
+ * Simulates the projectile tick by tick, the same way vanilla does
+ * (checked against Minecraft 26.2):
+ * <ul>
+ * <li>Where it starts: at the center of your body, 0.1 below your eyes (wind
+ * charges at your eyes, crossbow fireworks 0.15 below, fishing hooks 0.3 in
+ * front at your eyes). The line still starts at your hand and joins the
+ * real path over the first few ticks.</li>
+ * <li>How fast and where it goes: each item's own power and pitch offset.
+ * Bows, tridents and thrown items also get your movement from the last
+ * tick (only horizontally while you're on the ground). Crossbows and
+ * fishing rods don't.</li>
+ * <li>How it moves: arrows and tridents move, then slow down, then fall.
+ * Thrown items fall, then slow down, then move. Fishing hooks fall, move,
+ * then slow down a lot. Wind charges and crossbow fireworks fly straight.
+ * Water slows most of them down more.</li>
+ * </ul>
+ * The only thing it can't know is the small random spread that the server
+ * adds to every shot (up to about 1 degree).
+ */
 @SearchTags({"ArrowTrajectories", "ArrowPrediction", "aim assist",
 	"arrow trajectories", "bow trajectories"})
 public final class TrajectoriesHack extends Hack implements RenderListener
 {
+	private static final int MAX_TICKS = 400;
+	
+	// over how many ticks the line moves from your hand to the real path
+	private static final int HAND_BLEND_TICKS = 5;
+	
 	private final ColorSetting missColor = new ColorSetting("Miss Color",
 		"Color of the trajectory when it doesn't hit anything.", Color.GRAY);
 	
@@ -73,188 +109,306 @@ public final class TrajectoriesHack extends Hack implements RenderListener
 	@Override
 	public void onRender(PoseStack matrixStack, float partialTicks)
 	{
-		Trajectory trajectory = getTrajectory(partialTicks);
-		if(trajectory.isEmpty())
+		Shot shot = getShot(partialTicks);
+		if(shot == null)
 			return;
 		
+		Trajectory trajectory = simulate(shot);
 		ColorSetting color = getColor(trajectory);
 		int lineColor = color.getColorI(0xC0);
 		int quadColor = color.getColorI(0x40);
 		
 		AABB endBox = trajectory.getEndBox();
-		ArrayList<Vec3> path = trajectory.path();
-		
 		RenderUtils.drawSolidBox(matrixStack, endBox, quadColor, false);
 		RenderUtils.drawOutlinedBox(matrixStack, endBox, lineColor, false);
 		
-		RenderUtils.drawCurvedLine(matrixStack, path, lineColor, false);
+		RenderUtils.drawCurvedLine(matrixStack,
+			startAtHand(trajectory.path(), shot.handOffset()), lineColor,
+			false);
 	}
 	
-	private Trajectory getTrajectory(float partialTicks)
+	/**
+	 * Moves the start of the path to your hand, then back onto the real path
+	 * over the first few ticks, so the line comes out of the item.
+	 */
+	private ArrayList<Vec3> startAtHand(List<Vec3> path, Vec3 handOffset)
 	{
-		LocalPlayer player = MC.player;
-		ArrayList<Vec3> path = new ArrayList<>();
-		HitResult.Type type = HitResult.Type.MISS;
-		
-		// Find the hand with a throwable item
-		InteractionHand hand = InteractionHand.MAIN_HAND;
-		ItemStack stack = player.getMainHandItem();
-		if(!isThrowable(stack))
+		ArrayList<Vec3> line = new ArrayList<>(path.size());
+		for(int i = 0; i < path.size(); i++)
 		{
-			hand = InteractionHand.OFF_HAND;
-			stack = player.getOffhandItem();
-			
-			// If neither hand has a throwable item, return empty path
-			if(!isThrowable(stack))
-				return new Trajectory(path, type);
+			double blend = Math.max(0, 1 - i / (double)HAND_BLEND_TICKS);
+			line.add(path.get(i).add(handOffset.scale(blend)));
 		}
 		
-		// Calculate item-specific values
-		Item item = stack.getItem();
-		double throwPower = getThrowPower(item);
-		double gravity = getProjectileGravity(item);
-		Fluid fluidHandling = getFluidHandling(item);
+		return line;
+	}
+	
+	/**
+	 * What the item in your hand would shoot right now, or null if it can't
+	 * shoot anything.
+	 */
+	public Shot getShot(float partialTicks)
+	{
+		LocalPlayer player = MC.player;
+		if(player == null)
+			return null;
 		
-		// Prepare yaw and pitch
-		double yaw = Math.toRadians(player.getYRot());
-		double pitch = Math.toRadians(player.getXRot());
-		
-		// Calculate starting position
-		Vec3 arrowPos = EntityUtils.getLerpedPos(player, partialTicks)
-			.add(getHandOffset(hand, yaw));
-		
-		// Calculate starting motion
-		Vec3 arrowMotion = getStartingMotion(yaw, pitch, throwPower);
-		
-		// Build the path
-		for(int i = 0; i < 1000; i++)
+		for(InteractionHand hand : InteractionHand.values())
 		{
-			// Add to path
-			path.add(arrowPos);
+			Shot shot = getShot(player, hand, partialTicks);
+			if(shot != null)
+				return shot;
+		}
+		
+		return null;
+	}
+	
+	private Shot getShot(LocalPlayer player, InteractionHand hand,
+		float partialTicks)
+	{
+		ItemStack stack = player.getItemInHand(hand);
+		if(stack.isEmpty())
+			return null;
+		
+		Item item = stack.getItem();
+		Vec3 feet = EntityUtils.getLerpedPos(player, partialTicks);
+		Vec3 eyes = feet.add(0, player.getEyeHeight(), 0);
+		Vec3 arrowStart = eyes.add(0, -0.1, 0);
+		Vec3 hand3d = getHandOffset(player, hand);
+		float xRot = player.getXRot();
+		float yRot = player.getYRot();
+		
+		if(item instanceof BowItem)
+		{
+			if(player.getProjectile(stack).isEmpty())
+				return null;
 			
-			// Apply motion
-			arrowPos = arrowPos.add(arrowMotion.scale(0.1));
-			
-			// Apply air friction
-			arrowMotion = arrowMotion.scale(0.999);
-			
-			// Apply gravity
-			arrowMotion = arrowMotion.add(0, -gravity * 0.1, 0);
-			
-			Vec3 lastPos = path.size() > 1 ? path.get(path.size() - 2)
-				: player.getEyePosition();
-			
-			// Check for block collision
-			BlockHitResult bResult =
-				BlockUtils.raycast(lastPos, arrowPos, fluidHandling);
-			if(bResult.getType() != HitResult.Type.MISS)
+			// full power until you start drawing it
+			float pow = 1;
+			if(player.isUsingItem() && player.getUsedItemHand() == hand)
 			{
-				// Replace last pos with the collision point
+				pow = BowItem.getPowerForTime(player.getTicksUsingItem());
+				if(pow < 0.1F)
+					return null;
+			}
+			
+			Vec3 velocity = fromRotation(player, xRot, yRot, 0, pow * 3);
+			return new Shot(arrowStart, velocity, Physics.ARROW, MAX_TICKS,
+				hand3d);
+		}
+		
+		if(item instanceof CrossbowItem)
+			return getCrossbowShot(player, stack, eyes, hand3d);
+		
+		if(item instanceof TridentItem)
+		{
+			// riptide launches you instead of the trident
+			if(EnchantmentHelper.getTridentSpinAttackStrength(stack,
+				player) > 0)
+				return null;
+			
+			Vec3 velocity = fromRotation(player, xRot, yRot, 0, 2.5F);
+			return new Shot(arrowStart, velocity, Physics.TRIDENT, MAX_TICKS,
+				hand3d);
+		}
+		
+		if(item instanceof SnowballItem || item instanceof EggItem
+			|| item instanceof EnderpearlItem)
+		{
+			Vec3 velocity = fromRotation(player, xRot, yRot, 0, 1.5F);
+			return new Shot(arrowStart, velocity, Physics.THROWABLE, MAX_TICKS,
+				hand3d);
+		}
+		
+		if(item instanceof ThrowablePotionItem)
+		{
+			Vec3 velocity = fromRotation(player, xRot, yRot, -20, 0.5F);
+			return new Shot(arrowStart, velocity, Physics.POTION, MAX_TICKS,
+				hand3d);
+		}
+		
+		if(item instanceof ExperienceBottleItem)
+		{
+			Vec3 velocity = fromRotation(player, xRot, yRot, -20, 0.7F);
+			return new Shot(arrowStart, velocity, Physics.EXPERIENCE_BOTTLE,
+				MAX_TICKS, hand3d);
+		}
+		
+		if(item instanceof WindChargeItem)
+		{
+			Vec3 velocity = fromRotation(player, xRot, yRot, 0, 1.5F);
+			return new Shot(eyes, velocity, Physics.STRAIGHT, MAX_TICKS,
+				hand3d.add(0, -0.1, 0));
+		}
+		
+		// (using it with the hook already out reels it in)
+		if(item instanceof FishingRodItem && player.fishing == null)
+			return getFishingHookShot(player, eyes, hand3d);
+		
+		return null;
+	}
+	
+	/**
+	 * A crossbow shoots straight where you're looking, at a fixed power and
+	 * without your movement. Shows the loaded shot, or the one that it will
+	 * have once loaded (nothing if you have no ammo).
+	 */
+	private Shot getCrossbowShot(LocalPlayer player, ItemStack crossbow,
+		Vec3 eyes, Vec3 hand3d)
+	{
+		boolean firework;
+		float pow;
+		ChargedProjectiles charged = crossbow.getOrDefault(
+			DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+		ItemStack projectile;
+		if(!charged.isEmpty())
+		{
+			projectile =
+				charged.itemCopies().findFirst().orElse(ItemStack.EMPTY);
+			pow = charged.contains(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
+			
+		}else
+		{
+			projectile = player.getProjectile(crossbow);
+			if(projectile.isEmpty())
+				return null;
+			
+			pow = projectile.is(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
+		}
+		firework = projectile.is(Items.FIREWORK_ROCKET);
+		
+		Vec3 velocity = player.getViewVector(1).normalize().scale(pow);
+		if(!firework)
+			return new Shot(eyes.add(0, -0.1, 0), velocity, Physics.ARROW,
+				MAX_TICKS, hand3d);
+		
+		// flies straight until it explodes, after this many ticks (+0-11)
+		Fireworks fireworks = projectile.get(DataComponents.FIREWORKS);
+		int flight = fireworks == null ? 0 : fireworks.flightDuration();
+		int lifetime = 10 * (1 + flight) + 5;
+		return new Shot(eyes.add(0, -0.15, 0), velocity, Physics.STRAIGHT,
+			lifetime, hand3d.add(0, 0.05, 0));
+	}
+	
+	/**
+	 * Fishing hooks start 0.3 in front of you and are thrown faster the
+	 * further up or down you look (FishingHook's constructor).
+	 */
+	private Shot getFishingHookShot(LocalPlayer player, Vec3 eyes, Vec3 hand3d)
+	{
+		float xRot = player.getXRot();
+		float yRot = player.getYRot();
+		float yCos = Mth.cos(-yRot * Mth.DEG_TO_RAD - Mth.PI);
+		float ySin = Mth.sin(-yRot * Mth.DEG_TO_RAD - Mth.PI);
+		float xCos = -Mth.cos(-xRot * Mth.DEG_TO_RAD);
+		float xSin = Mth.sin(-xRot * Mth.DEG_TO_RAD);
+		
+		Vec3 start = eyes.add(-ySin * 0.3, 0, -yCos * 0.3);
+		Vec3 direction =
+			new Vec3(-ySin, Mth.clamp(-(xSin / xCos), -5.0F, 5.0F), -yCos);
+		
+		// (the server adds a tiny random bit to the 0.5)
+		Vec3 velocity = direction.scale(0.6 / direction.length() + 0.5);
+		return new Shot(start, velocity, Physics.FISHING_HOOK, MAX_TICKS,
+			hand3d.add(0, -0.1, 0).subtract(-ySin * 0.3, 0, -yCos * 0.3));
+	}
+	
+	/**
+	 * Projectile.shootFromRotation(): the direction from your rotation (with
+	 * the pitch offset only applied to the vertical part, like vanilla) at
+	 * the given power, plus your movement from the last tick, which the
+	 * server knows from your last movement packet (only horizontally while
+	 * you're on the ground).
+	 */
+	private Vec3 fromRotation(LocalPlayer player, float xRot, float yRot,
+		float pitchOffset, float pow)
+	{
+		float xd =
+			-Mth.sin(yRot * Mth.DEG_TO_RAD) * Mth.cos(xRot * Mth.DEG_TO_RAD);
+		float yd = -Mth.sin((xRot + pitchOffset) * Mth.DEG_TO_RAD);
+		float zd =
+			Mth.cos(yRot * Mth.DEG_TO_RAD) * Mth.cos(xRot * Mth.DEG_TO_RAD);
+		Vec3 velocity = new Vec3(xd, yd, zd).normalize().scale(pow);
+		
+		Vec3 movement = new Vec3(player.getX() - player.xo,
+			player.getY() - player.yo, player.getZ() - player.zo);
+		return velocity.add(movement.x, player.onGround() ? 0 : movement.y,
+			movement.z);
+	}
+	
+	/**
+	 * Simulates the shot tick by tick until it hits something.
+	 */
+	public Trajectory simulate(Shot shot)
+	{
+		ArrayList<Vec3> path = new ArrayList<>();
+		HitResult.Type type = HitResult.Type.MISS;
+		Physics physics = shot.physics();
+		Fluid fluidHandling =
+			physics == Physics.FISHING_HOOK ? Fluid.ANY : Fluid.NONE;
+		Predicate<Entity> canHit = e -> !e.isSpectator() && e.isPickable();
+		
+		Vec3 pos = shot.start();
+		Vec3 velocity = shot.velocity();
+		path.add(pos);
+		
+		for(int i = 0; i < shot.maxTicks(); i++)
+		{
+			boolean inWater = isInWater(pos);
+			velocity = physics.beforeMove(velocity, inWater);
+			Vec3 next = pos.add(velocity);
+			
+			BlockHitResult blockHit =
+				BlockUtils.raycast(pos, next, fluidHandling);
+			if(blockHit.getType() != HitResult.Type.MISS)
+			{
 				type = HitResult.Type.BLOCK;
-				path.set(path.size() - 1, bResult.getLocation());
+				path.add(blockHit.getLocation());
 				break;
 			}
 			
-			// Check for entity collision
-			AABB box = new AABB(lastPos, arrowPos);
-			Predicate<Entity> predicate =
-				e -> !e.isSpectator() && e.isPickable();
-			double maxDistSq = 64 * 64;
-			EntityHitResult eResult = ProjectileUtil.getEntityHitResult(player,
-				lastPos, arrowPos, box, predicate, maxDistSq);
-			if(eResult != null)
+			EntityHitResult entityHit =
+				ProjectileUtil.getEntityHitResult(MC.player, pos, next,
+					new AABB(pos, next).inflate(1), canHit, 64 * 64);
+			if(entityHit != null)
 			{
-				// Replace last pos with the collision point
 				type = HitResult.Type.ENTITY;
-				path.set(path.size() - 1, eResult.getLocation());
+				path.add(entityHit.getLocation());
 				break;
 			}
+			
+			path.add(next);
+			pos = next;
+			velocity = physics.afterMove(velocity, inWater);
+			
+			if(pos.y < MC.level.getMinY() - 64)
+				break;
 		}
 		
 		return new Trajectory(path, type);
 	}
 	
-	private boolean isThrowable(ItemStack stack)
+	private boolean isInWater(Vec3 pos)
 	{
-		if(stack.isEmpty())
-			return false;
-		
-		Item item = stack.getItem();
-		return item instanceof ProjectileWeaponItem
-			|| item instanceof SnowballItem || item instanceof EggItem
-			|| item instanceof EnderpearlItem
-			|| item instanceof ThrowablePotionItem
-			|| item instanceof FishingRodItem || item instanceof TridentItem;
+		return MC.level.getFluidState(BlockPos.containing(pos))
+			.is(FluidTags.WATER);
 	}
 	
-	private double getThrowPower(Item item)
-	{
-		// Use a static 1.5x for snowballs and such
-		if(!(item instanceof ProjectileWeaponItem))
-			return 1.5;
-		
-		// Calculate bow power
-		float bowPower = (72000 - MC.player.getUseItemRemainingTicks()) / 20F;
-		bowPower = bowPower * bowPower + bowPower * 2F;
-		
-		// Clamp value if fully charged or not charged at all
-		if(bowPower > 3 || bowPower <= 0.3F)
-			bowPower = 3;
-		
-		return bowPower;
-	}
-	
-	private double getProjectileGravity(Item item)
-	{
-		if(item instanceof ProjectileWeaponItem)
-			return 0.05;
-		
-		if(item instanceof ThrowablePotionItem)
-			return 0.4;
-		
-		if(item instanceof FishingRodItem)
-			return 0.15;
-		
-		if(item instanceof TridentItem)
-			return 0.015;
-		
-		return 0.03;
-	}
-	
-	private Fluid getFluidHandling(Item item)
-	{
-		if(item instanceof FishingRodItem)
-			return Fluid.ANY;
-		
-		return Fluid.NONE;
-	}
-	
-	private Vec3 getHandOffset(InteractionHand hand, double yaw)
+	/**
+	 * Where the item is in first person, relative to where the projectile
+	 * starts (0.1 below your eyes), so the line comes out of your hand.
+	 */
+	private Vec3 getHandOffset(LocalPlayer player, InteractionHand hand)
 	{
 		HumanoidArm mainArm = MC.options.mainHand().get();
-		
 		boolean rightSide = mainArm == HumanoidArm.RIGHT
 			&& hand == InteractionHand.MAIN_HAND
 			|| mainArm == HumanoidArm.LEFT && hand == InteractionHand.OFF_HAND;
 		
-		double sideMultiplier = rightSide ? -1 : 1;
-		double handOffsetX = Math.cos(yaw) * 0.16 * sideMultiplier;
-		double handOffsetY = MC.player.getEyeHeight() - 0.1;
-		double handOffsetZ = Math.sin(yaw) * 0.16 * sideMultiplier;
-		
-		return new Vec3(handOffsetX, handOffsetY, handOffsetZ);
-	}
-	
-	private Vec3 getStartingMotion(double yaw, double pitch, double throwPower)
-	{
-		double cosOfPitch = Math.cos(pitch);
-		
-		double arrowMotionX = -Math.sin(yaw) * cosOfPitch;
-		double arrowMotionY = -Math.sin(pitch);
-		double arrowMotionZ = Math.cos(yaw) * cosOfPitch;
-		
-		return new Vec3(arrowMotionX, arrowMotionY, arrowMotionZ).normalize()
-			.scale(throwPower);
+		double yaw = Math.toRadians(player.getYRot());
+		double side = rightSide ? -1 : 1;
+		return new Vec3(Math.cos(yaw) * 0.16 * side, 0,
+			Math.sin(yaw) * 0.16 * side);
 	}
 	
 	private ColorSetting getColor(Trajectory trajectory)
@@ -267,13 +421,82 @@ public final class TrajectoriesHack extends Hack implements RenderListener
 		};
 	}
 	
-	private record Trajectory(ArrayList<Vec3> path, HitResult.Type type)
+	/**
+	 * How each kind of projectile moves per tick, from its tick() method.
+	 */
+	public enum Physics
 	{
-		public boolean isEmpty()
+		// AbstractArrow: (water: slow down), move, (air: slow down), fall
+		ARROW(0.05, 0.99, 0.6, Order.ARROW),
+		TRIDENT(0.05, 0.99, 0.99, Order.ARROW),
+		
+		// ThrowableProjectile: fall, slow down, move
+		THROWABLE(0.03, 0.99, 0.8, Order.THROWABLE),
+		POTION(0.05, 0.99, 0.8, Order.THROWABLE),
+		EXPERIENCE_BOTTLE(0.07, 0.99, 0.8, Order.THROWABLE),
+		
+		// FishingHook: fall (not in water), move, slow down
+		FISHING_HOOK(0.03, 0.92, 0.92, Order.FISHING_HOOK),
+		
+		// wind charges, crossbow fireworks
+		STRAIGHT(0, 1, 1, Order.STRAIGHT);
+		
+		private final double gravity;
+		private final double airDrag;
+		private final double waterDrag;
+		private final Order order;
+		
+		private Physics(double gravity, double airDrag, double waterDrag,
+			Order order)
 		{
-			return path.isEmpty();
+			this.gravity = gravity;
+			this.airDrag = airDrag;
+			this.waterDrag = waterDrag;
+			this.order = order;
 		}
 		
+		private Vec3 beforeMove(Vec3 v, boolean inWater)
+		{
+			return switch(order)
+			{
+				case ARROW -> inWater ? v.scale(waterDrag) : v;
+				case THROWABLE -> v.add(0, -gravity, 0)
+					.scale(inWater ? waterDrag : airDrag);
+				case FISHING_HOOK -> inWater ? v : v.add(0, -gravity, 0);
+				case STRAIGHT -> v;
+			};
+		}
+		
+		private Vec3 afterMove(Vec3 v, boolean inWater)
+		{
+			return switch(order)
+			{
+				case ARROW -> (inWater ? v : v.scale(airDrag)).add(0, -gravity,
+					0);
+				case FISHING_HOOK -> v.scale(airDrag);
+				case THROWABLE, STRAIGHT -> v;
+			};
+		}
+		
+		private enum Order
+		{
+			ARROW,
+			THROWABLE,
+			FISHING_HOOK,
+			STRAIGHT;
+		}
+	}
+	
+	/**
+	 * A projectile as it leaves your hand, how it moves, for how long at
+	 * most, and where your hand is relative to where it starts.
+	 */
+	public record Shot(Vec3 start, Vec3 velocity, Physics physics, int maxTicks,
+		Vec3 handOffset)
+	{}
+	
+	public record Trajectory(List<Vec3> path, HitResult.Type type)
+	{
 		public AABB getEndBox()
 		{
 			Vec3 end = path.get(path.size() - 1);
