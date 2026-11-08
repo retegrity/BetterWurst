@@ -309,7 +309,7 @@ public final class TpAuraHack extends Hack implements UpdateListener
 		
 		// check cooldown
 		boolean ultraFast = isUltraFast();
-		if(!ultraFast && player.getAttackStrengthScale(0) < 1)
+		if(!ultraFast && !WURST.getHax().tpsSyncHack.isAttackCharged(player))
 			return;
 		
 		if(!ultraFast && WURST.getHax().criticalsHack.shouldDelayAttack())
