@@ -13,7 +13,10 @@ import java.util.stream.Collectors;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -22,28 +25,66 @@ import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.PacketOutputListener;
+import net.wurstclient.events.PreMotionListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.util.BlockUtils;
 
+/**
+ * Prevent lava burning: In 26.x, the server also runs physics on your player
+ * every tick, with its own velocity. Lava isn't solid on the server, so to
+ * the server you keep falling, and about two ticks after you step onto lava,
+ * that fall dips into the lava and sets you on fire. Your next movement
+ * packet then puts you back on top, so you never see it on your end.
+ *
+ * <p>
+ * The fix is the same trick as AntiCactus' "Prevent cactus-top damage": when
+ * the server gets a packet that moves you up and takes you off the ground, it
+ * calls jumpFromGround(), which sets its velocity to 0.42 upwards. The server
+ * puts you back at your last packet's position after every tick, so only its
+ * velocity carries over, and after a fake jump, its fall only reaches the
+ * lava on the 8th server tick (with the 0.05 offset from onSentPacket()). So
+ * every 2 ticks leaves 6 ticks for packet jitter and short lag spikes. A
+ * longer lag spike on the server can still set you on fire, since the server
+ * catches up on the missed ticks without any packets in between.
+ *
+ * <p>
+ * Each fake jump costs as much hunger as a real jump, which is 4x as much
+ * while sprinting (and also pushes you forward on the server), so it briefly
+ * tells the server that you stopped sprinting. The server only sends the jump
+ * velocity to other players, not back to you.
+ */
 @SearchTags({"WaterWalking", "water walking"})
 public final class JesusHack extends Hack
-	implements UpdateListener, PacketOutputListener
+	implements UpdateListener, PacketOutputListener, PreMotionListener
 {
+	// how many ticks apart the fake jumps are while standing on lava
+	private static final int LAVA_JUMP_INTERVAL = 2;
+	
+	private final CheckboxSetting preventLavaBurning =
+		new CheckboxSetting("Prevent lava burning",
+			"description.wurst.setting.jesus.prevent_lava_burning", true);
+	
 	private int tickTimer = 10;
 	private int packetTimer = 0;
+	private int lavaJumpTimer;
+	private boolean wasOnLava;
 	
 	public JesusHack()
 	{
 		super("Jesus");
 		setCategory(Category.MOVEMENT);
+		addSetting(preventLavaBurning);
 	}
 	
 	@Override
 	protected void onEnable()
 	{
+		wasOnLava = false;
 		EVENTS.add(UpdateListener.class, this);
 		EVENTS.add(PacketOutputListener.class, this);
+		EVENTS.add(PreMotionListener.class, this);
 	}
 	
 	@Override
@@ -51,6 +92,7 @@ public final class JesusHack extends Hack
 	{
 		EVENTS.remove(UpdateListener.class, this);
 		EVENTS.remove(PacketOutputListener.class, this);
+		EVENTS.remove(PreMotionListener.class, this);
 	}
 	
 	@Override
@@ -143,6 +185,78 @@ public final class JesusHack extends Hack
 		
 		// send new packet
 		MC.player.connection.getConnection().send(newPacket);
+	}
+	
+	@Override
+	public void onPreMotion()
+	{
+		LocalPlayer player = MC.player;
+		if(!preventLavaBurning.isChecked() || player.isPassenger()
+			|| !shouldBeSolid())
+		{
+			wasOnLava = false;
+			return;
+		}
+		
+		boolean onLava = player.onGround() && isAboveLava(0.5);
+		
+		// The server's own copy of your falls also needs to be stopped
+		// before you land on lava, since it would dip into the lava on the
+		// tick you land.
+		boolean landingOnLava = !player.onGround()
+			&& player.getDeltaMovement().y < 0 && isAboveLava(1);
+		
+		boolean jump;
+		if(onLava)
+			jump = !wasOnLava || ++lavaJumpTimer >= LAVA_JUMP_INTERVAL;
+		else
+			jump = landingOnLava;
+		wasOnLava = onLava;
+		
+		if(!jump)
+			return;
+		
+		lavaJumpTimer = 0;
+		
+		// Sent straight to the connection, so that onSentPacket() doesn't
+		// change them. With the same 0.05 offset as onSentPacket(), since
+		// while you stand still, no other position packets are sent.
+		Vec3 pos = player.position().add(0, 0.05, 0);
+		boolean hCollision = player.horizontalCollision;
+		Connection connection = player.connection.getConnection();
+		boolean sprinting = player.isSprinting();
+		if(sprinting)
+			connection.send(new ServerboundPlayerCommandPacket(player,
+				ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
+		
+		connection
+			.send(new ServerboundMovePlayerPacket.Pos(pos, true, hCollision));
+		connection.send(new ServerboundMovePlayerPacket.Pos(pos.add(0, 1e-6, 0),
+			false, hCollision));
+		connection
+			.send(new ServerboundMovePlayerPacket.Pos(pos, true, hCollision));
+		
+		if(sprinting)
+			connection.send(new ServerboundPlayerCommandPacket(player,
+				ServerboundPlayerCommandPacket.Action.START_SPRINTING));
+	}
+	
+	/**
+	 * Whether there is lava below you, at most the given distance below your
+	 * feet.
+	 */
+	private boolean isAboveLava(double distance)
+	{
+		AABB box = MC.player.getBoundingBox();
+		BlockPos min =
+			BlockPos.containing(box.minX, box.minY - distance, box.minZ);
+		BlockPos max = BlockPos.containing(box.maxX, box.minY, box.maxZ);
+		
+		for(BlockPos pos : BlockPos.betweenClosed(min, max))
+			if(MC.level.getFluidState(pos).is(FluidTags.LAVA))
+				return true;
+			
+		return false;
 	}
 	
 	public boolean isOverLiquid()
