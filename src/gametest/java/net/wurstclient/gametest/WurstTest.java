@@ -151,6 +151,7 @@ public class WurstTest implements FabricClientGameTest
 		new NoWeatherHackTest(context, spContext).run();
 		new ScaffoldHackTest(context, spContext).run();
 		new SpeedHackHackTest(context, spContext).run();
+		new TrajectoriesHackTest(context, spContext).run();
 		new XRayHackTest(context, spContext).run();
 		
 		// Test other features
