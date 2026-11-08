@@ -12,9 +12,13 @@ import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundChatAckPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.UpdateListener;
@@ -50,7 +54,12 @@ public final class AutoLeaveHack extends Hack implements UpdateListener
 			+ "\u00a7lCookie\u00a7r mode sends an answer to a question the"
 			+ " server never asked, which it kicks you for.\n"
 			+ "\u00a7lChatAck\u00a7r mode confirms chat messages that were"
-			+ " never sent, which fails the server's chat validation.",
+			+ " never sent, which fails the server's chat validation.\n"
+			+ "\u00a7lIllegalSlot\u00a7r mode selects a hotbar slot that"
+			+ " doesn't exist. Only works on Bukkit-based servers (Spigot,"
+			+ " Paper, etc.).\n"
+			+ "\u00a7lSelfInteract\u00a7r mode right-clicks yourself. Only"
+			+ " works on Bukkit-based servers (Spigot, Paper, etc.).",
 		Mode.values(), Mode.QUIT);
 	
 	private final CheckboxSetting chatAckMessage = new CheckboxSetting(
@@ -165,7 +174,20 @@ public final class AutoLeaveHack extends Hack implements UpdateListener
 		
 		// a negative number of newly seen messages is never valid
 		CHATACK("ChatAck",
-			() -> MC.getConnection().send(new ServerboundChatAckPacket(-1)));
+			() -> MC.getConnection().send(new ServerboundChatAckPacket(-1))),
+		
+		// vanilla ignores these, but Bukkit-based servers (Spigot, Paper,
+		// etc.) kick you for "Invalid hotbar selection (Hacking?)" and for
+		// interacting with yourself
+		ILLEGALSLOT("IllegalSlot",
+			() -> MC.getConnection()
+				.send(new ServerboundSetCarriedItemPacket(-1))),
+		
+		SELFINTERACT("SelfInteract",
+			() -> MC.getConnection()
+				.send(new ServerboundInteractPacket(MC.player.getId(),
+					InteractionHand.MAIN_HAND, Vec3.ZERO,
+					MC.player.isShiftKeyDown())));
 		
 		private final String name;
 		private final Runnable leave;
