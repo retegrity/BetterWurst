@@ -72,7 +72,8 @@ public final class AttackSpeedSliderSetting extends SliderSetting
 	public boolean isTimeToAttack()
 	{
 		double value = getValue();
-		if(value <= 0 && WurstClient.MC.player.getAttackStrengthScale(0) < 1)
+		if(value <= 0 && !WurstClient.INSTANCE.getHax().tpsSyncHack
+			.isAttackCharged(WurstClient.MC.player))
 			return false;
 		
 		return tickTimer <= 0;
