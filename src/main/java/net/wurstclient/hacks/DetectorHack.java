@@ -9,21 +9,30 @@ package net.wurstclient.hacks;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.GameType;
 
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.ChatInputListener;
 import net.wurstclient.events.ChatInputListener.ChatInputEvent;
+import net.wurstclient.events.PacketInputListener;
+import net.wurstclient.events.RenderListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.hacks.detector.HiddenPlayerFinder;
+import net.wurstclient.hacks.detector.WorldClues.BlockChange;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
@@ -31,8 +40,8 @@ import net.wurstclient.settings.TextFieldSetting;
 import net.wurstclient.util.ChatUtils;
 
 @SearchTags({"detector", "vanish", "vanish detector", "gamemode spy"})
-public final class DetectorHack extends Hack
-	implements UpdateListener, ChatInputListener
+public final class DetectorHack extends Hack implements UpdateListener,
+	ChatInputListener, PacketInputListener, RenderListener
 {
 	// ---------------------------------------------------------------
 	// Settings
@@ -82,6 +91,16 @@ public final class DetectorHack extends Hack
 				+ "straight from the tab list's PlayerInfo updates.",
 			true);
 	
+	private final CheckboxSetting findHiddenPlayers = new CheckboxSetting(
+		"Find hidden players (experimental)",
+		"Watches packets for players that the server is hiding from you,\n"
+			+ "like vanished staff, and shows where they are with a red box.\n"
+			+ "Only works if the server leaks them, and can give false alarms.",
+		false);
+	
+	private final HiddenPlayerFinder hiddenPlayerFinder =
+		new HiddenPlayerFinder();
+	
 	// ---------------------------------------------------------------
 	// Vanish / gamemode tracking state
 	// ---------------------------------------------------------------
@@ -106,6 +125,7 @@ public final class DetectorHack extends Hack
 		addSetting(joinPattern);
 		addSetting(leavePattern);
 		addSetting(detectGamemodeChanges);
+		addSetting(findHiddenPlayers);
 	}
 	
 	@Override
@@ -118,9 +138,12 @@ public final class DetectorHack extends Hack
 		vanished.clear();
 		confirmedLeftByMessage.clear();
 		tickCounter = 0;
+		hiddenPlayerFinder.reset();
 		
 		EVENTS.add(UpdateListener.class, this);
 		EVENTS.add(ChatInputListener.class, this);
+		EVENTS.add(PacketInputListener.class, this);
+		EVENTS.add(RenderListener.class, this);
 	}
 	
 	@Override
@@ -128,6 +151,52 @@ public final class DetectorHack extends Hack
 	{
 		EVENTS.remove(UpdateListener.class, this);
 		EVENTS.remove(ChatInputListener.class, this);
+		EVENTS.remove(PacketInputListener.class, this);
+		EVENTS.remove(RenderListener.class, this);
+	}
+	
+	// =================================================================
+	// Hidden players
+	// =================================================================
+	
+	@Override
+	public void onReceivedPacket(PacketInputEvent event)
+	{
+		// always, so that it knows which entities you have when the setting
+		// gets turned on
+		hiddenPlayerFinder.onPacket(event.getPacket());
+	}
+	
+	public boolean isFindingHiddenPlayers()
+	{
+		return isEnabled() && findHiddenPlayers.isChecked();
+	}
+	
+	/**
+	 * Called right before the client applies block changes from the server.
+	 */
+	public void beforeBlockChanges(List<BlockChange> changes)
+	{
+		if(MC.level != null)
+			hiddenPlayerFinder.getWorldClues().onBlockChanges(MC.level,
+				changes);
+	}
+	
+	/**
+	 * Called right before the client applies a block event from the server.
+	 */
+	public void beforeBlockEvent(BlockPos pos, Block block, int type, int data)
+	{
+		if(MC.level != null)
+			hiddenPlayerFinder.getWorldClues().onBlockEvent(MC.level, pos,
+				block, type, data);
+	}
+	
+	@Override
+	public void onRender(PoseStack matrixStack, float partialTicks)
+	{
+		if(findHiddenPlayers.isChecked())
+			hiddenPlayerFinder.onRender(matrixStack);
 	}
 	
 	// =================================================================
@@ -140,6 +209,11 @@ public final class DetectorHack extends Hack
 		tickCounter++;
 		if(MC.player == null || MC.player.connection == null)
 			return;
+		
+		if(findHiddenPlayers.isChecked())
+			hiddenPlayerFinder.onUpdate();
+		else
+			hiddenPlayerFinder.clearSightings();
 		
 		Set<UUID> currentUuids = new HashSet<>();
 		

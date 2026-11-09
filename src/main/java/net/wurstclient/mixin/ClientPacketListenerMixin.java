@@ -7,6 +7,7 @@
  */
 package net.wurstclient.mixin;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,10 +29,15 @@ import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.wurstclient.WurstClient;
+import net.wurstclient.hacks.DetectorHack;
+import net.wurstclient.hacks.detector.WorldClues.BlockChange;
 import net.wurstclient.util.ChatUtils;
 
 @Mixin(ClientPacketListener.class)
@@ -107,5 +113,52 @@ public abstract class ClientPacketListenerMixin
 		if(player != null && packet.getEntityId() == player.getId()
 			&& player.isSprinting())
 			WurstClient.INSTANCE.getHax().keepSprintHack.afterServerUpdate();
+	}
+	
+	/**
+	 * Lets Detector see which block was there before, for "Find hidden
+	 * players". After ensureRunningOnSameThread(), so on the main thread.
+	 */
+	@Inject(
+		method = "handleBlockUpdate(Lnet/minecraft/network/protocol/game/ClientboundBlockUpdatePacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/multiplayer/ClientLevel;setServerVerifiedBlockState(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)V"))
+	private void beforeBlockUpdate(ClientboundBlockUpdatePacket packet,
+		CallbackInfo ci)
+	{
+		DetectorHack detector = WurstClient.INSTANCE.getHax().detectorHack;
+		if(detector.isFindingHiddenPlayers())
+			detector.beforeBlockChanges(List
+				.of(new BlockChange(packet.getPos(), packet.getBlockState())));
+	}
+	
+	@Inject(
+		method = "handleChunkBlocksUpdate(Lnet/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket;runUpdates(Ljava/util/function/BiConsumer;)V"))
+	private void beforeSectionBlocksUpdate(
+		ClientboundSectionBlocksUpdatePacket packet, CallbackInfo ci)
+	{
+		DetectorHack detector = WurstClient.INSTANCE.getHax().detectorHack;
+		if(!detector.isFindingHiddenPlayers())
+			return;
+		
+		ArrayList<BlockChange> changes = new ArrayList<>();
+		packet.runUpdates((pos, state) -> changes
+			.add(new BlockChange(pos.immutable(), state)));
+		detector.beforeBlockChanges(changes);
+	}
+	
+	@Inject(
+		method = "handleBlockEvent(Lnet/minecraft/network/protocol/game/ClientboundBlockEventPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/multiplayer/ClientLevel;blockEvent(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;II)V"))
+	private void beforeBlockEvent(ClientboundBlockEventPacket packet,
+		CallbackInfo ci)
+	{
+		DetectorHack detector = WurstClient.INSTANCE.getHax().detectorHack;
+		if(detector.isFindingHiddenPlayers())
+			detector.beforeBlockEvent(packet.getPos(), packet.getBlock(),
+				packet.getB0(), packet.getB1());
 	}
 }
