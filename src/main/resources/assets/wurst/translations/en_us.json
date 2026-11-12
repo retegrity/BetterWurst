@@ -93,7 +93,7 @@
   "description.wurst.setting.autofarm.attack_swing": "How AutoFarm should swing your hand when harvesting by mining.",
   "description.wurst.setting.autofarm.interact_swing": "How AutoFarm should swing your hand when planting and harvesting by interacting.",
   "description.wurst.hack.autofish": "Automatically catches fish using your best fishing rod. If it finds a better rod while fishing, it will automatically switch to it.",
-  "description.wurst.hack.autogg": "Automatically says gg when a game ends.",
+  "description.wurst.hack.autogg": "Automatically writes \"gg\" in chat when a game ends.",
   "description.wurst.setting.autogg.message": "The message to send. Can be a command if it starts with /.",
   "description.wurst.setting.autogg.delay": "How long to wait before sending.",
   "description.wurst.setting.autogg.custom_triggers": "Extra phrases that trigger the message, separated by commas.",

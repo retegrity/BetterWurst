@@ -103,10 +103,22 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 	private void onInputTick(CallbackInfo ci)
 	{
 		LocalPlayer player = (LocalPlayer)(Object)this;
+		HackList hax = WurstClient.INSTANCE.getHax();
+		
+		// AutoGG zeroes all movement for the tick it sends its message, so the
+		// chat packet isn't sent while moving (Grim's ChatC check).
+		if(hax.autoGGHack.isSuppressingMovement())
+		{
+			player.input.keyPresses =
+				new Input(false, false, false, false, false, false, false);
+			((ClientInputAccessor)player.input).wurst_setMoveVector(Vec2.ZERO);
+			player.setSprinting(false);
+			return;
+		}
+		
 		Input keys = player.input.keyPresses;
 		
 		boolean jump = JumpUtils.modifyJumpKey(player, keys.jump());
-		HackList hax = WurstClient.INSTANCE.getHax();
 		boolean shift = (keys.shift() || hax.sneakHack.shouldForceSneak())
 			&& !hax.boatFlyHack.shouldHideSneak();
 		boolean releaseForward = hax.wTapHack.shouldReleaseForward();
