@@ -37,6 +37,9 @@ public final class AltRenderer
 	private static final ConcurrentHashMap<String, Identifier> onlineSkins =
 		new ConcurrentHashMap<>();
 	
+	private static final ConcurrentHashMap<String, PlayerModelType> onlineModels =
+		new ConcurrentHashMap<>();
+	
 	private static final HashMap<String, Identifier> offlineSkins =
 		new HashMap<>();
 	
@@ -66,6 +69,23 @@ public final class AltRenderer
 		return texture;
 	}
 	
+	private static boolean isSlim(String name)
+	{
+		if(name.isEmpty())
+			name = "Steve";
+			
+		// Use the actually loaded skin's model when it's known. The
+		// default-skin guess below is based only on the offline UUID and is
+		// often wrong (e.g. a slim skin rendered on a wide model, which leaves
+		// black bars on the arms).
+		PlayerModelType onlineModel = onlineModels.get(name);
+		if(onlineModel != null)
+			return onlineModel == PlayerModelType.SLIM;
+		
+		return DefaultPlayerSkin.get(UUIDUtil.createOfflinePlayerUUID(name))
+			.model() == PlayerModelType.SLIM;
+	}
+	
 	private static void queueOnlineSkinLoading(String name)
 	{
 		Minecraft mc = WurstClient.MC;
@@ -91,7 +111,10 @@ public final class AltRenderer
 		}, BACKGROUND_THREAD).thenAcceptAsync(skinTextures -> {
 			
 			if(skinTextures != null)
+			{
 				onlineSkins.put(name, skinTextures.body().texturePath());
+				onlineModels.put(name, skinTextures.model());
+			}
 			
 		}, BACKGROUND_THREAD);
 	}
@@ -133,9 +156,7 @@ public final class AltRenderer
 		{
 			Identifier texture = getSkinTexture(name);
 			
-			boolean slim =
-				DefaultPlayerSkin.get(UUIDUtil.createOfflinePlayerUUID(name))
-					.model() == PlayerModelType.SLIM;
+			boolean slim = isSlim(name);
 			
 			// Face
 			x = x + width / 4;
@@ -272,9 +293,7 @@ public final class AltRenderer
 		{
 			Identifier texture = getSkinTexture(name);
 			
-			boolean slim =
-				DefaultPlayerSkin.get(UUIDUtil.createOfflinePlayerUUID(name))
-					.model() == PlayerModelType.SLIM;
+			boolean slim = isSlim(name);
 			
 			// Face
 			x = x + width / 4;

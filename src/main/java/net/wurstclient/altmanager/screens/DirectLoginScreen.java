@@ -10,11 +10,15 @@ package net.wurstclient.altmanager.screens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import net.wurstclient.altmanager.LoginException;
+import net.wurstclient.altmanager.BrowserLoginManager;
 import net.wurstclient.altmanager.LoginManager;
-import net.wurstclient.altmanager.MicrosoftLoginManager;
 
-public final class DirectLoginScreen extends AltEditorScreen
+/**
+ * The "Direct Login" screen. Logs into the entered account immediately, without
+ * saving it as an alt, then returns to the title screen. See
+ * {@link AltLoginScreen} for the layout.
+ */
+public final class DirectLoginScreen extends AltLoginScreen
 {
 	public DirectLoginScreen(Screen prevScreen)
 	{
@@ -22,33 +26,28 @@ public final class DirectLoginScreen extends AltEditorScreen
 	}
 	
 	@Override
-	protected String getDoneButtonText()
+	protected String getCrackedButtonText()
 	{
-		return getPassword().isEmpty() ? "Change Cracked Name"
-			: "Login with Password";
+		return "Login into Cracked Alt";
 	}
 	
 	@Override
-	protected void pressDoneButton()
+	protected String getPremiumButtonIdleText()
 	{
-		String nameOrEmail = getNameOrEmail();
-		String password = getPassword();
-		
-		if(password.isEmpty())
-			LoginManager.changeCrackedName(nameOrEmail);
-		else
-			try
-			{
-				MicrosoftLoginManager.login(nameOrEmail, password);
-				
-			}catch(LoginException e)
-			{
-				message = "\u00a7c\u00a7lMicrosoft:\u00a7c " + e.getMessage();
-				doErrorEffect();
-				return;
-			}
-		
-		message = "";
+		return "Log into Premium Alt (Browser Login)";
+	}
+	
+	@Override
+	protected void onCrackedSubmit(String name)
+	{
+		LoginManager.changeCrackedName(name);
+		minecraft.setScreen(new TitleScreen());
+	}
+	
+	@Override
+	protected void onPremiumLoginSuccess(BrowserLoginManager.Session session)
+	{
+		BrowserLoginManager.apply(session);
 		minecraft.setScreen(new TitleScreen());
 	}
 }

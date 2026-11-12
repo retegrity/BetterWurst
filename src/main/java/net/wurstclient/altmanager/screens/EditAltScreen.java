@@ -11,12 +11,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.wurstclient.altmanager.Alt;
 import net.wurstclient.altmanager.AltManager;
-import net.wurstclient.altmanager.MojangAlt;
+import net.wurstclient.altmanager.BrowserLoginManager;
 
-public final class EditAltScreen extends AltEditorScreen
+/**
+ * The "Edit Alt" screen for cracked alts. Looks like the Cracked tab of
+ * {@link AddAltScreen}, without the tabs. Premium alts can't be edited, since
+ * they have no name or password to change.
+ */
+public final class EditAltScreen extends AltLoginScreen
 {
 	private final AltManager altManager;
-	private Alt editedAlt;
+	private final Alt editedAlt;
 	
 	public EditAltScreen(Screen prevScreen, AltManager altManager,
 		Alt editedAlt)
@@ -27,29 +32,39 @@ public final class EditAltScreen extends AltEditorScreen
 	}
 	
 	@Override
-	protected String getDefaultNameOrEmail()
+	protected boolean hasPremiumTab()
 	{
-		return editedAlt instanceof MojangAlt
-			? ((MojangAlt)editedAlt).getEmail() : editedAlt.getName();
+		return false;
 	}
 	
 	@Override
-	protected String getDefaultPassword()
+	protected String getDefaultName()
 	{
-		return editedAlt instanceof MojangAlt
-			? ((MojangAlt)editedAlt).getPassword() : "";
+		return editedAlt.getName();
 	}
 	
 	@Override
-	protected String getDoneButtonText()
+	protected String getCrackedButtonText()
 	{
 		return "Save";
 	}
 	
 	@Override
-	protected void pressDoneButton()
+	protected void onCrackedSubmit(String name)
 	{
-		altManager.edit(editedAlt, getNameOrEmail(), getPassword());
+		altManager.edit(editedAlt, name);
 		minecraft.setScreen(prevScreen);
 	}
+	
+	// no Premium tab
+	
+	@Override
+	protected String getPremiumButtonIdleText()
+	{
+		return "";
+	}
+	
+	@Override
+	protected void onPremiumLoginSuccess(BrowserLoginManager.Session session)
+	{}
 }
