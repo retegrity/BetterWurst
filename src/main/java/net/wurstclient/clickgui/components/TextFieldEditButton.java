@@ -72,9 +72,17 @@ public final class TextFieldEditButton extends Component
 		boolean hText = hovering && mouseY < y3;
 		boolean hBox = hovering && mouseY >= y3;
 		
+		String value = setting.getValue();
+		int maxWidth = getWidth() - WurstFont.get().width("...") - 2;
+		int maxLength = WurstFont.get().getSplitter().plainIndexAtWidth(value,
+			maxWidth, Style.EMPTY);
+		boolean truncated = maxLength < value.length();
+		
 		if(hText)
 			GUI.setTooltip(ChatUtils.wrapText(setting.getDescription(), 200));
-		else if(hBox)
+		// Only show the value as a tooltip when it's too long to fit and gets
+		// cut off; otherwise it would just repeat what's already on screen.
+		else if(hBox && truncated)
 			GUI.setTooltip(ChatUtils.wrapText(setting.getValue(), 200));
 		
 		// background
@@ -92,11 +100,7 @@ public final class TextFieldEditButton extends Component
 		extractor.guiRenderState.up();
 		extractor.text(WurstFont.get(), setting.getName(), x1, y1 + 2, txtColor,
 			false);
-		String value = setting.getValue();
-		int maxWidth = getWidth() - WurstFont.get().width("...") - 2;
-		int maxLength = WurstFont.get().getSplitter().plainIndexAtWidth(value,
-			maxWidth, Style.EMPTY);
-		if(maxLength < value.length())
+		if(truncated)
 			value = value.substring(0, maxLength) + "...";
 		extractor.text(WurstFont.get(), value, x1 + 2, y3 + 2, txtColor, false);
 	}
