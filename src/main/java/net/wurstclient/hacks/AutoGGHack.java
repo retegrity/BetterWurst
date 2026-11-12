@@ -11,9 +11,10 @@ import java.util.Locale;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
-import net.wurstclient.events.ChatInputListener;
+import net.wurstclient.events.PacketInputListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.settings.SliderSetting;
@@ -22,7 +23,7 @@ import net.wurstclient.settings.TextFieldSetting;
 
 @SearchTags({"auto gg", "good game", "gg"})
 public final class AutoGGHack extends Hack
-	implements ChatInputListener, UpdateListener
+	implements PacketInputListener, UpdateListener
 {
 	// Common end-of-game phrases across minigame servers. Incoming chat is
 	// stripped of formatting and lowercased before matching, so these are
@@ -49,6 +50,17 @@ public final class AutoGGHack extends Hack
 	private long sendTime;
 	private long cooldownUntil = Long.MIN_VALUE;
 	private boolean pending;
+	// The connection a pending trigger belongs to, so a trigger on one server
+	// can't make us send the message right after joining another server.
+	private ClientPacketListener pendingConnection;
+	// Grim's ChatC flags chat packets sent while the server thinks you're
+	// moving/sprinting/sneaking. So we stop all movement for one tick (see
+	// LocalPlayerMixin), let the server see the neutral input, then send the
+	// message at the start of the next tick in onUpdate. Sending from the start
+	// of a tick (rather than from PostMotion) also keeps the chat packet out of
+	// the movement->tick-end window that Grim's PacketOrderO flags.
+	private boolean suppressMovement;
+	private boolean sendQueued;
 	
 	public AutoGGHack()
 	{
@@ -63,8 +75,10 @@ public final class AutoGGHack extends Hack
 	protected void onEnable()
 	{
 		pending = false;
+		suppressMovement = false;
+		sendQueued = false;
 		cooldownUntil = Long.MIN_VALUE;
-		EVENTS.add(ChatInputListener.class, this);
+		EVENTS.add(PacketInputListener.class, this);
 		EVENTS.add(UpdateListener.class, this);
 	}
 	
@@ -72,20 +86,30 @@ public final class AutoGGHack extends Hack
 	protected void onDisable()
 	{
 		pending = false;
-		EVENTS.remove(ChatInputListener.class, this);
+		suppressMovement = false;
+		sendQueued = false;
+		EVENTS.remove(PacketInputListener.class, this);
 		EVENTS.remove(UpdateListener.class, this);
 	}
 	
 	@Override
-	public void onReceivedMessage(ChatInputEvent event)
+	public void onReceivedPacket(PacketInputEvent event)
 	{
+		// Only react to server (system) chat, never player chat, so another
+		// player typing e.g. "victory" can't trigger us.
+		if(!(event.getPacket() instanceof ClientboundSystemChatPacket chat))
+			return;
+		
+		// Skip action bar messages; those aren't real chat.
+		if(chat.overlay())
+			return;
+		
 		long now = System.nanoTime();
 		if(pending || now < cooldownUntil)
 			return;
 		
-		String text =
-			ChatFormatting.stripFormatting(event.getComponent().getString())
-				.toLowerCase(Locale.ROOT);
+		String text = ChatFormatting.stripFormatting(chat.content().getString())
+			.toLowerCase(Locale.ROOT);
 		
 		if(!matchesTrigger(text))
 			return;
@@ -93,6 +117,7 @@ public final class AutoGGHack extends Hack
 		sendTime = now + (long)(Math.max(0, delay.getValue()) * 1e9);
 		cooldownUntil = sendTime + COOLDOWN_NANOS;
 		pending = true;
+		pendingConnection = MC.getConnection();
 	}
 	
 	private boolean matchesTrigger(String text)
@@ -114,11 +139,50 @@ public final class AutoGGHack extends Hack
 	@Override
 	public void onUpdate()
 	{
-		if(!pending || System.nanoTime() < sendTime)
+		// Second tick: the previous tick we stopped moving, so the server now
+		// sees us standing still. Send the message at the start of this tick,
+		// before any movement packet goes out.
+		if(sendQueued)
+		{
+			suppressMovement = false;
+			sendQueued = false;
+			sendMessage();
 			return;
+		}
 		
+		if(!pending)
+			return;
+			
+		// If we changed servers since the trigger fired, drop it instead of
+		// sending the message on the new server right after joining.
+		if(MC.getConnection() != pendingConnection)
+		{
+			pending = false;
+			return;
+		}
+		
+		if(System.nanoTime() < sendTime)
+			return;
+			
+		// First tick: stop all movement this tick, then send next tick once the
+		// server has seen the neutral input.
 		pending = false;
-		
+		suppressMovement = true;
+		sendQueued = true;
+	}
+	
+	/**
+	 * Whether AutoGG is stopping the player's movement this tick so that the
+	 * message it's about to send isn't sent while moving (Grim's ChatC check).
+	 * Read by {@code LocalPlayerMixin}, which zeroes the input.
+	 */
+	public boolean isSuppressingMovement()
+	{
+		return suppressMovement;
+	}
+	
+	private void sendMessage()
+	{
 		String msg = message.getValue().strip();
 		if(msg.isEmpty())
 			return;
