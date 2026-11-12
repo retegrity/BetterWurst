@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.sugar.Local;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.User;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -24,7 +26,9 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.wurstclient.WurstClient;
 import net.wurstclient.serverfinder.CleanUpScreen;
 import net.wurstclient.serverfinder.ServerFinderScreen;
@@ -48,6 +52,8 @@ public class JoinMultiplayerScreenMixin extends Screen
 		if(!WurstClient.INSTANCE.isEnabled())
 			return;
 		
+		updateTitle();
+		
 		JoinMultiplayerScreen mpScreen = (JoinMultiplayerScreen)(Object)this;
 		
 		// Add Last Server button early for better tab navigation
@@ -56,6 +62,32 @@ public class JoinMultiplayerScreenMixin extends Screen
 				b -> LastServerRememberer.joinLastServer(mpScreen))
 			.width(100).build();
 		addRenderableWidget(lastServerButton);
+	}
+	
+	/**
+	 * Shows which account is logged in by changing the screen title to
+	 * "Play Multiplayer as <name>", with a gray "(cracked)" suffix for
+	 * offline/cracked sessions.
+	 */
+	@Unique
+	private void updateTitle()
+	{
+		User user = minecraft.getUser();
+		if(user == null)
+			return;
+		
+		String name = user.getName();
+		MutableComponent newTitle =
+			Component.literal("Play Multiplayer as " + name);
+		
+		// A cracked/offline session has an offline UUID derived from its name.
+		// Premium accounts get a different, Mojang-assigned UUID. The gray
+		// matches the "cracked" label under each alt in the AltManager.
+		if(user.getProfileId().equals(UUIDUtil.createOfflinePlayerUUID(name)))
+			newTitle.append(Component.literal(" (cracked)")
+				.withStyle(ChatFormatting.DARK_GRAY));
+		
+		title = newTitle;
 	}
 	
 	@Inject(method = "init()V",
