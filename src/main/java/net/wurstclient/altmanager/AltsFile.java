@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Map.Entry;
+import java.util.UUID;
 
 import com.google.gson.JsonObject;
 
@@ -121,8 +122,29 @@ public final class AltsFile
 	
 	private static Alt loadAlt(String nameOrEmail, JsonObject jsonAlt)
 	{
-		String password = JsonUtils.getAsString(jsonAlt.get("password"), "");
 		boolean starred = JsonUtils.getAsBoolean(jsonAlt.get("starred"), false);
+		
+		// Browser-login (Microsoft) alt: keyed by UUID, with the serialized
+		// MinecraftAuth session stored under "authManager".
+		if(jsonAlt.has("authManager")
+			&& jsonAlt.get("authManager").isJsonObject())
+		{
+			String name = JsonUtils.getAsString(jsonAlt.get("name"), "");
+			if(!name.isEmpty())
+				try
+				{
+					UUID uuid = UUID.fromString(nameOrEmail);
+					JsonObject authManager =
+						jsonAlt.getAsJsonObject("authManager");
+					return new MicrosoftAlt(uuid, name, authManager, starred);
+					
+				}catch(IllegalArgumentException e)
+				{
+					// Not a valid UUID key; fall through to the legacy types.
+				}
+		}
+		
+		String password = JsonUtils.getAsString(jsonAlt.get("password"), "");
 		
 		if(password.isEmpty())
 			return new CrackedAlt(nameOrEmail, starred);

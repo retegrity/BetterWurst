@@ -176,7 +176,13 @@ public final class AltManagerScreen extends Screen
 		boolean altSelected = listGui.getSelected() != null;
 		useButton.active = altSelected;
 		starButton.active = altSelected;
-		editButton.active = altSelected;
+		starButton.setMessage(Component
+			.literal(altSelected && listGui.getSelectedAlt().isFavorite()
+				? "Unfavorite" : "Favorite"));
+		// Only cracked alts can be edited. Browser-login alts have no name or
+		// password to change, and the old password alts use the broken
+		// password login.
+		editButton.active = altSelected && listGui.getSelectedAlt().isCracked();
 		deleteButton.active = altSelected;
 		
 		logoutButton.active = ((IMinecraft)minecraft).getWurstUser() != null;
@@ -241,7 +247,7 @@ public final class AltManagerScreen extends Screen
 	private void pressEdit()
 	{
 		Alt alt = listGui.getSelectedAlt();
-		if(alt == null)
+		if(alt == null || !alt.isCracked())
 			return;
 		
 		minecraft.gui.setScreen(new EditAltScreen(this, altManager, alt));
@@ -503,6 +509,17 @@ public final class AltManagerScreen extends Screen
 		{
 			if(!button.isHoveredOrFocused())
 				continue;
+			
+			Alt selected = listGui.getSelectedAlt();
+			if(button == editButton && !editButton.active && selected != null
+				&& !selected.isCracked())
+			{
+				ArrayList<Component> tooltip = new ArrayList<>();
+				addTooltip(tooltip, "no_premium_edit");
+				extractor.setComponentTooltipForNextFrame(font, tooltip, mouseX,
+					mouseY);
+				break;
+			}
 			
 			if(button != importButton && button != exportButton)
 				continue;
