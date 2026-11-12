@@ -23,6 +23,8 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+	mavenCentral()
+
 	exclusiveContent {
 		forRepository {
 			maven {
@@ -74,6 +76,38 @@ loom {
 configurations {
 	testMods {
 		transitive = false
+	}
+	jij
+}
+
+// MinecraftAuth: Microsoft device-code / browser login for premium alts,
+// bundled into the mod jar via Fabric's Jar-in-Jar. Gson is excluded because
+// Minecraft already provides it, and Error Prone is compile-only annotations.
+// The "jij" configuration is resolved and every resulting artifact is added to
+// "include" (non-transitive, since the graph is already flattened here) and,
+// via extendsFrom, to the compile/runtime classpath. Adapted from Meteor
+// Client's build (BaseProject by florianreuth, Apache-2.0).
+dependencies {
+	jij("net.raphimc:MinecraftAuth:5.0.2") {
+		exclude group: "com.google.code.gson"
+		exclude group: "com.google.errorprone"
+	}
+}
+
+configurations.implementation.extendsFrom(configurations.jij)
+
+def jijExcluded = ["org.slf4j", "jsr305"]
+configurations.include.withDependencies { deps ->
+	configurations.jij.incoming.resolutionResult.allComponents.each { component ->
+		def id = component.id
+		if(id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier)
+		{
+			def notation = "${id.group}:${id.module}:${id.version}"
+			if(jijExcluded.every { !notation.contains(it) })
+				deps.add(project.dependencies.create(notation) {
+					it.transitive = false
+				})
+		}
 	}
 }
 
