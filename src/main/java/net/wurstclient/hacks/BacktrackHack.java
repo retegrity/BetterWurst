@@ -31,6 +31,7 @@ import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.server.RunningOnDifferentThreadException;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PositionMoveRotation;
@@ -81,6 +82,18 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 	private final CheckboxSetting showRealPos = new CheckboxSetting(
 		"Show real position", "Shows where the target really is.", true);
 	
+	private final CheckboxSetting holdThroughKnockback =
+		new CheckboxSetting("Hold through knockback",
+			"Keeps backtracking the target while knockback pushes you out of"
+				+ " range, instead of letting go.",
+			false);
+	
+	private final SliderSetting knockbackGrace =
+		new SliderSetting("Knockback grace",
+			"How long \"Hold through knockback\" keeps the target after you get"
+				+ " hit, while you're out of range or can't attack.",
+			2, 0.5, 5, 0.1, ValueDisplay.DECIMAL.withSuffix("s"));
+	
 	// stops backtracking once you haven't attacked for this long
 	private static final long ATTACK_TIMEOUT_MS = 1000;
 	
@@ -96,6 +109,11 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 	
 	private LivingEntity target;
 	private long lastAttackTime;
+	
+	// see onUpdate()
+	private long graceEndTime;
+	private boolean leftRangeDuringGrace;
+	private int lastHurtTime;
 	private boolean listening;
 	
 	public BacktrackHack()
@@ -107,6 +125,8 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 		addSetting(range);
 		addSetting(smart);
 		addSetting(showRealPos);
+		addSetting(holdThroughKnockback);
+		addSetting(knockbackGrace);
 	}
 	
 	@Override
@@ -156,7 +176,11 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 		
 		lastAttackTime = System.currentTimeMillis();
 		if(target == living)
+		{
+			// hit them again, so the normal rules are enough from here
+			endGrace();
 			return;
+		}
 		
 		stop();
 		target = living;
@@ -173,14 +197,25 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 	@Override
 	public void onUpdate()
 	{
+		// hurtTime jumps back up to 10 whenever you take damage
+		int hurtTime = MC.player.hurtTime;
+		boolean gotHit = hurtTime > lastHurtTime;
+		lastHurtTime = hurtTime;
+		
 		if(target == null)
 			return;
 		
 		Vec3 realPos = getRealPosition();
+		Vec3 pos = MC.player.position();
+		long now = System.currentTimeMillis();
+		boolean inRange = pos.distanceTo(realPos) <= range.getValue();
+		updateGrace(now, inRange, gotHit);
+		boolean inGrace = now < graceEndTime;
+		
 		boolean keepGoing = MC.getConnection() == listener && target.isAlive()
 			&& !target.isRemoved() && target.level() == MC.level
-			&& MC.player.position().distanceTo(realPos) <= range.getValue()
-			&& System.currentTimeMillis() - lastAttackTime <= ATTACK_TIMEOUT_MS;
+			&& (inRange || inGrace)
+			&& (now - lastAttackTime <= ATTACK_TIMEOUT_MS || inGrace);
 		
 		if(!keepGoing)
 		{
@@ -189,7 +224,6 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 		}
 		
 		// only worth it while the target is really further away than shown
-		Vec3 pos = MC.player.position();
 		setHolding(!smart.isChecked() || pos.distanceToSqr(realPos) > pos
 			.distanceToSqr(target.position()));
 	}
@@ -206,9 +240,52 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 		RenderUtils.drawOutlinedBox(matrixStack, box, 0xC0FF0000, false);
 	}
 	
+	/**
+	 * Taking a hit knocks you back, which pushes you out of range and keeps
+	 * you from attacking for a while, so the range check or the attack timeout
+	 * would normally drop the target. With "Hold through knockback", a hit
+	 * from something (not fall damage, fire, etc.) starts a grace period in
+	 * which neither of them can. It ends early once you're back in range
+	 * after being knocked out of it (with a fresh attack timeout, so you have
+	 * time to swing), or when you hit the target again.
+	 */
+	private void updateGrace(long now, boolean inRange, boolean gotHit)
+	{
+		if(gotHit && holdThroughKnockback.isChecked())
+		{
+			DamageSource source = MC.player.getLastDamageSource();
+			if(source != null && source.getEntity() != null)
+			{
+				// typed-in values can be negative
+				long graceMs =
+					(long)(Math.max(0, knockbackGrace.getValue()) * 1000);
+				graceEndTime = now + graceMs;
+				leftRangeDuringGrace = false;
+			}
+		}
+		
+		if(now >= graceEndTime)
+			return;
+		
+		if(!inRange)
+			leftRangeDuringGrace = true;
+		else if(leftRangeDuringGrace)
+		{
+			lastAttackTime = now;
+			endGrace();
+		}
+	}
+	
+	private void endGrace()
+	{
+		graceEndTime = 0;
+		leftRangeDuringGrace = false;
+	}
+	
 	private void stop()
 	{
 		target = null;
+		endGrace();
 		setHolding(false);
 	}
 	
