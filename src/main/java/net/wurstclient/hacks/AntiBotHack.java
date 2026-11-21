@@ -14,6 +14,8 @@ import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.settings.CheckboxSetting;
+import net.wurstclient.settings.SliderSetting;
+import net.wurstclient.settings.SliderSetting.ValueDisplay;
 import net.wurstclient.util.FakePlayerEntity;
 
 @SearchTags({"anti bot", "no npc", "ignore npc", "fake players", "npc filter"})
@@ -32,11 +34,23 @@ public final class AntiBotHack extends Hack
 				+ " down on purpose.",
 			false);
 	
+	// Plugins that spawn a bot and then shrink it (or remove it from the tab
+	// list) send that change one server tick after the spawn, because the
+	// spawn packets go out as soon as the entity is added to the world. So
+	// for a moment, the bot looks like a normal player.
+	private final SliderSetting newPlayerDelay = new SliderSetting(
+		"Ignore new players",
+		"Ignores players for this long after they appear. Catches bots that"
+			+ " are shrunk or removed from the tab list right after spawning.",
+		3, 0, 20, 1, ValueDisplay.INTEGER.withSuffix(" ticks")
+			.withLabel(1, "1 tick").withLabel(0, "off"));
+	
 	public AntiBotHack()
 	{
 		super("AntiBot");
 		setCategory(Category.OTHER);
 		addSetting(smallHitbox);
+		addSetting(newPlayerDelay);
 	}
 	
 	/**
@@ -52,6 +66,10 @@ public final class AntiBotHack extends Hack
 		if(!(e instanceof AbstractClientPlayer player)
 			|| e instanceof FakePlayerEntity || e == MC.player)
 			return false;
+		
+		// tickCount counts the client ticks since the entity was added
+		if(player.tickCount < newPlayerDelay.getValueI())
+			return true;
 		
 		if(smallHitbox.isChecked() && hasSmallHitbox(player))
 			return true;
