@@ -21,6 +21,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
@@ -40,6 +41,8 @@ public class JoinMultiplayerScreenMixin extends Screen
 	private Button lastServerButton;
 	private Button serverFinderButton;
 	private Button cleanUpButton;
+	@Unique
+	private StringWidget accountWidget;
 	
 	private JoinMultiplayerScreenMixin(WurstClient wurst, Component title)
 	{
@@ -52,7 +55,7 @@ public class JoinMultiplayerScreenMixin extends Screen
 		if(!WurstClient.INSTANCE.isEnabled())
 			return;
 		
-		updateTitle();
+		addAccountWidget();
 		
 		JoinMultiplayerScreen mpScreen = (JoinMultiplayerScreen)(Object)this;
 		
@@ -65,29 +68,49 @@ public class JoinMultiplayerScreenMixin extends Screen
 	}
 	
 	/**
-	 * Shows which account is logged in by changing the screen title to
-	 * "Play Multiplayer as <name>", with a gray "(cracked)" suffix for
-	 * offline/cracked sessions.
+	 * Shows which account is logged in: " as <name>" right after the vanilla
+	 * "Play Multiplayer" title, with a gray "(cracked)" for offline/cracked
+	 * sessions. The title itself stays where vanilla puts it.
 	 */
 	@Unique
-	private void updateTitle()
+	private void addAccountWidget()
 	{
+		accountWidget = null;
 		User user = minecraft.getUser();
 		if(user == null)
 			return;
 		
 		String name = user.getName();
-		MutableComponent newTitle =
-			Component.literal("Play Multiplayer as " + name);
+		MutableComponent text = Component.literal(" as " + name);
 		
 		// A cracked/offline session has an offline UUID derived from its name.
 		// Premium accounts get a different, Mojang-assigned UUID. The gray
 		// matches the "cracked" label under each alt in the AltManager.
 		if(user.getProfileId().equals(UUIDUtil.createOfflinePlayerUUID(name)))
-			newTitle.append(Component.literal(" (cracked)")
+			text.append(Component.literal(" (cracked)")
 				.withStyle(ChatFormatting.DARK_GRAY));
 		
-		title = newTitle;
+		accountWidget = addRenderableOnly(new StringWidget(text, font));
+	}
+	
+	/**
+	 * Puts the account text right after the title, which the layout centers.
+	 */
+	@Unique
+	private void updateAccountWidget()
+	{
+		if(accountWidget == null)
+			return;
+		
+		for(GuiEventListener child : children())
+			if(child instanceof StringWidget titleWidget
+				&& titleWidget.getMessage().equals(title))
+			{
+				accountWidget.setPosition(titleWidget.getRight(),
+					titleWidget.getY());
+				accountWidget.setHeight(titleWidget.getHeight());
+				return;
+			}
 	}
 	
 	@Inject(method = "init()V",
@@ -123,6 +146,7 @@ public class JoinMultiplayerScreenMixin extends Screen
 	@Inject(method = "repositionElements()V", at = @At("TAIL"))
 	private void onRepositionElements(CallbackInfo ci)
 	{
+		updateAccountWidget();
 		updateLastServerButton();
 		moveNoChatReportsButtons();
 	}
