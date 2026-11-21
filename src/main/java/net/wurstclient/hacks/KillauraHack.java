@@ -10,7 +10,6 @@ package net.wurstclient.hacks;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
-import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -26,11 +25,16 @@ import net.wurstclient.events.HandleInputListener;
 import net.wurstclient.events.RenderListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.settings.AimAtSetting;
+import net.wurstclient.settings.AimAtSetting.AimAt;
+import net.wurstclient.settings.AttackPrioritySetting;
+import net.wurstclient.settings.AttackPrioritySetting.AttackPriority;
 import net.wurstclient.settings.AttackSpeedSliderSetting;
 import net.wurstclient.settings.AttackSwingSetting;
 import net.wurstclient.settings.AttackSwingSetting.AttackSwing;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.EnumSetting;
+import net.wurstclient.settings.FovSliderSetting;
 import net.wurstclient.settings.PauseAttackOnContainersSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
@@ -40,7 +44,6 @@ import net.wurstclient.util.BlockUtils;
 import net.wurstclient.util.EntityUtils;
 import net.wurstclient.util.RenderUtils;
 import net.wurstclient.util.Rotation;
-import net.wurstclient.util.RotationUtils;
 
 @SearchTags({"kill aura", "ForceField", "force field", "CrystalAura",
 	"crystal aura", "AutoCrystal", "auto crystal"})
@@ -73,15 +76,14 @@ public final class KillauraHack extends Hack
 			100, 0, 1000, 50, ValueDisplay.INTEGER.withPrefix("\u00b1")
 				.withSuffix("ms").withLabel(0, "off"));
 	
-	private final EnumSetting<Priority> priority = new EnumSetting<>("Priority",
-		"Determines which entity will be attacked first.\n"
-			+ "\u00a7lDistance\u00a7r - Attacks the closest entity.\n"
-			+ "\u00a7lAngle\u00a7r - Attacks the entity that requires the least head movement.\n"
-			+ "\u00a7lHealth\u00a7r - Attacks the weakest entity.",
-		Priority.values(), Priority.ANGLE);
+	private final AttackPrioritySetting priority = new AttackPrioritySetting(
+		AttackPrioritySetting.genericDescription(), AttackPriority.ANGLE);
 	
-	private final SliderSetting fov =
-		new SliderSetting("FOV", 360, 30, 360, 10, ValueDisplay.DEGREES);
+	private final FovSliderSetting fov = FovSliderSetting.genericCombat(360);
+	
+	// only used by Instant rotation, Human picks its own point
+	private final AimAtSetting aimAt =
+		new AimAtSetting(AimAtSetting.genericDescription(this), AimAt.AUTO);
 	
 	private final EnumSetting<RotationMode> rotationMode = new EnumSetting<>(
 		"Rotation",
@@ -165,6 +167,7 @@ public final class KillauraHack extends Hack
 		addSetting(speedRandMS);
 		addSetting(priority);
 		addSetting(fov);
+		addSetting(aimAt);
 		addSetting(rotationMode);
 		addSetting(turnSpeed);
 		addSetting(acceleration);
@@ -227,11 +230,10 @@ public final class KillauraHack extends Hack
 			|| WURST.getHax().anchorAuraHack.isBusy())
 			return;
 		
-		Stream<Entity> stream = EntityUtils.getMeleeAttackableEntities();
-		
-		if(fov.getValue() < 360.0)
-			stream = stream.filter(e -> RotationUtils.getAngleToLookVec(
-				e.getBoundingBox().getCenter()) <= fov.getValue() / 2.0);
+		Stream<Entity> stream = EntityUtils.getMeleeAttackableEntities()
+			.filter(fov.asEntityPredicate(aimAt::getAimPoint))
+			.filter(e -> !checkLOS.isChecked()
+				|| BlockUtils.hasLineOfSight(aimAt.getAimPoint(e)));
 		
 		List<Entity> entities = entityFilters.applyTo(stream).toList();
 		
@@ -241,7 +243,8 @@ public final class KillauraHack extends Hack
 		double aimRange = range.getValue() + targetRange.getValue();
 		double aimRangeSq = aimRange * aimRange;
 		
-		Comparator<Entity> comparator = priority.getSelected().comparator;
+		Comparator<Entity> comparator =
+			priority.getComparator(aimAt::getAimPoint);
 		Entity candidate = entities.stream()
 			.filter(e -> EntityUtils.distanceToHitboxSq(e) <= attackRangeSq)
 			.min(comparator).orElse(null);
@@ -258,10 +261,10 @@ public final class KillauraHack extends Hack
 		
 		boolean human = rotationMode.getSelected() == RotationMode.HUMAN;
 		
-		// Instant: aim at the closest point of the hitbox
+		// Instant: aim at the "Aim at" point
 		// Human: aim at a point that moves around on the hitbox
-		Vec3 hitVec = human ? getHumanAimPoint(candidate)
-			: getClosestPoint(candidate.getBoundingBox());
+		Vec3 hitVec =
+			human ? getHumanAimPoint(candidate) : getInstantAimPoint(candidate);
 		if(checkLOS.isChecked() && !BlockUtils.hasLineOfSight(hitVec))
 			return;
 		
@@ -324,21 +327,16 @@ public final class KillauraHack extends Hack
 			center.z + sideZ * aimSide * halfWidth);
 	}
 	
-	private Vec3 getClosestPoint(AABB box)
+	private Vec3 getInstantAimPoint(Entity entity)
 	{
-		Vec3 eyes = MC.player.getEyePosition();
+		Vec3 point = aimAt.getAimPoint(entity);
 		
-		// slightly smaller box, so the point is never on the very edge
-		AABB inner = box.deflate(0.01);
-		Vec3 closest = new Vec3(Mth.clamp(eyes.x, inner.minX, inner.maxX),
-			Mth.clamp(eyes.y, inner.minY, inner.maxY),
-			Mth.clamp(eyes.z, inner.minZ, inner.maxZ));
+		// "Auto" gives your eyes when they're inside the hitbox, which has
+		// no direction, so aim at the center instead
+		if(point.distanceToSqr(MC.player.getEyePosition()) < 1e-8)
+			return entity.getBoundingBox().getCenter();
 		
-		// eyes inside the hitbox, so aim at the center
-		if(closest.distanceToSqr(eyes) < 1e-8)
-			return box.getCenter();
-		
-		return closest;
+		return point;
 	}
 	
 	@Override
@@ -449,33 +447,6 @@ public final class KillauraHack extends Hack
 		private RotationMode(String name)
 		{
 			this.name = name;
-		}
-		
-		@Override
-		public String toString()
-		{
-			return name;
-		}
-	}
-	
-	private enum Priority
-	{
-		DISTANCE("Distance", EntityUtils::distanceToHitboxSq),
-		
-		ANGLE("Angle",
-			e -> RotationUtils
-				.getAngleToLookVec(e.getBoundingBox().getCenter())),
-		
-		HEALTH("Health", e -> e instanceof LivingEntity
-			? ((LivingEntity)e).getHealth() : Integer.MAX_VALUE);
-		
-		private final String name;
-		private final Comparator<Entity> comparator;
-		
-		private Priority(String name, ToDoubleFunction<Entity> keyExtractor)
-		{
-			this.name = name;
-			comparator = Comparator.comparingDouble(keyExtractor);
 		}
 		
 		@Override
