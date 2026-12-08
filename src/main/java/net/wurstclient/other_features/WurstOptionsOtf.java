@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.wurstclient.DontBlock;
 import net.wurstclient.SearchTags;
 import net.wurstclient.other_feature.OtherFeature;
+import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.EnumSetting;
 
 @SearchTags({"wurst options", "settings"})
@@ -31,10 +32,32 @@ public final class WurstOptionsOtf extends OtherFeature
 		"description.wurst.setting.wurstoptions.location", Location.values(),
 		Location.GAME_MENU);
 	
+	private final CheckboxSetting mainMenu =
+		new CheckboxSetting("Wurst main menu",
+			"Brings back the custom Wurst main menu from Wurst v6.", true);
+	
+	private final CheckboxSetting windowStyle = new CheckboxSetting(
+		"Wurst Minecraft window style",
+		"Shows the BetterWurst name and Minecraft version in the window title"
+			+ " and uses the Wurst window icon.",
+		true);
+	
 	public WurstOptionsOtf()
 	{
 		super("WurstOptions", "description.wurst.other_feature.wurstoptions");
 		addSetting(location);
+		addSetting(mainMenu);
+		addSetting(windowStyle);
+	}
+	
+	public boolean isMainMenuEnabled()
+	{
+		return mainMenu.isChecked();
+	}
+	
+	public boolean isWindowStyleEnabled()
+	{
+		return windowStyle.isChecked();
 	}
 	
 	public boolean isVisibleInGameMenu()

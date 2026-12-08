@@ -41,6 +41,7 @@ import net.wurstclient.events.RightClickListener.RightClickEvent;
 import net.wurstclient.mixinterface.ILocalPlayer;
 import net.wurstclient.mixinterface.IMinecraft;
 import net.wurstclient.mixinterface.IMultiPlayerGameMode;
+import net.wurstclient.util.WurstWindowStyle;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin
@@ -93,6 +94,21 @@ public abstract class MinecraftMixin
 			return;
 		
 		EventManager.fire(HandleInputEvent.INSTANCE);
+	}
+	
+	@Inject(method = "tick()V", at = @At("HEAD"))
+	private void updateWindowStyle(CallbackInfo ci)
+	{
+		WurstWindowStyle.update();
+	}
+	
+	@Inject(method = "createTitle()Ljava/lang/String;",
+		at = @At("HEAD"),
+		cancellable = true)
+	private void onCreateTitle(CallbackInfoReturnable<String> cir)
+	{
+		if(WurstWindowStyle.isEnabled())
+			cir.setReturnValue(WurstWindowStyle.getTitle());
 	}
 	
 	@Inject(method = "startAttack()Z",
