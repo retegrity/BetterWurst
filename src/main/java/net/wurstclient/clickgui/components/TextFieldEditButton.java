@@ -11,7 +11,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.Objects;
 
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Style;
@@ -21,11 +20,11 @@ import net.wurstclient.clickgui.screens.EditTextFieldScreen;
 import net.wurstclient.settings.TextFieldSetting;
 import net.wurstclient.util.ChatUtils;
 import net.wurstclient.util.RenderUtils;
+import net.wurstclient.util.WurstFont;
 
 public final class TextFieldEditButton extends Component
 {
 	private static final ClickGui GUI = WURST.getGui();
-	private static final Font TR = MC.font;
 	private static final int TEXT_HEIGHT = 11;
 	
 	private final TextFieldSetting setting;
@@ -39,7 +38,7 @@ public final class TextFieldEditButton extends Component
 	
 	@Override
 	public void handleMouseClick(double mouseX, double mouseY, int mouseButton,
-		MouseButtonEvent context)
+		MouseButtonEvent extractor)
 	{
 		if(mouseY < getY() + TEXT_HEIGHT)
 			return;
@@ -73,9 +72,17 @@ public final class TextFieldEditButton extends Component
 		boolean hText = hovering && mouseY < y3;
 		boolean hBox = hovering && mouseY >= y3;
 		
+		String value = setting.getValue();
+		int maxWidth = getWidth() - WurstFont.get().width("...") - 2;
+		int maxLength = WurstFont.get().getSplitter().plainIndexAtWidth(value,
+			maxWidth, Style.EMPTY);
+		boolean truncated = maxLength < value.length();
+		
 		if(hText)
 			GUI.setTooltip(ChatUtils.wrapText(setting.getDescription(), 200));
-		else if(hBox)
+		// Only show the value as a tooltip when it's too long to fit and gets
+		// cut off; otherwise it would just repeat what's already on screen.
+		else if(hBox && truncated)
 			GUI.setTooltip(ChatUtils.wrapText(setting.getValue(), 200));
 		
 		// background
@@ -91,20 +98,17 @@ public final class TextFieldEditButton extends Component
 		// text
 		int txtColor = GUI.getTxtColor();
 		extractor.guiRenderState.up();
-		extractor.text(TR, setting.getName(), x1, y1 + 2, txtColor, false);
-		String value = setting.getValue();
-		int maxWidth = getWidth() - TR.width("...") - 2;
-		int maxLength =
-			TR.getSplitter().plainIndexAtWidth(value, maxWidth, Style.EMPTY);
-		if(maxLength < value.length())
+		extractor.text(WurstFont.get(), setting.getName(), x1, y1 + 2, txtColor,
+			false);
+		if(truncated)
 			value = value.substring(0, maxLength) + "...";
-		extractor.text(TR, value, x1 + 2, y3 + 2, txtColor, false);
+		extractor.text(WurstFont.get(), value, x1 + 2, y3 + 2, txtColor, false);
 	}
 	
 	@Override
 	public int getDefaultWidth()
 	{
-		return TR.width(setting.getName()) + 4;
+		return WurstFont.get().width(setting.getName()) + 4;
 	}
 	
 	@Override

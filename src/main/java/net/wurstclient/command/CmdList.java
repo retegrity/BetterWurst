@@ -39,6 +39,9 @@ public final class CmdList
 	public final GiveCmd giveCmd = new GiveCmd();
 	public final GmCmd gmCmd = new GmCmd();
 	public final GoToCmd goToCmd = new GoToCmd();
+	public final HighlightCmd highlightCmd = new HighlightCmd();
+	public final LocateCmd locateCmd = new LocateCmd();
+	public final SeedCmd seedCmd = new SeedCmd();
 	public final HelpCmd helpCmd = new HelpCmd();
 	public final InvseeCmd invseeCmd = new InvseeCmd();
 	public final IpCmd ipCmd = new IpCmd();

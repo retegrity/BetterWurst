@@ -7,23 +7,57 @@
  */
 package net.wurstclient.hacks;
 
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.settings.CheckboxSetting;
+import net.wurstclient.settings.SliderSetting;
+import net.wurstclient.settings.SliderSetting.ValueDisplay;
 
 @SearchTags({"fast place"})
 public final class FastPlaceHack extends Hack implements UpdateListener
 {
+	// Minecraft.startUseItem() waits this many ticks before the next use, so
+	// vanilla uses an item every 4th tick
+	private static final int VANILLA_DELAY = 4;
+	
+	private final CheckboxSetting fastPlacement = new CheckboxSetting(
+		"Fast placement speed", "Places blocks faster.", true);
+	
+	private final CheckboxSetting fastItemUse =
+		new CheckboxSetting("Fast item use speed",
+			"Uses items like XP bottles, potions and fireworks faster.", true);
+	
+	private final SliderSetting delay = new SliderSetting("Delay",
+		"Ticks to wait between uses. Vanilla waits 3 ticks.", 0, 0,
+		VANILLA_DELAY - 2, 1,
+		ValueDisplay.INTEGER.withSuffix(" ticks").withLabel(1, "1 tick"));
+	
+	private final SliderSetting startDelay = new SliderSetting("Start delay",
+		"How long to hold right click before FastPlace kicks in. Prevents"
+			+ " placing 2 blocks by accident.",
+		0, 0, 5, 1,
+		ValueDisplay.INTEGER.withSuffix(" ticks").withLabel(1, "1 tick"));
+	
+	private int heldTicks;
+	
 	public FastPlaceHack()
 	{
 		super("FastPlace");
 		setCategory(Category.BLOCKS);
+		addSetting(fastPlacement);
+		addSetting(fastItemUse);
+		addSetting(delay);
+		addSetting(startDelay);
 	}
 	
 	@Override
 	protected void onEnable()
 	{
+		heldTicks = 0;
 		EVENTS.add(UpdateListener.class, this);
 	}
 	
@@ -36,6 +70,43 @@ public final class FastPlaceHack extends Hack implements UpdateListener
 	@Override
 	public void onUpdate()
 	{
-		MC.rightClickDelay = 0;
+		if(!MC.options.keyUse.isDown())
+		{
+			heldTicks = 0;
+			return;
+		}
+		
+		heldTicks++;
+		if(heldTicks <= startDelay.getValueI())
+			return;
+		
+		CheckboxSetting setting =
+			isPlacingBlock() ? fastPlacement : fastItemUse;
+		if(!setting.isChecked())
+			return;
+			
+		// The game counts rightClickDelay down before it checks the use key,
+		// which happens before this, so a value of N means waiting N - 1
+		// ticks.
+		// a typed-in negative delay would stop vanilla from ever counting
+		// down to 0 again
+		int maxDelay = Math.max(delay.getValueI(), 0) + 1;
+		if(MC.rightClickDelay <= maxDelay)
+			return;
+		
+		MC.rightClickDelay = Math.min(MC.rightClickDelay, maxDelay);
+	}
+	
+	/**
+	 * Whether the next right click places a block, judging by the item that
+	 * vanilla tries first (main hand, or off hand if the main hand is empty).
+	 */
+	private boolean isPlacingBlock()
+	{
+		ItemStack stack = MC.player.getMainHandItem();
+		if(stack.isEmpty())
+			stack = MC.player.getOffhandItem();
+		
+		return stack.getItem() instanceof BlockItem;
 	}
 }

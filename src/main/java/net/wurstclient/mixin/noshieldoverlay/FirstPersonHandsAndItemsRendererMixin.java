@@ -28,7 +28,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin
 {
 	/**
 	 * Lowers the shield (including custom shield items from datapacks) when
-	 * blocking if NoShieldOverlay is enabled.
+	 * blocking if LowShield is enabled.
 	 */
 	@Inject(
 		method = "submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V",
@@ -47,13 +47,13 @@ public abstract class FirstPersonHandsAndItemsRendererMixin
 			return;
 		
 		// Lower the shield
-		WurstClient.INSTANCE.getHax().noShieldOverlayHack
+		WurstClient.INSTANCE.getHax().lowShieldHack
 			.adjustShieldPosition(matrices, true);
 	}
 	
 	/**
 	 * Lowers the shield (including custom shield items from datapacks) when
-	 * NOT blocking if NoShieldOverlay is enabled.
+	 * NOT blocking if LowShield is enabled.
 	 */
 	@Inject(
 		method = "submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V",
@@ -71,7 +71,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin
 			return;
 		
 		// Lower the shield
-		WurstClient.INSTANCE.getHax().noShieldOverlayHack
+		WurstClient.INSTANCE.getHax().lowShieldHack
 			.adjustShieldPosition(matrices, false);
 	}
 }

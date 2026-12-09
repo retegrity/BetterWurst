@@ -20,6 +20,8 @@ import net.wurstclient.SearchTags;
 import net.wurstclient.other_feature.OtherFeature;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.EnumSetting;
+import net.wurstclient.settings.SliderSetting;
+import net.wurstclient.settings.SliderSetting.ValueDisplay;
 
 @SearchTags({"wurst options", "settings"})
 @DontBlock
@@ -32,6 +34,10 @@ public final class WurstOptionsOtf extends OtherFeature
 		"description.wurst.setting.wurstoptions.location", Location.values(),
 		Location.GAME_MENU);
 	
+	private final SliderSetting lineWidth = new SliderSetting("Line width",
+		"Width of ESP, tracers, and other overlay lines.", 2, 0.5, 4, 0.25,
+		ValueDisplay.DECIMAL.withSuffix(" px"));
+	
 	private final CheckboxSetting mainMenu =
 		new CheckboxSetting("Wurst main menu",
 			"Brings back the custom Wurst main menu from Wurst v6.", true);
@@ -42,12 +48,29 @@ public final class WurstOptionsOtf extends OtherFeature
 			+ " and uses the Wurst window icon.",
 		true);
 	
+	private final CheckboxSetting loadingScreen =
+		new CheckboxSetting("Wurst loading screen",
+			"Uses the retro loading screen with TNT from your resource pack.",
+			true);
+	
 	public WurstOptionsOtf()
 	{
 		super("WurstOptions", "description.wurst.other_feature.wurstoptions");
 		addSetting(location);
+		addSetting(lineWidth);
 		addSetting(mainMenu);
 		addSetting(windowStyle);
+		addSetting(loadingScreen);
+	}
+	
+	public float getLineWidth()
+	{
+		return lineWidth.getValueF();
+	}
+	
+	public boolean isLoadingScreenEnabled()
+	{
+		return loadingScreen.isChecked();
 	}
 	
 	public boolean isMainMenuEnabled()

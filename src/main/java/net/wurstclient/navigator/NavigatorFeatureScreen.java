@@ -43,6 +43,7 @@ import net.wurstclient.settings.Setting;
 import net.wurstclient.util.ChatUtils;
 import net.wurstclient.util.RenderUtils;
 import net.wurstclient.util.WurstColors;
+import net.wurstclient.util.WurstFont;
 
 public final class NavigatorFeatureScreen extends NavigatorScreen
 {
@@ -234,9 +235,9 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 	}
 	
 	@Override
-	protected void onKeyPress(KeyEvent context)
+	protected void onKeyPress(KeyEvent extractor)
 	{
-		int keyCode = context.key();
+		int keyCode = extractor.key();
 		
 		if(keyCode == InputConstants.KEY_ESCAPE
 			|| keyCode == InputConstants.KEY_BACKSPACE)
@@ -244,11 +245,11 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 	}
 	
 	@Override
-	protected void onMouseClick(MouseButtonEvent context)
+	protected void onMouseClick(MouseButtonEvent extractor)
 	{
-		double x = context.x();
-		double y = context.y();
-		int button = context.button();
+		double x = extractor.x();
+		double y = extractor.y();
+		int button = extractor.button();
 		
 		// popups
 		if(WurstClient.INSTANCE.getGui().handlePopupMouseClick(x, y, button))
@@ -281,7 +282,7 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 		// component settings
 		WurstClient.INSTANCE.getGui().handleNavigatorMouseClick(
 			x - middleX + 154, y - 60 - scroll - windowComponentY, button,
-			window, context);
+			window, extractor);
 	}
 	
 	private void goBack()
@@ -320,7 +321,7 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 		int txtColor = gui.getTxtColor();
 		
 		// title bar
-		extractor.centeredText(minecraft.font, feature.getName(), middleX, 32,
+		extractor.centeredText(WurstFont.get(), feature.getName(), middleX, 32,
 			txtColor);
 		
 		// background
@@ -438,7 +439,7 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 			
 			// text
 			extractor.guiRenderState.up();
-			extractor.centeredText(minecraft.font, buttonData.buttonText,
+			extractor.centeredText(WurstFont.get(), buttonData.buttonText,
 				(x1 + x2) / 2, y1 + (buttonData.height - 10) / 2 + 1,
 				buttonData.isLocked() ? WurstColors.VERY_LIGHT_GRAY
 					: buttonData.textColor);
@@ -449,9 +450,9 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 		extractor.guiRenderState.up();
 		for(String line : text.split("\n"))
 		{
-			extractor.text(minecraft.font, line, bgx1 + 2, textY, txtColor,
+			extractor.text(WurstFont.get(), line, bgx1 + 2, textY, txtColor,
 				false);
-			textY += minecraft.font.lineHeight;
+			textY += WurstFont.get().lineHeight;
 		}
 		
 		extractor.disableScissor();
@@ -480,8 +481,8 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 			// text
 			String buttonText = button.getMessage().getString();
 			extractor.guiRenderState.up();
-			extractor.text(minecraft.font, buttonText,
-				(x1 + x2 - minecraft.font.width(buttonText)) / 2, y1 + 5,
+			extractor.text(WurstFont.get(), buttonText,
+				(x1 + x2 - WurstFont.get().width(buttonText)) / 2, y1 + 5,
 				txtColor, false);
 		}
 		
