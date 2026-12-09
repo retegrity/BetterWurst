@@ -77,7 +77,7 @@ public final class KillauraLegitHack extends Hack implements UpdateListener,
 	private final SliderSetting ignoreMouseInput =
 		new SliderSetting("Ignore mouse input",
 			WText.translated(
-				"description.wurst.setting.generic.ignore_mouse_input",
+				"description.betterwurst.setting.generic.ignore_mouse_input",
 				getName()),
 			0, 0, 1, 0.01, ValueDisplay.PERCENTAGE);
 	

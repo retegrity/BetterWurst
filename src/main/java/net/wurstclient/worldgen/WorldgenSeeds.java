@@ -22,7 +22,8 @@ import net.wurstclient.WurstClient;
 
 /**
  * Where the world seed and the worldgen datapacks of the current server are
- * stored: .minecraft/wurst/worldgen/&lt;server address&gt;/, with the seed in
+ * stored: .minecraft/betterwurst/worldgen/&lt;server address&gt;/, with the
+ * seed in
  * seed.txt and the datapacks (zips or folders) next to it.
  *
  * <p>
@@ -94,7 +95,8 @@ public enum WorldgenSeeds
 	}
 	
 	/**
-	 * .minecraft/wurst/worldgen/&lt;server address&gt;, or null when not on a
+	 * .minecraft/betterwurst/worldgen/&lt;server address&gt;, or null when not
+	 * on a
 	 * server.
 	 */
 	public static Path getServerFolder()

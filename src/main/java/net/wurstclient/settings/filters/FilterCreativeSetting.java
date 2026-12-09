@@ -26,17 +26,15 @@ public final class FilterCreativeSetting extends EntityFilterCheckbox
 	
 	public static FilterCreativeSetting genericCombat(boolean checked)
 	{
-		return new FilterCreativeSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_creative_combat"),
+		return new FilterCreativeSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_creative_combat"),
 			checked);
 	}
 	
 	public static FilterCreativeSetting genericVision(boolean checked)
 	{
-		return new FilterCreativeSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_creative_vision"),
+		return new FilterCreativeSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_creative_vision"),
 			checked);
 	}
 }

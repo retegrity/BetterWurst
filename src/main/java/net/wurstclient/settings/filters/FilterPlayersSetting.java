@@ -26,17 +26,15 @@ public final class FilterPlayersSetting extends EntityFilterCheckbox
 	
 	public static FilterPlayersSetting genericCombat(boolean checked)
 	{
-		return new FilterPlayersSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_players_combat"),
+		return new FilterPlayersSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_players_combat"),
 			checked);
 	}
 	
 	public static FilterPlayersSetting genericVision(boolean checked)
 	{
-		return new FilterPlayersSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_players_vision"),
+		return new FilterPlayersSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_players_vision"),
 			checked);
 	}
 }

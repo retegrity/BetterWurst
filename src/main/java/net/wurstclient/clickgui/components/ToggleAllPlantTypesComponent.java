@@ -91,12 +91,14 @@ public final class ToggleAllPlantTypesComponent extends Component
 		boolean hReplant = hovering && mouseX >= x5 && mouseY >= y3;
 		
 		if(hIcon || hName)
-			GUI.setTooltip(
-				"" + WText.translated("gui.wurst.autofarm.all_plant_types"));
+			GUI.setTooltip(""
+				+ WText.translated("gui.betterwurst.autofarm.all_plant_types"));
 		else if(hHarvest)
-			GUI.setTooltip("" + WText.translated("gui.wurst.autofarm.harvest"));
+			GUI.setTooltip(
+				"" + WText.translated("gui.betterwurst.autofarm.harvest"));
 		else if(hReplant)
-			GUI.setTooltip("" + WText.translated("gui.wurst.autofarm.replant"));
+			GUI.setTooltip(
+				"" + WText.translated("gui.betterwurst.autofarm.replant"));
 		
 		// background
 		int bgColor = getFillColor(false);

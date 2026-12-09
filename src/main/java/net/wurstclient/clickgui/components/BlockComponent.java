@@ -110,8 +110,8 @@ public final class BlockComponent extends Component
 		BlockState state = block.defaultBlockState();
 		ItemStack stack = new ItemStack(block);
 		
-		String translatedName = stack.isEmpty()
-			? WText.translated("gui.wurst.generic.unknown_block").toString()
+		String translatedName = stack.isEmpty() ? WText
+			.translated("gui.betterwurst.generic.unknown_block").toString()
 			: stack.getHoverName().getString();
 		String tooltip = "\u00a76Name:\u00a7r " + translatedName;
 		
@@ -121,10 +121,10 @@ public final class BlockComponent extends Component
 		int blockNumber = Block.getId(state);
 		tooltip += "\n\u00a76Block #:\u00a7r " + blockNumber;
 		
-		tooltip +=
-			"\n\n" + WText.translated("gui.wurst.generic.left_click_to_edit");
-		tooltip +=
-			"\n" + WText.translated("gui.wurst.generic.right_click_to_reset");
+		tooltip += "\n\n"
+			+ WText.translated("gui.betterwurst.generic.left_click_to_edit");
+		tooltip += "\n"
+			+ WText.translated("gui.betterwurst.generic.right_click_to_reset");
 		
 		return tooltip;
 	}

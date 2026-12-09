@@ -59,20 +59,20 @@ public final class AttackSwingSetting
 	public static WText genericMiningDescription(Hack hack)
 	{
 		return WText.translated(
-			"description.wurst.setting.generic.attack_swing_mining",
+			"description.betterwurst.setting.generic.attack_swing_mining",
 			hack.getName());
 	}
 	
 	public static WText genericCombatDescription(Hack hack)
 	{
 		return WText.translated(
-			"description.wurst.setting.generic.attack_swing_combat",
+			"description.betterwurst.setting.generic.attack_swing_combat",
 			hack.getName());
 	}
 	
 	private static WText hackDescription(Hack hack)
 	{
-		return WText.translated("description.wurst.setting."
+		return WText.translated("description.betterwurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".attack_swing");
 	}
 	
@@ -108,7 +108,7 @@ public final class AttackSwingSetting
 			() -> MC.player.connection.send(ServerboundPunchPacket.INSTANCE));
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.wurst.setting.generic.swing_hand.";
+			"description.betterwurst.setting.generic.swing_hand.";
 		
 		private final String name;
 		private final WText description;

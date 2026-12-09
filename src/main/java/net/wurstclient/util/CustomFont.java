@@ -63,8 +63,8 @@ public final class CustomFont implements AutoCloseable
 		this.provider = provider;
 		supportedGlyphs = provider.getSupportedGlyphs();
 		
-		Identifier texture =
-			Identifier.fromNamespaceAndPath("wurst", "font/custom_" + nextId++);
+		Identifier texture = Identifier.fromNamespaceAndPath("betterwurst",
+			"font/custom_" + nextId++);
 		fontSet = new FontSet(
 			new GlyphStitcher(WurstClient.MC.getTextureManager(), texture));
 		fontSet.reload(List.of(new GlyphProvider.Conditional(provider,

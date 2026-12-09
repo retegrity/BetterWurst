@@ -25,40 +25,42 @@ import net.wurstclient.settings.SliderSetting.ValueDisplay;
 public final class FlightHack extends Hack implements UpdateListener,
 	IsPlayerInWaterListener, FlyingSpeedListener, MouseScrollListener
 {
-	private final SliderSetting horizontalSpeed = new SliderSetting(
-		"Horizontal speed", "description.wurst.setting.flight.horizontal_speed",
-		1, 0.05, 10, 0.05, ValueDisplay.DECIMAL);
+	private final SliderSetting horizontalSpeed =
+		new SliderSetting("Horizontal speed",
+			"description.betterwurst.setting.flight.horizontal_speed", 1, 0.05,
+			10, 0.05, ValueDisplay.DECIMAL);
 	
 	private final SliderSetting verticalSpeed =
 		new SliderSetting("Vertical speed",
-			"description.wurst.setting.flight.vertical_speed", 1, 0.05, 5, 0.05,
+			"description.betterwurst.setting.flight.vertical_speed", 1, 0.05, 5,
+			0.05,
 			v -> ValueDisplay.DECIMAL.getValueString(getActualVerticalSpeed()));
 	
 	private final CheckboxSetting allowUnsafeVerticalSpeed =
 		new CheckboxSetting("Allow unsafe vertical speed",
-			"description.wurst.setting.flight.allow_unsafe_vertical_speed",
+			"description.betterwurst.setting.flight.allow_unsafe_vertical_speed",
 			false);
 	
-	private final CheckboxSetting scrollToChangeSpeed =
-		new CheckboxSetting("Scroll to change speed",
-			"description.wurst.setting.flight.scroll_to_change_speed", true);
+	private final CheckboxSetting scrollToChangeSpeed = new CheckboxSetting(
+		"Scroll to change speed",
+		"description.betterwurst.setting.flight.scroll_to_change_speed", true);
 	
-	private final CheckboxSetting renderSpeed =
-		new CheckboxSetting("Show speed in HackList",
-			"description.wurst.setting.flight.show_speed_in_hacklist", true);
+	private final CheckboxSetting renderSpeed = new CheckboxSetting(
+		"Show speed in HackList",
+		"description.betterwurst.setting.flight.show_speed_in_hacklist", true);
 	
 	private final CheckboxSetting antiKick = new CheckboxSetting("Anti-Kick",
-		"description.wurst.setting.flight.anti-kick", false);
+		"description.betterwurst.setting.flight.anti-kick", false);
 	
-	private final SliderSetting antiKickInterval =
-		new SliderSetting("Anti-Kick Interval",
-			"description.wurst.setting.flight.anti-kick_interval", 70, 5, 80, 1,
-			ValueDisplay.INTEGER.withSuffix(" ticks").withLabel(1, "1 tick"));
+	private final SliderSetting antiKickInterval = new SliderSetting(
+		"Anti-Kick Interval",
+		"description.betterwurst.setting.flight.anti-kick_interval", 70, 5, 80,
+		1, ValueDisplay.INTEGER.withSuffix(" ticks").withLabel(1, "1 tick"));
 	
 	private final SliderSetting antiKickDistance =
 		new SliderSetting("Anti-Kick Distance",
-			"description.wurst.setting.flight.anti-kick_distance", 0.035, 0.01,
-			0.2, 0.001, ValueDisplay.DECIMAL.withSuffix("m"));
+			"description.betterwurst.setting.flight.anti-kick_distance", 0.035,
+			0.01, 0.2, 0.001, ValueDisplay.DECIMAL.withSuffix("m"));
 	
 	private int tickCounter = 0;
 	

@@ -28,7 +28,7 @@ public final class FilterBatsSetting extends EntityFilterCheckbox
 	{
 		return new FilterBatsSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_bats_combat"),
+				"description.betterwurst.setting.generic.filter_bats_combat"),
 			checked);
 	}
 	
@@ -36,7 +36,7 @@ public final class FilterBatsSetting extends EntityFilterCheckbox
 	{
 		return new FilterBatsSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_bats_vision"),
+				"description.betterwurst.setting.generic.filter_bats_vision"),
 			checked);
 	}
 }

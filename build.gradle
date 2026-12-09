@@ -49,8 +49,8 @@ fabricApi.configureTests {
 	createSourceSet = true
 	enableGameTests = false
 	enableClientGameTests = true
-	modId = "wurst_testmod"
-	username = "Wurst-Bot"
+	modId = "betterwurst_testmod"
+	username = "BetterWurst-Bot"
 }
 
 tasks.named("runClientGameTest") {
@@ -58,7 +58,7 @@ tasks.named("runClientGameTest") {
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/wurst.accesswidener")
+	accessWidenerPath = file("src/main/resources/betterwurst.accesswidener")
 	
 	runs {
 		clientWithMods {
@@ -70,7 +70,7 @@ loom {
 			source = sourceSets.gametest
 			runDir = "build/run/clientGameTestWithMods"
 			jvmArguments.add("-Dfabric.client.gametest")
-			programArguments.add("--username=Wurst-Bot")
+			programArguments.add("--username=BetterWurst-Bot")
 		}
 	}
 }

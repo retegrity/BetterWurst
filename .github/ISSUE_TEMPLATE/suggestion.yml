@@ -1,5 +1,5 @@
 name: Suggestion
-description: "Suggest a change to improve the Wurst Client"
+description: "Suggest a change to improve the BetterWurst"
 labels: ["type:enhancement", "status:unconfirmed"]
 body:
 - type: markdown
@@ -15,7 +15,7 @@ body:
     options:
       - label: "I have searched existing issues and didn't find any previous issues with the same suggestion."
       - label: "This is only one suggestion. I understand that GitHub issues don't work well with lists."
-      - label: "This feature doesn't already exist in the latest version of Wurst. I've made sure my installation is up to date."
+      - label: "This feature doesn't already exist in the latest version of BetterWurst. I've made sure my installation is up to date."
       - label: "I have looked at the code and am reasonably confident that this suggestion is possible to implement."
 - type: dropdown
   id: type
@@ -28,7 +28,7 @@ body:
       - "Adding a different kind of feature."
       - "Changing the settings of existing features."
       - "Porting existing features to a different Minecraft version."
-      - "Turning a Wurst feature into a standalone mod."
+      - "Turning a BetterWurst feature into a standalone mod."
       - "Removing an old feature that doesn't work anymore."
       - "Other (please explain in description)"
   validations:
@@ -59,4 +59,4 @@ body:
   attributes:
     value: |
       ## Thank you!
-      We appreciate your help in improving Wurst Client by suggesting this improvement. Please make sure you have filled out all the necessary information before submitting this issue.
+      We appreciate your help in improving BetterWurst by suggesting this improvement. Please make sure you have filled out all the necessary information before submitting this issue.

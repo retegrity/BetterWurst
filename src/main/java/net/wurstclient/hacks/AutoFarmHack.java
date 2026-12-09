@@ -49,9 +49,9 @@ public final class AutoFarmHack extends Hack
 	private final SliderSetting range =
 		new SliderSetting("Range", 5, 1, 6, 0.05, ValueDisplay.DECIMAL);
 	
-	private final CheckboxSetting checkLOS =
-		new CheckboxSetting("Check line of sight",
-			"description.wurst.setting.autofarm.check_line_of_sight", false);
+	private final CheckboxSetting checkLOS = new CheckboxSetting(
+		"Check line of sight",
+		"description.betterwurst.setting.autofarm.check_line_of_sight", false);
 	
 	private final FaceTargetSetting faceTarget =
 		FaceTargetSetting.withoutPacketSpam(this, FaceTarget.SERVER);

@@ -53,41 +53,42 @@ public final class FreecamHack extends Hack
 	
 	private final SliderSetting horizontalSpeed =
 		new SliderSetting("Horizontal speed",
-			"description.wurst.setting.freecam.horizontal_speed", 1, 0.05, 10,
-			0.05, ValueDisplay.DECIMAL);
+			"description.betterwurst.setting.freecam.horizontal_speed", 1, 0.05,
+			10, 0.05, ValueDisplay.DECIMAL);
 	
-	private final SliderSetting verticalSpeed = new SliderSetting(
-		"Vertical speed", "description.wurst.setting.freecam.vertical_speed", 1,
-		0.05, 5, 0.05,
-		v -> ValueDisplay.DECIMAL.getValueString(getActualVerticalSpeed()));
+	private final SliderSetting verticalSpeed =
+		new SliderSetting("Vertical speed",
+			"description.betterwurst.setting.freecam.vertical_speed", 1, 0.05,
+			5, 0.05,
+			v -> ValueDisplay.DECIMAL.getValueString(getActualVerticalSpeed()));
 	
-	private final CheckboxSetting scrollToChangeSpeed =
-		new CheckboxSetting("Scroll to change speed",
-			"description.wurst.setting.freecam.scroll_to_change_speed", true);
+	private final CheckboxSetting scrollToChangeSpeed = new CheckboxSetting(
+		"Scroll to change speed",
+		"description.betterwurst.setting.freecam.scroll_to_change_speed", true);
 	
-	private final CheckboxSetting renderSpeed =
-		new CheckboxSetting("Show speed in HackList",
-			"description.wurst.setting.freecam.show_speed_in_hacklist", true);
+	private final CheckboxSetting renderSpeed = new CheckboxSetting(
+		"Show speed in HackList",
+		"description.betterwurst.setting.freecam.show_speed_in_hacklist", true);
 	
 	private final FreecamInitialPosSetting initialPos =
 		new FreecamInitialPosSetting();
 	
 	private final CheckboxSetting tracer = new CheckboxSetting("Tracer",
-		"description.wurst.setting.freecam.tracer", false);
+		"description.betterwurst.setting.freecam.tracer", false);
 	
 	private final ColorSetting color =
 		new ColorSetting("Tracer color", Color.WHITE);
 	
 	private final CheckboxSetting hideHand = new CheckboxSetting("Hide hand",
-		"description.wurst.setting.freecam.hide_hand", true);
+		"description.betterwurst.setting.freecam.hide_hand", true);
 	
 	private final CheckboxSetting disableOnDamage =
 		new CheckboxSetting("Disable on damage",
-			"description.wurst.setting.freecam.disable_on_damage", true);
+			"description.betterwurst.setting.freecam.disable_on_damage", true);
 	
 	private final CheckboxSetting reloadChunks =
 		new CheckboxSetting("Reload chunks",
-			"description.wurst.setting.freecam.reload_chunks", true);
+			"description.betterwurst.setting.freecam.reload_chunks", true);
 	
 	private Vec3 camPos;
 	private Vec3 prevCamPos;

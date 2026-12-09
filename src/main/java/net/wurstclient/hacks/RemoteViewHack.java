@@ -35,7 +35,7 @@ public final class RemoteViewHack extends Hack implements UpdateListener
 		new InteractFromSetting(this, InteractFrom.CAMERA);
 	
 	private final CheckboxSetting hideHand = new CheckboxSetting("Hide hand",
-		"description.wurst.setting.remoteview.hide_hand", true);
+		"description.betterwurst.setting.remoteview.hide_hand", true);
 	
 	private final EntityFilterList entityFilters =
 		RemoteViewFilterList.create();

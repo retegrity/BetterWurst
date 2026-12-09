@@ -28,15 +28,15 @@ import net.wurstclient.util.BlockUtils;
 
 public final class KaboomHack extends Hack implements UpdateListener
 {
-	private final SliderSetting power =
-		new SliderSetting("Power", "description.wurst.setting.kaboom.power",
-			128, 32, 512, 32, ValueDisplay.INTEGER);
+	private final SliderSetting power = new SliderSetting("Power",
+		"description.betterwurst.setting.kaboom.power", 128, 32, 512, 32,
+		ValueDisplay.INTEGER);
 	
 	private final CheckboxSetting sound = new CheckboxSetting("Sound",
-		"description.wurst.setting.kaboom.sound", true);
+		"description.betterwurst.setting.kaboom.sound", true);
 	
 	private final CheckboxSetting particles = new CheckboxSetting("Particles",
-		"description.wurst.setting.kaboom.particles", true);
+		"description.betterwurst.setting.kaboom.particles", true);
 	
 	private final RandomSource random = RandomSource.create();
 	

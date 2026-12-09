@@ -95,10 +95,11 @@ public final class AltManagerScreen extends Screen
 		Exception folderException = altManager.getFolderException();
 		if(folderException != null && shouldAsk)
 		{
-			Component title = Component.literal(
-				wurst.translate("gui.wurst.altmanager.folder_error.title"));
+			Component title = Component.literal(wurst
+				.translate("gui.betterwurst.altmanager.folder_error.title"));
 			Component message = Component.literal(wurst.translate(
-				"gui.wurst.altmanager.folder_error.message", folderException));
+				"gui.betterwurst.altmanager.folder_error.message",
+				folderException));
 			Component buttonText = Component.translatable("gui.done");
 			
 			// This just sets shouldAsk to false and closes the message.
@@ -110,10 +111,10 @@ public final class AltManagerScreen extends Screen
 			
 		}else if(altManager.getList().isEmpty() && shouldAsk)
 		{
-			Component title = Component
-				.literal(wurst.translate("gui.wurst.altmanager.empty.title"));
-			Component message = Component
-				.literal(wurst.translate("gui.wurst.altmanager.empty.message"));
+			Component title = Component.literal(
+				wurst.translate("gui.betterwurst.altmanager.empty.title"));
+			Component message = Component.literal(
+				wurst.translate("gui.betterwurst.altmanager.empty.message"));
 			BooleanConsumer callback = this::confirmGenerate;
 			
 			ConfirmScreen screen = new ConfirmScreen(callback, title, message);
@@ -522,7 +523,7 @@ public final class AltManagerScreen extends Screen
 	{
 		// translate
 		String translated = WurstClient.INSTANCE
-			.translate("description.wurst.altmanager." + trKey);
+			.translate("description.betterwurst.altmanager." + trKey);
 		
 		// line-wrap
 		StringJoiner joiner = new StringJoiner("\n");

@@ -38,14 +38,14 @@ public final class FilterPassiveWaterSetting extends EntityFilterCheckbox
 	public static FilterPassiveWaterSetting genericCombat(boolean checked)
 	{
 		return new FilterPassiveWaterSetting(WText.translated(
-			"description.wurst.setting.generic.filter_passive_water_combat"),
+			"description.betterwurst.setting.generic.filter_passive_water_combat"),
 			checked);
 	}
 	
 	public static FilterPassiveWaterSetting genericVision(boolean checked)
 	{
 		return new FilterPassiveWaterSetting(WText.translated(
-			"description.wurst.setting.generic.filter_passive_water_vision"),
+			"description.betterwurst.setting.generic.filter_passive_water_vision"),
 			checked);
 	}
 }

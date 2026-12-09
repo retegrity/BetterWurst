@@ -95,9 +95,11 @@ public final class PlantTypeComponent extends Component
 		else if(hName)
 			GUI.setTooltip(setting.getWrappedDescription(200));
 		else if(hHarvest)
-			GUI.setTooltip("" + WText.translated("gui.wurst.autofarm.harvest"));
+			GUI.setTooltip(
+				"" + WText.translated("gui.betterwurst.autofarm.harvest"));
 		else if(hReplant)
-			GUI.setTooltip("" + WText.translated("gui.wurst.autofarm.replant"));
+			GUI.setTooltip(
+				"" + WText.translated("gui.betterwurst.autofarm.replant"));
 		
 		// background
 		int bgColor = getFillColor(false);

@@ -127,7 +127,8 @@ public final class TabGui implements KeyPressListener
 		
 		Matrix3x2fStack matrixStack = extractor.pose();
 		matrixStack.pushMatrix();
-		// below the Wurst logo (the text logo can be bigger than the image)
+		// below the BetterWurst logo (the text logo can be bigger than the
+		// image)
 		WurstLogoOtf logo = WurstClient.INSTANCE.getOtfs().wurstLogoOtf;
 		int y =
 			logo.isVisible() && logo.isTextLogo() ? logo.getBottom() + 2 : 23;

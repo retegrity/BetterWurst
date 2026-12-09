@@ -28,17 +28,15 @@ public final class FilterPassiveSetting extends EntityFilterCheckbox
 	
 	public static FilterPassiveSetting genericCombat(boolean checked)
 	{
-		return new FilterPassiveSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_passive_combat"),
+		return new FilterPassiveSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_passive_combat"),
 			checked);
 	}
 	
 	public static FilterPassiveSetting genericVision(boolean checked)
 	{
-		return new FilterPassiveSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_passive_vision"),
+		return new FilterPassiveSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_passive_vision"),
 			checked);
 	}
 }

@@ -23,7 +23,7 @@ public final class WurstLogo
 {
 	private static final WurstClient WURST = WurstClient.INSTANCE;
 	private static final Identifier LOGO_TEXTURE =
-		Identifier.fromNamespaceAndPath("wurst", "wurst_128.png");
+		Identifier.fromNamespaceAndPath("betterwurst", "wurst_128.png");
 	
 	public void render(GuiGraphicsExtractor extractor)
 	{
@@ -57,13 +57,13 @@ public final class WurstLogo
 			extractor.text(tr, version, 74, 8, otf.getTextColor(), false);
 		}
 		
-		// Wurst logo
+		// BetterWurst logo
 		extractor.blit(GuiPipeline.TEXTURED, LOGO_TEXTURE, 0, 3, 0, 0, 72, 18,
 			72, 18);
 	}
 	
 	/**
-	 * Renders the logo as the text "Wurst" (optionally with the version),
+	 * Renders the logo as the text "BetterWurst" (optionally with the version),
 	 * scaled up, instead of the image and the version strip.
 	 */
 	private void renderTextLogo(GuiGraphicsExtractor extractor,

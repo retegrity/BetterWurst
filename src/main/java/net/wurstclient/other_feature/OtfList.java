@@ -55,7 +55,7 @@ public final class OtfList
 			
 		}catch(Exception e)
 		{
-			String message = "Initializing other Wurst features";
+			String message = "Initializing other BetterWurst features";
 			CrashReport report = CrashReport.forThrowable(e, message);
 			throw new ReportedException(report);
 		}

@@ -83,7 +83,7 @@ public final class FilterPetsSetting extends EntityFilterCheckbox
 	{
 		return new FilterPetsSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_pets_combat"),
+				"description.betterwurst.setting.generic.filter_pets_combat"),
 			checked);
 	}
 	
@@ -91,7 +91,7 @@ public final class FilterPetsSetting extends EntityFilterCheckbox
 	{
 		return new FilterPetsSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_pets_vision"),
+				"description.betterwurst.setting.generic.filter_pets_vision"),
 			checked);
 	}
 }

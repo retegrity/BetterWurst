@@ -20,7 +20,8 @@ public final class WaitForRotPacketSetting extends CheckboxSetting
 	public WaitForRotPacketSetting(boolean checked)
 	{
 		super("Wait for rotation packet",
-			"description.wurst.setting.generic.wait_for_rot_packet", checked);
+			"description.betterwurst.setting.generic.wait_for_rot_packet",
+			checked);
 	}
 	
 	public Rotation getRotation()

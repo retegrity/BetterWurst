@@ -62,7 +62,7 @@ public final class FaceTargetSetting
 	
 	private static WText hackDescription(Hack hack)
 	{
-		return WText.translated("description.wurst.setting."
+		return WText.translated("description.betterwurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".face_target");
 	}
 	
@@ -99,7 +99,7 @@ public final class FaceTargetSetting
 			v -> RotationUtils.getNeededRotations(v).sendPlayerLookPacket());
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.wurst.setting.generic.face_target.";
+			"description.betterwurst.setting.generic.face_target.";
 		
 		private final String name;
 		private final WText description;

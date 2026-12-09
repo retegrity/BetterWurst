@@ -32,7 +32,8 @@ import net.wurstclient.util.json.JsonUtils;
 import net.wurstclient.util.text.WText;
 
 /**
- * Lets you pick a TrueType/OpenType font file, either from Wurst's "fonts"
+ * Lets you pick a TrueType/OpenType font file, either from BetterWurst's
+ * "fonts"
  * folder (where you can put your own fonts) or from the fonts installed on
  * your system. No font file means the vanilla Minecraft font.
  */
@@ -94,7 +95,7 @@ public final class FontSetting extends Setting
 	}
 	
 	/**
-	 * Lists the fonts in Wurst's "fonts" folder first, then the fonts
+	 * Lists the fonts in BetterWurst's "fonts" folder first, then the fonts
 	 * installed on the system, each sorted by name.
 	 */
 	public List<Path> listFonts()

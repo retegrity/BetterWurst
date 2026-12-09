@@ -25,8 +25,8 @@ public final class FreecamInputSetting
 	
 	private static WText buildDescription()
 	{
-		WText text = WText
-			.translated("description.wurst.setting.freecam.apply_input_to");
+		WText text = WText.translated(
+			"description.betterwurst.setting.freecam.apply_input_to");
 		
 		for(ApplyInputTo value : ApplyInputTo.values())
 			text = text
@@ -42,7 +42,7 @@ public final class FreecamInputSetting
 		PLAYER("Player");
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.wurst.setting.freecam.apply_input_to.";
+			"description.betterwurst.setting.freecam.apply_input_to.";
 		
 		private final String name;
 		private final WText description;

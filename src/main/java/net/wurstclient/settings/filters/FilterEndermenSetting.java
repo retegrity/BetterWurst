@@ -38,17 +38,15 @@ public final class FilterEndermenSetting extends AttackDetectingEntityFilter
 	
 	public static FilterEndermenSetting genericCombat(Mode selected)
 	{
-		return new FilterEndermenSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_endermen_combat"),
+		return new FilterEndermenSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_endermen_combat"),
 			selected);
 	}
 	
 	public static FilterEndermenSetting genericVision(Mode selected)
 	{
-		return new FilterEndermenSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_endermen_vision"),
+		return new FilterEndermenSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_endermen_vision"),
 			selected);
 	}
 	

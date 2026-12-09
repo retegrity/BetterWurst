@@ -21,7 +21,7 @@ import net.wurstclient.util.ChatUtils;
 public final class AnnoyCmd extends Command implements ChatInputListener
 {
 	private final CheckboxSetting rcMode = new CheckboxSetting("RC mode",
-		"Remote control mode. Re-enables a bug that allows .annoy to run Wurst"
+		"Remote control mode. Re-enables a bug that allows .annoy to run BetterWurst"
 			+ " commands. Not recommended for security reasons, but until we have a"
 			+ " proper remote control feature, this is at least better than nothing.",
 		false);

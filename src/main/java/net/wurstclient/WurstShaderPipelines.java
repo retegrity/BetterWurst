@@ -29,8 +29,8 @@ public enum WurstShaderPipelines
 		.withBindGroupLayout(BindGroupLayouts.GLOBALS)
 		.withBindGroupLayout(BindGroupLayouts.PROJECTION)
 		.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-		.withVertexShader(Identifier.parse("wurst:core/fogless_lines"))
-		.withFragmentShader(Identifier.parse("wurst:core/fogless_lines"))
+		.withVertexShader(Identifier.parse("betterwurst:core/fogless_lines"))
+		.withFragmentShader(Identifier.parse("betterwurst:core/fogless_lines"))
 		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.withCull(false)
 		.withVertexBinding(0,
@@ -40,17 +40,19 @@ public enum WurstShaderPipelines
 	/**
 	 * Similar to the LINES ShaderPipeline, but with no fog.
 	 */
-	public static final RenderPipeline DEPTH_TEST_LINES = RenderPipeline
-		.builder(FOGLESS_LINES_SNIPPET)
-		.withLocation(Identifier.parse("wurst:pipeline/wurst_depth_test_lines"))
-		.withDepthStencilState(DepthStencilState.DEFAULT).build();
+	public static final RenderPipeline DEPTH_TEST_LINES =
+		RenderPipeline.builder(FOGLESS_LINES_SNIPPET)
+			.withLocation(Identifier
+				.parse("betterwurst:pipeline/betterwurst_depth_test_lines"))
+			.withDepthStencilState(DepthStencilState.DEFAULT).build();
 	
 	/**
 	 * Similar to the LINES ShaderPipeline, but with no depth test or fog.
 	 */
 	public static final RenderPipeline ESP_LINES =
 		RenderPipeline.builder(FOGLESS_LINES_SNIPPET)
-			.withLocation(Identifier.parse("wurst:pipeline/wurst_esp_lines"))
+			.withLocation(
+				Identifier.parse("betterwurst:pipeline/betterwurst_esp_lines"))
 			.build();
 	
 	private static final Snippet QUADS_SNIPPET = RenderPipeline.builder()
@@ -68,7 +70,8 @@ public enum WurstShaderPipelines
 	 */
 	public static final RenderPipeline QUADS =
 		RenderPipeline.builder(QUADS_SNIPPET)
-			.withLocation(Identifier.parse("wurst:pipeline/wurst_quads"))
+			.withLocation(
+				Identifier.parse("betterwurst:pipeline/betterwurst_quads"))
 			.withDepthStencilState(DepthStencilState.DEFAULT).withCull(true)
 			.build();
 	
@@ -78,7 +81,8 @@ public enum WurstShaderPipelines
 	 */
 	public static final RenderPipeline ESP_QUADS =
 		RenderPipeline.builder(QUADS_SNIPPET)
-			.withLocation(Identifier.parse("wurst:pipeline/wurst_esp_quads"))
+			.withLocation(
+				Identifier.parse("betterwurst:pipeline/betterwurst_esp_quads"))
 			.withCull(true).build();
 	
 	/**
@@ -86,7 +90,7 @@ public enum WurstShaderPipelines
 	 */
 	public static final RenderPipeline ESP_QUADS_NO_CULLING =
 		RenderPipeline.builder(QUADS_SNIPPET)
-			.withLocation(
-				Identifier.parse("wurst:pipeline/wurst_esp_quads_no_culling"))
+			.withLocation(Identifier
+				.parse("betterwurst:pipeline/betterwurst_esp_quads_no_culling"))
 			.withCull(false).build();
 }

@@ -41,26 +41,27 @@ public final class BonemealAuraHack extends Hack implements HandleInputListener
 		new SliderSetting("Range", 5, 1, 6, 0.05, ValueDisplay.DECIMAL);
 	
 	private final CheckboxSetting multiMeal = new CheckboxSetting("MultiMeal",
-		"description.wurst.setting.bonemealaura.multimeal", false);
+		"description.betterwurst.setting.bonemealaura.multimeal", false);
 	
 	private final CheckboxSetting checkLOS =
 		new CheckboxSetting("Check line of sight",
-			"description.wurst.setting.bonemealaura.check_los", true);
+			"description.betterwurst.setting.bonemealaura.check_los", true);
 	
 	private final FaceTargetSetting faceTarget =
 		FaceTargetSetting.withPacketSpam(this, FaceTarget.SERVER);
 	
-	private final CheckboxSetting fastPlace =
-		new CheckboxSetting("Always FastPlace",
-			"description.wurst.setting.bonemealaura.always_fastplace", true);
+	private final CheckboxSetting fastPlace = new CheckboxSetting(
+		"Always FastPlace",
+		"description.betterwurst.setting.bonemealaura.always_fastplace", true);
 	
 	private final CheckboxSetting useWhileBreaking =
 		new CheckboxSetting("Use while breaking",
-			"description.wurst.setting.bonemealaura.use_while_breaking", false);
+			"description.betterwurst.setting.bonemealaura.use_while_breaking",
+			false);
 	
-	private final CheckboxSetting useWhileRiding =
-		new CheckboxSetting("Use while riding",
-			"description.wurst.setting.bonemealaura.use_while_riding", false);
+	private final CheckboxSetting useWhileRiding = new CheckboxSetting(
+		"Use while riding",
+		"description.betterwurst.setting.bonemealaura.use_while_riding", false);
 	
 	private final TakeItemsFromSetting takeItemsFrom =
 		TakeItemsFromSetting.withHands(this, TakeItemsFrom.HANDS);

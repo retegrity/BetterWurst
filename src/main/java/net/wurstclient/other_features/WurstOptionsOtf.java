@@ -23,39 +23,40 @@ import net.wurstclient.settings.EnumSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
 
-@SearchTags({"wurst options", "settings"})
+@SearchTags({"betterwurst options", "settings"})
 @DontBlock
 public final class WurstOptionsOtf extends OtherFeature
 {
 	private static final Identifier WURST_TEXTURE =
-		Identifier.fromNamespaceAndPath("wurst", "wurst_128.png");
+		Identifier.fromNamespaceAndPath("betterwurst", "wurst_128.png");
 	
 	private final EnumSetting<Location> location = new EnumSetting<>("Location",
-		"description.wurst.setting.wurstoptions.location", Location.values(),
-		Location.GAME_MENU);
+		"description.betterwurst.setting.wurstoptions.location",
+		Location.values(), Location.GAME_MENU);
 	
 	private final SliderSetting lineWidth = new SliderSetting("Line width",
 		"Width of ESP, tracers, and other overlay lines.", 2, 0.5, 4, 0.25,
 		ValueDisplay.DECIMAL.withSuffix(" px"));
 	
-	private final CheckboxSetting mainMenu =
-		new CheckboxSetting("Wurst main menu",
-			"Brings back the custom Wurst main menu from Wurst v6.", true);
+	private final CheckboxSetting mainMenu = new CheckboxSetting(
+		"BetterWurst main menu",
+		"Brings back the custom BetterWurst main menu from Wurst v6.", true);
 	
 	private final CheckboxSetting windowStyle = new CheckboxSetting(
-		"Wurst Minecraft window style",
+		"BetterWurst Minecraft window style",
 		"Shows the BetterWurst name and Minecraft version in the window title"
-			+ " and uses the Wurst window icon.",
+			+ " and uses the BetterWurst window icon.",
 		true);
 	
 	private final CheckboxSetting loadingScreen =
-		new CheckboxSetting("Wurst loading screen",
+		new CheckboxSetting("BetterWurst loading screen",
 			"Uses the retro loading screen with TNT from your resource pack.",
 			true);
 	
 	public WurstOptionsOtf()
 	{
-		super("WurstOptions", "description.wurst.other_feature.wurstoptions");
+		super("WurstOptions",
+			"description.betterwurst.other_feature.wurstoptions");
 		addSetting(location);
 		addSetting(lineWidth);
 		addSetting(mainMenu);
@@ -100,7 +101,7 @@ public final class WurstOptionsOtf extends OtherFeature
 		MutableComponent message = Component.literal("            Options");
 		
 		MutableComponent narration =
-			Component.translatable("gui.narrate.button", "Wurst Options");
+			Component.translatable("gui.narrate.button", "BetterWurst Options");
 		
 		Tooltip tooltip = Tooltip.create(Component.literal(getDescription()));
 		

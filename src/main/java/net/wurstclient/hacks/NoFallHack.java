@@ -21,22 +21,23 @@ import net.wurstclient.settings.SliderSetting.ValueDisplay;
 @SearchTags({"no fall"})
 public final class NoFallHack extends Hack implements UpdateListener
 {
-	private final CheckboxSetting allowElytra = new CheckboxSetting(
-		"Allow elytra", "description.wurst.setting.nofall.allow_elytra", false);
+	private final CheckboxSetting allowElytra =
+		new CheckboxSetting("Allow elytra",
+			"description.betterwurst.setting.nofall.allow_elytra", false);
 	
 	private final CheckboxSetting pauseForMace =
 		new CheckboxSetting("Pause for mace",
-			"description.wurst.setting.nofall.pause_for_mace", false);
+			"description.betterwurst.setting.nofall.pause_for_mace", false);
 	
 	private final SliderSetting minFallDistance =
 		new SliderSetting("Min fall distance",
-			"description.wurst.setting.nofall.min_fall_distance", 1, 0, 10, 0.1,
-			ValueDisplay.DECIMAL.withSuffix("m").withLabel(0, "off"));
-	
-	private final SliderSetting minFallDistanceElytra =
-		new SliderSetting("Min elytra fall distance",
-			"description.wurst.setting.nofall.min_elytra_fall_distance", 2, 0,
+			"description.betterwurst.setting.nofall.min_fall_distance", 1, 0,
 			10, 0.1, ValueDisplay.DECIMAL.withSuffix("m").withLabel(0, "off"));
+	
+	private final SliderSetting minFallDistanceElytra = new SliderSetting(
+		"Min elytra fall distance",
+		"description.betterwurst.setting.nofall.min_elytra_fall_distance", 2, 0,
+		10, 0.1, ValueDisplay.DECIMAL.withSuffix("m").withLabel(0, "off"));
 	
 	public NoFallHack()
 	{

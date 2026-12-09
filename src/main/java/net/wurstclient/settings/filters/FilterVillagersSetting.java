@@ -26,17 +26,15 @@ public final class FilterVillagersSetting extends EntityFilterCheckbox
 	
 	public static FilterVillagersSetting genericCombat(boolean checked)
 	{
-		return new FilterVillagersSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_villagers_combat"),
+		return new FilterVillagersSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_villagers_combat"),
 			checked);
 	}
 	
 	public static FilterVillagersSetting genericVision(boolean checked)
 	{
-		return new FilterVillagersSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_villagers_vision"),
+		return new FilterVillagersSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_villagers_vision"),
 			checked);
 	}
 }

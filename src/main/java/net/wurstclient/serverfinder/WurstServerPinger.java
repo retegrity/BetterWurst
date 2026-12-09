@@ -33,7 +33,8 @@ public class WurstServerPinger
 		server = new ServerData("", ip + ":" + port, Type.OTHER);
 		
 		new Thread(() -> pingInCurrentThread(ip, port),
-			"Wurst Server Pinger #" + threadNumber.incrementAndGet()).start();
+			"BetterWurst Server Pinger #" + threadNumber.incrementAndGet())
+				.start();
 	}
 	
 	private void pingInCurrentThread(String ip, int port)

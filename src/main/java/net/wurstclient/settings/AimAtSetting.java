@@ -35,13 +35,13 @@ public final class AimAtSetting extends EnumSetting<AimAtSetting.AimAt>
 	
 	public static WText genericDescription(Hack hack)
 	{
-		return WText.translated("description.wurst.setting.generic.aim_at",
-			hack.getName());
+		return WText.translated(
+			"description.betterwurst.setting.generic.aim_at", hack.getName());
 	}
 	
 	private static WText hackDescription(Hack hack)
 	{
-		return WText.translated("description.wurst.setting."
+		return WText.translated("description.betterwurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".aim_at");
 	}
 	
@@ -112,7 +112,7 @@ public final class AimAtSetting extends EnumSetting<AimAtSetting.AimAt>
 		FEET("Feet", AimAtSetting::aimAtFeet);
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.wurst.setting.generic.aim_at.";
+			"description.betterwurst.setting.generic.aim_at.";
 		
 		private final String name;
 		private final WText description;

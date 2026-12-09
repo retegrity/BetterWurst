@@ -49,7 +49,8 @@ public final class NoChatReportsOtf extends OtherFeature
 	
 	public NoChatReportsOtf()
 	{
-		super("NoChatReports", "description.wurst.other_feature.nochatreports");
+		super("NoChatReports",
+			"description.betterwurst.other_feature.nochatreports");
 		addSetting(disableSignatures);
 		
 		ClientLoginConnectionEvents.INIT.register(this::onLoginStart);
@@ -125,7 +126,7 @@ public final class NoChatReportsOtf extends OtherFeature
 			Component.literal(ChatUtils.WURST_PREFIX
 				+ "\u00a7cReportable\u00a7r - "
 				+ WURST.translate(
-					"description.wurst.nochatreports.message_is_reportable")),
+					"description.betterwurst.nochatreports.message_is_reportable")),
 			"Reportable");
 	}
 	
@@ -143,7 +144,7 @@ public final class NoChatReportsOtf extends OtherFeature
 	@Override
 	public String getPrimaryAction()
 	{
-		return WURST.translate("button.wurst.nochatreports."
+		return WURST.translate("button.betterwurst.nochatreports."
 			+ (isEnabled() ? "re-enable_signatures" : "disable_signatures"));
 	}
 	

@@ -114,7 +114,7 @@ public enum RenderUtils
 	}
 	
 	/**
-	 * The line width in pixels, as set in Wurst Options.
+	 * The line width in pixels, as set in BetterWurst Options.
 	 */
 	public static float getLineWidth()
 	{

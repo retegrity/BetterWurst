@@ -37,8 +37,8 @@ public final class AttackRangeModeSetting
 	
 	private static WText buildDescription()
 	{
-		WText text = WText
-			.translated("description.wurst.setting.generic.attack_range_mode");
+		WText text = WText.translated(
+			"description.betterwurst.setting.generic.attack_range_mode");
 		
 		for(AttackRangeMode value : AttackRangeMode.values())
 			text.append("\n\n\u00a7l" + value.name + "\u00a7r - ")
@@ -53,7 +53,7 @@ public final class AttackRangeModeSetting
 		HIT_POINT("Hit point");
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.wurst.setting.generic.attack_range_mode.";
+			"description.betterwurst.setting.generic.attack_range_mode.";
 		
 		private final String name;
 		private final WText description;

@@ -220,7 +220,7 @@ public final class HackList implements UpdateListener
 			
 		}catch(Exception e)
 		{
-			String message = "Initializing Wurst hacks";
+			String message = "Initializing BetterWurst hacks";
 			CrashReport report = CrashReport.forThrowable(e, message);
 			throw new ReportedException(report);
 		}

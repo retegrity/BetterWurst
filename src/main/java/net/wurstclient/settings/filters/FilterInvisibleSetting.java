@@ -22,7 +22,7 @@ public final class FilterInvisibleSetting extends EntityFilterCheckbox
 	
 	public FilterInvisibleSetting(Hack hack, boolean checked)
 	{
-		this(WText.translated("description.wurst.setting."
+		this(WText.translated("description.betterwurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".filter_invisible"),
 			checked);
 	}
@@ -35,17 +35,15 @@ public final class FilterInvisibleSetting extends EntityFilterCheckbox
 	
 	public static FilterInvisibleSetting genericCombat(boolean checked)
 	{
-		return new FilterInvisibleSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_invisible_combat"),
+		return new FilterInvisibleSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_invisible_combat"),
 			checked);
 	}
 	
 	public static FilterInvisibleSetting genericVision(boolean checked)
 	{
-		return new FilterInvisibleSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_invisible_vision"),
+		return new FilterInvisibleSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_invisible_vision"),
 			checked);
 	}
 }

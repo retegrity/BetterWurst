@@ -29,8 +29,8 @@ public final class FreecamInitialPosSetting
 	
 	private static WText buildDescription()
 	{
-		WText text = WText
-			.translated("description.wurst.setting.freecam.initial_position");
+		WText text = WText.translated(
+			"description.betterwurst.setting.freecam.initial_position");
 		
 		for(InitialPosition value : InitialPosition.values())
 			text = text
@@ -79,7 +79,7 @@ public final class FreecamInitialPosSetting
 		};
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.wurst.setting.freecam.initial_position.";
+			"description.betterwurst.setting.freecam.initial_position.";
 		
 		private final String name;
 		private final WText description;

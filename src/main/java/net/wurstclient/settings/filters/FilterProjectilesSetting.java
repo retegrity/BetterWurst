@@ -30,9 +30,8 @@ public final class FilterProjectilesSetting extends EntityFilterCheckbox
 	
 	public static FilterProjectilesSetting genericCombat(boolean checked)
 	{
-		return new FilterProjectilesSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_projectiles_combat"),
+		return new FilterProjectilesSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_projectiles_combat"),
 			checked);
 	}
 }

@@ -20,7 +20,8 @@ import net.wurstclient.WurstClient;
 import net.wurstclient.other_feature.OtfList;
 
 /**
- * The Wurst 6 style main menu: Wurst logo instead of the Minecraft logo,
+ * The retro main menu: Wurst artwork in place of the Minecraft
+ * logo,
  * upside-down logo for the "umop-apisdn!" splash, Santa hat in December and
  * the copyright texts in the corners.
  */
@@ -28,23 +29,26 @@ public enum WurstTitleScreen
 {
 	;
 	
-	public static final String WEBSITE = "www.WurstClient.net";
-	public static final String WEBSITE_URL = "https://www.wurstclient.net/";
+	private static final String WEBSITE = "BetterWurst on GitHub";
+	public static final String WEBSITE_URL =
+		"https://github.com/retegrity/BetterWurst";
 	
 	private static final Identifier LOGO =
-		Identifier.fromNamespaceAndPath("wurst", "wurst_380.png");
+		Identifier.fromNamespaceAndPath("betterwurst", "wurst_380.png");
 	private static final Identifier SANTA_HAT =
-		Identifier.fromNamespaceAndPath("wurst", "santa_hat");
+		Identifier.fromNamespaceAndPath("betterwurst", "santa_hat");
 	
 	private static final int LOGO_WIDTH = 256;
 	private static final int LOGO_HEIGHT = 64;
 	private static final int LOGO_TEXTURE_WIDTH = 1500;
 	private static final int LOGO_TEXTURE_HEIGHT = 380;
 	private static final int HAT_SIZE = 48;
+	private static final int WEBSITE_BOTTOM_MARGIN = 12;
 	
 	/**
-	 * Whether the Wurst 6 style main menu is turned on in WurstOptions. It's
-	 * off while Wurst is disabled.
+	 * Whether the retro main menu is turned on in WurstOptions.
+	 * It's
+	 * off while BetterWurst is disabled.
 	 */
 	public static boolean isEnabled()
 	{
@@ -95,18 +99,20 @@ public enum WurstTitleScreen
 				8 + i * 10, white);
 		
 		graphics.text(font, "BetterWurst " + WurstClient.VERSION, 8, 8, white);
-		graphics.text(font, "Copyright Alexander01998", 8, 18, white);
+		graphics.text(font, "Copyright Alexander01998, retegrity", 8, 18,
+			white);
 		graphics.text(font, "All rights reserved.", 8, 28, white);
 		
-		graphics.centeredText(font, "§n" + WEBSITE, width / 2, height - 26,
-			white);
+		graphics.centeredText(font, "§n" + WEBSITE, width / 2,
+			height - WEBSITE_BOTTOM_MARGIN, white);
 	}
 	
 	public static boolean isWebsiteLink(Font font, int width, int height,
 		double mouseX, double mouseY)
 	{
 		int linkWidth = font.width("§n" + WEBSITE);
-		return mouseY >= height - 26 && mouseY < height - 16
+		int linkY = height - WEBSITE_BOTTOM_MARGIN;
+		return mouseY >= linkY && mouseY < linkY + 10
 			&& mouseX > width / 2.0 - linkWidth / 2.0
 			&& mouseX < width / 2.0 + linkWidth / 2.0;
 	}

@@ -74,10 +74,10 @@ public abstract class PauseScreenMixin extends Screen
 			}
 		}
 		
-		// Clear required space for Wurst Options
+		// Clear required space for BetterWurst Options
 		ensureSpaceAvailable(buttonX, buttonY, buttonWidth, buttonHeight);
 		
-		// Create Wurst Options button
+		// Create BetterWurst Options button
 		wurstOptionsButton = WurstClient.INSTANCE.getOtfs().wurstOptionsOtf
 			.buttonBuilder(this::openWurstOptions)
 			.bounds(buttonX, buttonY, buttonWidth, buttonHeight).build();

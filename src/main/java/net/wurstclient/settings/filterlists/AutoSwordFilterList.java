@@ -104,6 +104,7 @@ public final class AutoSwordFilterList extends EntityFilterList
 	
 	private static WText description(String key)
 	{
-		return WText.translated("description.wurst.setting.autosword." + key);
+		return WText
+			.translated("description.betterwurst.setting.autosword." + key);
 	}
 }

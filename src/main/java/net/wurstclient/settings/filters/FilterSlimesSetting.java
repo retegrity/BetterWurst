@@ -29,7 +29,7 @@ public final class FilterSlimesSetting extends EntityFilterCheckbox
 	{
 		return new FilterSlimesSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_slimes_combat"),
+				"description.betterwurst.setting.generic.filter_slimes_combat"),
 			checked);
 	}
 	
@@ -37,7 +37,7 @@ public final class FilterSlimesSetting extends EntityFilterCheckbox
 	{
 		return new FilterSlimesSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_slimes_vision"),
+				"description.betterwurst.setting.generic.filter_slimes_vision"),
 			checked);
 	}
 }

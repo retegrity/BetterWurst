@@ -54,7 +54,7 @@ public final class FilterFlyingSetting extends SliderSetting
 	{
 		return new FilterFlyingSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_flying_combat"),
+				"description.betterwurst.setting.generic.filter_flying_combat"),
 			value);
 	}
 }

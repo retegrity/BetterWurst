@@ -1,12 +1,12 @@
 {
   "de_de": [
-    "key.wurst.zoom"
+    "key.betterwurst.zoom"
   ],
   "fr_fr": [
-    "key.wurst.zoom",
-    "button.wurst.nochatreports.signatures_status"
+    "key.betterwurst.zoom",
+    "button.betterwurst.nochatreports.signatures_status"
   ],
   "tr_tr": [
-    "key.wurst.zoom"
+    "key.betterwurst.zoom"
   ]
 }

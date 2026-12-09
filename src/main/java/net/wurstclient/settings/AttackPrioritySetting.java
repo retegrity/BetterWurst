@@ -61,13 +61,13 @@ public final class AttackPrioritySetting
 	
 	public static WText genericDescription()
 	{
-		return WText
-			.translated("description.wurst.setting.generic.attack_priority");
+		return WText.translated(
+			"description.betterwurst.setting.generic.attack_priority");
 	}
 	
 	private static WText hackDescription(Hack hack)
 	{
-		return WText.translated("description.wurst.setting."
+		return WText.translated("description.betterwurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".priority");
 	}
 	
@@ -98,7 +98,7 @@ public final class AttackPrioritySetting
 		HEALTH("Health");
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.wurst.setting.generic.attack_priority.";
+			"description.betterwurst.setting.generic.attack_priority.";
 		
 		private final String name;
 		private final WText description;

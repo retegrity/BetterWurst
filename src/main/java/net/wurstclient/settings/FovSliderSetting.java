@@ -37,14 +37,13 @@ public final class FovSliderSetting extends SliderSetting
 	
 	public static FovSliderSetting genericCombat(double value)
 	{
-		return new FovSliderSetting(
-			WText.translated("description.wurst.setting.generic.fov_combat"),
-			value);
+		return new FovSliderSetting(WText.translated(
+			"description.betterwurst.setting.generic.fov_combat"), value);
 	}
 	
 	private static WText hackDescription(Hack hack)
 	{
-		return WText.translated("description.wurst.setting."
+		return WText.translated("description.betterwurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".fov");
 	}
 	

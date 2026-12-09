@@ -33,22 +33,23 @@ public final class ChatTranslatorHack extends Hack
 	
 	private final LanguageSetting playerLanguage =
 		LanguageSetting.withoutAutoDetect("Your language",
-			"description.wurst.setting.chattranslator.your_language",
+			"description.betterwurst.setting.chattranslator.your_language",
 			Language.ENGLISH);
 	
 	private final LanguageSetting otherLanguage =
 		LanguageSetting.withoutAutoDetect("Other language",
-			"description.wurst.setting.chattranslator.other_language",
+			"description.betterwurst.setting.chattranslator.other_language",
 			Language.CHINESE_SIMPLIFIED);
 	
-	private final CheckboxSetting autoDetectReceived =
-		new CheckboxSetting("Detect received language",
-			"description.wurst.setting.chattranslator.detect_received_language",
-			true);
+	private final CheckboxSetting autoDetectReceived = new CheckboxSetting(
+		"Detect received language",
+		"description.betterwurst.setting.chattranslator.detect_received_language",
+		true);
 	
 	private final CheckboxSetting autoDetectSent = new CheckboxSetting(
 		"Detect sent language",
-		"description.wurst.setting.chattranslator.detect_sent_language", true);
+		"description.betterwurst.setting.chattranslator.detect_sent_language",
+		true);
 	
 	private final FilterOwnMessagesSetting filterOwnMessages =
 		new FilterOwnMessagesSetting();

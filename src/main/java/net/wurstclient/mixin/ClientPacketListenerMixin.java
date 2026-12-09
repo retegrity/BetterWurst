@@ -55,10 +55,11 @@ public abstract class ClientPacketListenerMixin
 		}
 		
 		// Add an honest warning toast on unsafe servers
-		MutableComponent title = Component.literal(ChatUtils.WURST_PREFIX
-			+ wurst.translate("toast.wurst.nochatreports.unsafe_server.title"));
-		MutableComponent message = Component.literal(
-			wurst.translate("toast.wurst.nochatreports.unsafe_server.message"));
+		MutableComponent title =
+			Component.literal(ChatUtils.WURST_PREFIX + wurst.translate(
+				"toast.betterwurst.nochatreports.unsafe_server.title"));
+		MutableComponent message = Component.literal(wurst.translate(
+			"toast.betterwurst.nochatreports.unsafe_server.message"));
 		
 		SystemToast systemToast = new SystemToast(
 			SystemToast.SystemToastId.UNSECURE_SERVER_WARNING, title, message);

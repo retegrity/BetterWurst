@@ -26,9 +26,8 @@ public final class FilterCrystalsSetting extends EntityFilterCheckbox
 	
 	public static FilterCrystalsSetting genericCombat(boolean checked)
 	{
-		return new FilterCrystalsSetting(
-			WText.translated(
-				"description.wurst.setting.generic.filter_crystals_combat"),
+		return new FilterCrystalsSetting(WText.translated(
+			"description.betterwurst.setting.generic.filter_crystals_combat"),
 			checked);
 	}
 }

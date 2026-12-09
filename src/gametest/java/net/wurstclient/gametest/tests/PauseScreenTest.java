@@ -31,7 +31,7 @@ public final class PauseScreenTest extends SingleplayerTest
 		input.setCursorPos(427, 240);
 		waitForScreenshotMatch("game_menu", "https://i.imgur.com/WxuKtG6.png");
 		
-		logger.info("Opening Wurst Options screen");
+		logger.info("Opening BetterWurst Options screen");
 		for(int i = 0; i < 7; i++)
 			input.pressKey(InputConstants.KEY_TAB);
 		input.pressKey(InputConstants.KEY_RETURN);
@@ -49,7 +49,7 @@ public final class PauseScreenTest extends SingleplayerTest
 			&& !statsScreen.isLoading);
 		assertScreenshotEquals("statistics_screen",
 			"https://i.imgur.com/CPMAfzO.png");
-		// TODO: Test Disable Wurst button
+		// TODO: Test Disable BetterWurst button
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		
@@ -60,13 +60,13 @@ public final class PauseScreenTest extends SingleplayerTest
 	{
 		runWurstCommand("setmode WurstOptions location statistics");
 		
-		logger.info("Opening game menu without Wurst Options");
+		logger.info("Opening game menu without BetterWurst Options");
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		input.pressKey(InputConstants.KEY_TAB);
 		assertScreenshotEquals("game_menu_alt",
 			"https://i.imgur.com/g7RRSkR.png");
 		
-		logger.info("Opening statistics screen with Wurst Options");
+		logger.info("Opening statistics screen with BetterWurst Options");
 		context.clickScreenButton("gui.stats");
 		context.waitFor(mc -> mc.gui.screen() instanceof StatsScreen statsScreen
 			&& !statsScreen.isLoading);

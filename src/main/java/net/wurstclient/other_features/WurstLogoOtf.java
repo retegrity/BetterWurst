@@ -19,7 +19,7 @@ import net.wurstclient.settings.EnumSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
 
-@SearchTags({"wurst logo", "top left corner"})
+@SearchTags({"betterwurst logo", "top left corner"})
 @DontBlock
 public final class WurstLogoOtf extends OtherFeature
 {
@@ -34,17 +34,17 @@ public final class WurstLogoOtf extends OtherFeature
 	private final EnumSetting<Visibility> visibility =
 		new EnumSetting<>("Visibility", Visibility.values(), Visibility.ALWAYS);
 	
-	private final CheckboxSetting onlyLogo =
-		new CheckboxSetting("Only show the Wurst Logo",
-			"Hides the background and the version text, so that only the Wurst"
-				+ " logo itself is shown.",
-			false);
+	private final CheckboxSetting onlyLogo = new CheckboxSetting(
+		"Only show the BetterWurst Logo",
+		"Hides the background and the version text, so that only the BetterWurst"
+			+ " logo itself is shown.",
+		false);
 	
-	private final CheckboxSetting textLogo =
-		new CheckboxSetting("Render WurstLogo in text",
-			"Shows the logo as the text \"Wurst\" instead of the image, without"
-				+ " the background and version strip.",
-			false);
+	private final CheckboxSetting textLogo = new CheckboxSetting(
+		"Render WurstLogo in text",
+		"Shows the logo as the text \"BetterWurst\" instead of the image, without"
+			+ " the background and version strip.",
+		false);
 	
 	private final SliderSetting textSize =
 		new SliderSetting("Text size", "How big the text logo is.", 2, 1, 4,
@@ -72,12 +72,13 @@ public final class WurstLogoOtf extends OtherFeature
 	
 	private final CheckboxSetting textVersion = new CheckboxSetting(
 		"Show version in text logo",
-		"Appends the Wurst version to the text logo, e.g. \"Wurst 7.56.1\".",
+		"Appends the BetterWurst version to the text logo, e.g. \"BetterWurst 7.56.1\".",
 		false);
 	
 	public WurstLogoOtf()
 	{
-		super("WurstLogo", "Shows the Wurst logo and version on the screen.");
+		super("WurstLogo",
+			"Shows the BetterWurst logo and version on the screen.");
 		addSetting(bgColor);
 		addSetting(txtColor);
 		addSetting(visibility);

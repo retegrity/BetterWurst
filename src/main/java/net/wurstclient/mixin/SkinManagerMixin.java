@@ -62,8 +62,8 @@ public abstract class SkinManagerMixin
 			
 		}catch(Exception e)
 		{
-			System.err
-				.println("[Wurst] Failed to load cape for UUID " + uuidString);
+			System.err.println(
+				"[BetterWurst] Failed to load cape for UUID " + uuidString);
 			
 			e.printStackTrace();
 		}
@@ -121,8 +121,8 @@ public abstract class SkinManagerMixin
 			
 		}catch(Exception e)
 		{
-			System.err
-				.println("[Wurst] Failed to load capes from wurstclient.net!");
+			System.err.println(
+				"[BetterWurst] Failed to load capes from wurstclient.net!");
 			
 			e.printStackTrace();
 		}

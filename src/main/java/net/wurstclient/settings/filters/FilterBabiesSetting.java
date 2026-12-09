@@ -25,7 +25,7 @@ public final class FilterBabiesSetting extends EntityFilterCheckbox
 	public FilterBabiesSetting(Hack hack, boolean checked)
 	{
 		this(
-			WText.translated("description.wurst.setting."
+			WText.translated("description.betterwurst.setting."
 				+ hack.getName().toLowerCase(Locale.ROOT) + ".filter_babies"),
 			checked);
 	}
@@ -44,7 +44,7 @@ public final class FilterBabiesSetting extends EntityFilterCheckbox
 	{
 		return new FilterBabiesSetting(
 			WText.translated(
-				"description.wurst.setting.generic.filter_babies_combat"),
+				"description.betterwurst.setting.generic.filter_babies_combat"),
 			checked);
 	}
 }

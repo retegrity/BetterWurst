@@ -118,7 +118,8 @@ public abstract class TitleScreenMixin extends Screen
 	}
 	
 	/**
-	 * Hides the vanilla copyright button, since the Wurst 6 style copyright
+	 * Hides the vanilla copyright button, since the retro
+	 * copyright
 	 * text is drawn in the top right corner instead.
 	 */
 	@Inject(method = "init()V", at = @At("RETURN"))
