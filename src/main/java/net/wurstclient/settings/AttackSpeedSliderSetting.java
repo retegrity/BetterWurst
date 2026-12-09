@@ -65,17 +65,24 @@ public final class AttackSpeedSliderSetting extends SliderSetting
 	
 	public void updateTimer()
 	{
+		if(getValue() <= 0)
+			return;
+		
 		if(tickTimer >= 0)
 			tickTimer -= 50;
 	}
 	
 	public boolean isTimeToAttack()
 	{
-		double value = getValue();
-		if(value <= 0 && !WurstClient.INSTANCE.getHax().tpsSyncHack
+		if(getValue() > 0)
+			return tickTimer <= 0;
+		
+		// TPS-Sync: also wait until the server thinks the attack is charged
+		if(!WurstClient.INSTANCE.getHax().tpsSyncHack
 			.isAttackCharged(WurstClient.MC.player))
 			return false;
 		
-		return tickTimer <= 0;
+		float delayTicks = Math.max(0, tickTimer) / 50F;
+		return WurstClient.MC.player.getAttackStrengthScale(-delayTicks) >= 1;
 	}
 }
