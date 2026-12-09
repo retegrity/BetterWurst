@@ -57,7 +57,7 @@ public final class TakeItemsFromSetting
 	
 	private static WText hackDescription(Hack hack)
 	{
-		return WText.translated("description.betterwurst.setting."
+		return WText.translated("description.wurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".take_items_from");
 	}
 	
@@ -87,7 +87,7 @@ public final class TakeItemsFromSetting
 		INVENTORY("Inventory", 36);
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.betterwurst.setting.generic.take_items_from.";
+			"description.wurst.setting.generic.take_items_from.";
 		
 		private final String name;
 		private final WText description;

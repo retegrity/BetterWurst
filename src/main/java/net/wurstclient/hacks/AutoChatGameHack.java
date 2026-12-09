@@ -55,23 +55,21 @@ public final class AutoChatGameHack extends Hack
 {
 	private static final int MAX_QUESTION_LINES = 4;
 	
-	private final SliderSetting reactionTime =
-		new SliderSetting("Reaction time",
-			"description.betterwurst.setting.autochatgame.reaction_time", 1.5,
-			0, 5, 0.05, ValueDisplay.DECIMAL.withSuffix("s"));
+	private final SliderSetting reactionTime = new SliderSetting(
+		"Reaction time", "description.wurst.setting.autochatgame.reaction_time",
+		1.5, 0, 5, 0.05, ValueDisplay.DECIMAL.withSuffix("s"));
 	
-	private final SliderSetting thinkingTime =
-		new SliderSetting("Thinking time",
-			"description.betterwurst.setting.autochatgame.thinking_time", 1.5,
-			0, 10, 0.1, ValueDisplay.DECIMAL.withSuffix("s"));
+	private final SliderSetting thinkingTime = new SliderSetting(
+		"Thinking time", "description.wurst.setting.autochatgame.thinking_time",
+		1.5, 0, 10, 0.1, ValueDisplay.DECIMAL.withSuffix("s"));
 	
 	private final SliderSetting typingSpeed = new SliderSetting("Typing speed",
-		"description.betterwurst.setting.autochatgame.typing_speed", 7, 1, 20,
-		0.5, ValueDisplay.DECIMAL.withSuffix(" chars/s"));
+		"description.wurst.setting.autochatgame.typing_speed", 7, 1, 20, 0.5,
+		ValueDisplay.DECIMAL.withSuffix(" chars/s"));
 	
 	private final SliderSetting skipChance = new SliderSetting("Skip chance",
-		"description.betterwurst.setting.autochatgame.skip_chance", 0.15, 0, 1,
-		0.01, ValueDisplay.PERCENTAGE);
+		"description.wurst.setting.autochatgame.skip_chance", 0.15, 0, 1, 0.01,
+		ValueDisplay.PERCENTAGE);
 	
 	private final Random random = new Random();
 	private final ChatGameSolver solver = new ChatGameSolver();

@@ -42,9 +42,9 @@ public final class NoClipHack extends Hack
 	public static final double MAX_DISTANCE_WITHOUT_ELYTRA = Math.sqrt(500);
 	public static final double MAX_DISTANCE = Math.sqrt(1500);
 	
-	private final CheckboxSetting showPassableBlocks = new CheckboxSetting(
-		"Show passable blocks",
-		"description.betterwurst.setting.noclip.show_passable_blocks", true);
+	private final CheckboxSetting showPassableBlocks =
+		new CheckboxSetting("Show passable blocks",
+			"description.wurst.setting.noclip.show_passable_blocks", true);
 	
 	private final Set<JumpToRender> jumpsToRender = new LinkedHashSet<>();
 	

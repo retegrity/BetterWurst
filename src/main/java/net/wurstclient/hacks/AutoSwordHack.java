@@ -36,21 +36,19 @@ import net.wurstclient.util.ItemUtils;
 @SearchTags({"auto sword"})
 public final class AutoSwordHack extends Hack implements UpdateListener
 {
-	private final EnumSetting<WeaponType> preferredType =
-		new EnumSetting<>("Preferred type",
-			"description.betterwurst.setting.autosword.preferred_type",
-			WeaponType.values(), WeaponType.ANY);
+	private final EnumSetting<WeaponType> preferredType = new EnumSetting<>(
+		"Preferred type", "description.wurst.setting.autosword.preferred_type",
+		WeaponType.values(), WeaponType.ANY);
 	
 	private final SliderSetting maxDpsLoss = new SliderSetting("Max DPS loss",
-		"description.betterwurst.setting.autosword.max_dps_loss", 0.2, 0, 1,
-		0.01, ValueDisplay.PERCENTAGE);
+		"description.wurst.setting.autosword.max_dps_loss", 0.2, 0, 1, 0.01,
+		ValueDisplay.PERCENTAGE);
 	
-	private final CheckboxSetting switchBack =
-		new CheckboxSetting("Switch back",
-			"description.betterwurst.setting.autosword.switch_back", true);
+	private final CheckboxSetting switchBack = new CheckboxSetting(
+		"Switch back", "description.wurst.setting.autosword.switch_back", true);
 	
 	private final SliderSetting releaseTime = new SliderSetting("Release time",
-		"description.betterwurst.setting.autosword.release_time", 10, 1, 200, 1,
+		"description.wurst.setting.autosword.release_time", 10, 1, 200, 1,
 		ValueDisplay.INTEGER.withSuffix(" ticks").withLabel(1, "1 tick"));
 	
 	private final EntityFilterList entityFilters = AutoSwordFilterList.create();

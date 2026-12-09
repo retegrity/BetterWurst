@@ -95,7 +95,6 @@ public final class RemoteViewFilterList extends EntityFilterList
 	
 	private static WText description(String key)
 	{
-		return WText
-			.translated("description.betterwurst.setting.remoteview." + key);
+		return WText.translated("description.wurst.setting.remoteview." + key);
 	}
 }

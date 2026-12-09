@@ -23,7 +23,7 @@ public final class InteractFromSetting
 	
 	private static WText buildDescription(Hack hack)
 	{
-		WText text = WText.translated("description.betterwurst.setting."
+		WText text = WText.translated("description.wurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".interact_from");
 		
 		for(InteractFrom value : InteractFrom.values())
@@ -40,7 +40,7 @@ public final class InteractFromSetting
 		PLAYER("Player");
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.betterwurst.setting.generic.interact_from.";
+			"description.wurst.setting.generic.interact_from.";
 		
 		private final String name;
 		private final WText description;

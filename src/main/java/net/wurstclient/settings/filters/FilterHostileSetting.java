@@ -28,15 +28,17 @@ public final class FilterHostileSetting extends EntityFilterCheckbox
 	
 	public static FilterHostileSetting genericCombat(boolean checked)
 	{
-		return new FilterHostileSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_hostile_combat"),
+		return new FilterHostileSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_hostile_combat"),
 			checked);
 	}
 	
 	public static FilterHostileSetting genericVision(boolean checked)
 	{
-		return new FilterHostileSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_hostile_vision"),
+		return new FilterHostileSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_hostile_vision"),
 			checked);
 	}
 }

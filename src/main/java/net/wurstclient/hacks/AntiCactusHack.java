@@ -30,8 +30,7 @@ public final class AntiCactusHack extends Hack implements PreMotionListener
 	
 	private final CheckboxSetting preventCactusTopDamage = new CheckboxSetting(
 		"Prevent cactus-top damage",
-		"description.betterwurst.setting.anticactus.prevent_cactus-top_damage",
-		true);
+		"description.wurst.setting.anticactus.prevent_cactus-top_damage", true);
 	
 	public AntiCactusHack()
 	{

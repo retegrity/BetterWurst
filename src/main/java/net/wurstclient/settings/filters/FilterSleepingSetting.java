@@ -30,15 +30,17 @@ public final class FilterSleepingSetting extends EntityFilterCheckbox
 	
 	public static FilterSleepingSetting genericCombat(boolean checked)
 	{
-		return new FilterSleepingSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_sleeping_combat"),
+		return new FilterSleepingSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_sleeping_combat"),
 			checked);
 	}
 	
 	public static FilterSleepingSetting genericVision(boolean checked)
 	{
-		return new FilterSleepingSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_sleeping_vision"),
+		return new FilterSleepingSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_sleeping_vision"),
 			checked);
 	}
 }

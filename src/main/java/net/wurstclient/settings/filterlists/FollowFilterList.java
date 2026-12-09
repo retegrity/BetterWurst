@@ -98,7 +98,6 @@ public final class FollowFilterList extends EntityFilterList
 	
 	private static WText description(String key)
 	{
-		return WText
-			.translated("description.betterwurst.setting.follow." + key);
+		return WText.translated("description.wurst.setting.follow." + key);
 	}
 }

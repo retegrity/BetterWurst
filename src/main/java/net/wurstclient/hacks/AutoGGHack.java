@@ -37,15 +37,15 @@ public final class AutoGGHack extends Hack
 	private static final long COOLDOWN_NANOS = 8_000_000_000L;
 	
 	private final TextFieldSetting message = new TextFieldSetting("Message",
-		"description.betterwurst.setting.autogg.message", "gg");
+		"description.wurst.setting.autogg.message", "gg");
 	
-	private final SliderSetting delay = new SliderSetting("Delay",
-		"description.betterwurst.setting.autogg.delay", 1, 0, 5, 0.1,
-		ValueDisplay.DECIMAL.withSuffix("s"));
+	private final SliderSetting delay =
+		new SliderSetting("Delay", "description.wurst.setting.autogg.delay", 1,
+			0, 5, 0.1, ValueDisplay.DECIMAL.withSuffix("s"));
 	
 	private final TextFieldSetting customTriggers =
 		new TextFieldSetting("Custom triggers",
-			"description.betterwurst.setting.autogg.custom_triggers", "");
+			"description.wurst.setting.autogg.custom_triggers", "");
 	
 	private long sendTime;
 	private long cooldownUntil = Long.MIN_VALUE;

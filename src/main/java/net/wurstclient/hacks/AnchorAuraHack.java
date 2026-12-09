@@ -49,18 +49,17 @@ import net.wurstclient.util.InventoryUtils;
 @SearchTags({"anchor aura", "CrystalAura", "crystal aura"})
 public final class AnchorAuraHack extends Hack implements UpdateListener
 {
-	private final SliderSetting range = new SliderSetting("Range",
-		"description.betterwurst.setting.anchoraura.range", 6, 1, 6, 0.05,
-		ValueDisplay.DECIMAL);
+	private final SliderSetting range =
+		new SliderSetting("Range", "description.wurst.setting.anchoraura.range",
+			6, 1, 6, 0.05, ValueDisplay.DECIMAL);
 	
-	private final CheckboxSetting autoPlace = new CheckboxSetting(
-		"Auto-place anchors",
-		"description.betterwurst.setting.anchoraura.auto-place_anchors", true);
+	private final CheckboxSetting autoPlace =
+		new CheckboxSetting("Auto-place anchors",
+			"description.wurst.setting.anchoraura.auto-place_anchors", true);
 	
 	private final CheckboxSetting checkLOS =
 		new CheckboxSetting("Check line of sight",
-			"description.betterwurst.setting.anchoraura.check_line_of_sight",
-			false);
+			"description.wurst.setting.anchoraura.check_line_of_sight", false);
 	
 	private final FaceTargetSetting faceTarget =
 		FaceTargetSetting.withPacketSpam(this, FaceTarget.OFF);

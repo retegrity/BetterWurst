@@ -27,14 +27,14 @@ public final class FilterZombieVillagersSetting extends EntityFilterCheckbox
 	public static FilterZombieVillagersSetting genericCombat(boolean checked)
 	{
 		return new FilterZombieVillagersSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_zombie_villagers_combat"),
+			"description.wurst.setting.generic.filter_zombie_villagers_combat"),
 			checked);
 	}
 	
 	public static FilterZombieVillagersSetting genericVision(boolean checked)
 	{
 		return new FilterZombieVillagersSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_zombie_villagers_vision"),
+			"description.wurst.setting.generic.filter_zombie_villagers_vision"),
 			checked);
 	}
 }

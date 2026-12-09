@@ -60,11 +60,11 @@ public final class FeedAuraHack extends Hack
 	
 	private final CheckboxSetting filterUntamed =
 		new CheckboxSetting("Filter untamed",
-			"description.betterwurst.setting.feedaura.filter_untamed", false);
+			"description.wurst.setting.feedaura.filter_untamed", false);
 	
 	private final CheckboxSetting filterHorses =
 		new CheckboxSetting("Filter horse-like animals",
-			"description.betterwurst.setting.feedaura.filter_horses", false);
+			"description.wurst.setting.feedaura.filter_horses", false);
 	
 	private final Random random = new Random();
 	private LivingEntity clickTarget;

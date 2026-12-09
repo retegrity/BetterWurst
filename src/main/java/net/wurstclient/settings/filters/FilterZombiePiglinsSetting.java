@@ -43,14 +43,14 @@ public final class FilterZombiePiglinsSetting
 	public static FilterZombiePiglinsSetting genericCombat(Mode selected)
 	{
 		return new FilterZombiePiglinsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_zombie_piglins_combat"),
+			"description.wurst.setting.generic.filter_zombie_piglins_combat"),
 			selected);
 	}
 	
 	public static FilterZombiePiglinsSetting genericVision(Mode selected)
 	{
 		return new FilterZombiePiglinsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_zombie_piglins_vision"),
+			"description.wurst.setting.generic.filter_zombie_piglins_vision"),
 			selected);
 	}
 	

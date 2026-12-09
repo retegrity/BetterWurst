@@ -26,15 +26,17 @@ public final class FilterArmorStandsSetting extends EntityFilterCheckbox
 	
 	public static FilterArmorStandsSetting genericCombat(boolean checked)
 	{
-		return new FilterArmorStandsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_armor_stands_combat"),
+		return new FilterArmorStandsSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_armor_stands_combat"),
 			checked);
 	}
 	
 	public static FilterArmorStandsSetting genericVision(boolean checked)
 	{
-		return new FilterArmorStandsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_armor_stands_vision"),
+		return new FilterArmorStandsSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_armor_stands_vision"),
 			checked);
 	}
 }

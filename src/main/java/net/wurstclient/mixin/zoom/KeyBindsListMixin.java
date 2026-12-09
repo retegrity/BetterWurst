@@ -51,7 +51,7 @@ public abstract class KeyBindsListMixin
 			|| !(name.getContents() instanceof TranslatableContents trContent))
 			return original.call(instance, entry);
 		
-		if(!"key.betterwurst.zoom".equals(trContent.getKey()))
+		if(!"key.wurst.zoom".equals(trContent.getKey()))
 			return original.call(instance, entry);
 		
 		return 0;

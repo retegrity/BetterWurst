@@ -28,7 +28,7 @@ public final class FilterAllaysSetting extends EntityFilterCheckbox
 	{
 		return new FilterAllaysSetting(
 			WText.translated(
-				"description.betterwurst.setting.generic.filter_allays_combat"),
+				"description.wurst.setting.generic.filter_allays_combat"),
 			checked);
 	}
 	
@@ -36,7 +36,7 @@ public final class FilterAllaysSetting extends EntityFilterCheckbox
 	{
 		return new FilterAllaysSetting(
 			WText.translated(
-				"description.betterwurst.setting.generic.filter_allays_vision"),
+				"description.wurst.setting.generic.filter_allays_vision"),
 			checked);
 	}
 }

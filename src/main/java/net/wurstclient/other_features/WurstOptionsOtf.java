@@ -31,8 +31,8 @@ public final class WurstOptionsOtf extends OtherFeature
 		Identifier.fromNamespaceAndPath("betterwurst", "wurst_128.png");
 	
 	private final EnumSetting<Location> location = new EnumSetting<>("Location",
-		"description.betterwurst.setting.wurstoptions.location",
-		Location.values(), Location.GAME_MENU);
+		"description.wurst.setting.wurstoptions.location", Location.values(),
+		Location.GAME_MENU);
 	
 	private final SliderSetting lineWidth = new SliderSetting("Line width",
 		"Width of ESP, tracers, and other overlay lines.", 2, 0.5, 4, 0.25,
@@ -55,8 +55,7 @@ public final class WurstOptionsOtf extends OtherFeature
 	
 	public WurstOptionsOtf()
 	{
-		super("WurstOptions",
-			"description.betterwurst.other_feature.wurstoptions");
+		super("WurstOptions", "description.wurst.other_feature.wurstoptions");
 		addSetting(location);
 		addSetting(lineWidth);
 		addSetting(mainMenu);

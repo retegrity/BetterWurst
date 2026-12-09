@@ -26,15 +26,17 @@ public final class FilterInteractionsSetting extends EntityFilterCheckbox
 	
 	public static FilterInteractionsSetting genericCombat(boolean checked)
 	{
-		return new FilterInteractionsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_interactions_combat"),
+		return new FilterInteractionsSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_interactions_combat"),
 			checked);
 	}
 	
 	public static FilterInteractionsSetting genericVision(boolean checked)
 	{
-		return new FilterInteractionsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_interactions_vision"),
+		return new FilterInteractionsSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_interactions_vision"),
 			checked);
 	}
 }

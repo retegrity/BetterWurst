@@ -82,9 +82,8 @@ public final class CrystalAuraFilterList extends EntityFilterList
 	
 	private static WText description(String key)
 	{
-		return WText
-			.translated("description.betterwurst.setting.crystalaura." + key)
+		return WText.translated("description.wurst.setting.crystalaura." + key)
 			.append("\n\n").append(WText.translated(
-				"description.betterwurst.setting.crystalaura.filter_damage_warning"));
+				"description.wurst.setting.crystalaura.filter_damage_warning"));
 	}
 }

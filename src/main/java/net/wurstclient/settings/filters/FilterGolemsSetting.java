@@ -29,7 +29,7 @@ public final class FilterGolemsSetting extends EntityFilterCheckbox
 	{
 		return new FilterGolemsSetting(
 			WText.translated(
-				"description.betterwurst.setting.generic.filter_golems_combat"),
+				"description.wurst.setting.generic.filter_golems_combat"),
 			checked);
 	}
 	
@@ -37,7 +37,7 @@ public final class FilterGolemsSetting extends EntityFilterCheckbox
 	{
 		return new FilterGolemsSetting(
 			WText.translated(
-				"description.betterwurst.setting.generic.filter_golems_vision"),
+				"description.wurst.setting.generic.filter_golems_vision"),
 			checked);
 	}
 }

@@ -82,9 +82,8 @@ public final class AnchorAuraFilterList extends EntityFilterList
 	
 	private static WText description(String key)
 	{
-		return WText
-			.translated("description.betterwurst.setting.anchoraura." + key)
+		return WText.translated("description.wurst.setting.anchoraura." + key)
 			.append("\n\n").append(WText.translated(
-				"description.betterwurst.setting.anchoraura.filter_damage_warning"));
+				"description.wurst.setting.anchoraura.filter_damage_warning"));
 	}
 }

@@ -47,16 +47,16 @@ public final class NcrModRequiredScreen extends Screen
 	public NcrModRequiredScreen(Screen prevScreen)
 	{
 		super(Component.literal(ChatUtils.WURST_PREFIX + WurstClient.INSTANCE
-			.translate("gui.betterwurst.nochatreports.ncr_mod_server.title")));
+			.translate("gui.wurst.nochatreports.ncr_mod_server.title")));
 		this.prevScreen = prevScreen;
 		
 		reason = Component.literal(WurstClient.INSTANCE
-			.translate("gui.betterwurst.nochatreports.ncr_mod_server.message"));
+			.translate("gui.wurst.nochatreports.ncr_mod_server.message"));
 		
 		OtfList otfs = WurstClient.INSTANCE.getOtfs();
 		
 		sigButtonMsg = () -> WurstClient.INSTANCE
-			.translate("button.betterwurst.nochatreports.signatures_status")
+			.translate("button.wurst.nochatreports.signatures_status")
 			+ blockedOrAllowed(otfs.noChatReportsOtf.isEnabled());
 		
 		vsButtonMsg =
@@ -71,8 +71,8 @@ public final class NcrModRequiredScreen extends Screen
 	
 	private String blockedOrAllowed(boolean blocked)
 	{
-		return WurstClient.INSTANCE.translate("gui.betterwurst.generic.allcaps_"
-			+ (blocked ? "blocked" : "allowed"));
+		return WurstClient.INSTANCE.translate(
+			"gui.wurst.generic.allcaps_" + (blocked ? "blocked" : "allowed"));
 	}
 	
 	@Override

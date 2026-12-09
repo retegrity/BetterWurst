@@ -49,17 +49,17 @@ public final class AimAssistHack extends Hack
 	private final SliderSetting ignoreMouseInput =
 		new SliderSetting("Ignore mouse input",
 			WText.translated(
-				"description.betterwurst.setting.generic.ignore_mouse_input",
+				"description.wurst.setting.generic.ignore_mouse_input",
 				getName()),
 			0, 0, 1, 0.01, ValueDisplay.PERCENTAGE);
 	
-	private final CheckboxSetting checkLOS = new CheckboxSetting(
-		"Check line of sight",
-		"description.betterwurst.setting.aimassist.check_line_of_sight", true);
+	private final CheckboxSetting checkLOS =
+		new CheckboxSetting("Check line of sight",
+			"description.wurst.setting.aimassist.check_line_of_sight", true);
 	
-	private final CheckboxSetting aimWhileBlocking = new CheckboxSetting(
-		"Aim while blocking",
-		"description.betterwurst.setting.aimassist.aim_while_blocking", true);
+	private final CheckboxSetting aimWhileBlocking =
+		new CheckboxSetting("Aim while blocking",
+			"description.wurst.setting.aimassist.aim_while_blocking", true);
 	
 	private final EntityFilterList entityFilters =
 		new EntityFilterList(FilterPlayersSetting.genericCombat(false),

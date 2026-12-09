@@ -12,8 +12,8 @@ public final class AttackSpeedRandomizationSetting extends SliderSetting
 	public AttackSpeedRandomizationSetting()
 	{
 		super("Speed randomization",
-			"description.betterwurst.setting.generic.attack_speed_randomization",
-			100, 0, 1000, 50, ValueDisplay.INTEGER.withPrefix("\u00b1")
+			"description.wurst.setting.generic.attack_speed_randomization", 100,
+			0, 1000, 50, ValueDisplay.INTEGER.withPrefix("\u00b1")
 				.withSuffix("ms").withLabel(0, "off"));
 	}
 }

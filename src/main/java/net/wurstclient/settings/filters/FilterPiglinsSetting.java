@@ -38,15 +38,17 @@ public final class FilterPiglinsSetting extends AttackDetectingEntityFilter
 	
 	public static FilterPiglinsSetting genericCombat(Mode selected)
 	{
-		return new FilterPiglinsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_piglins_combat"),
+		return new FilterPiglinsSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_piglins_combat"),
 			selected);
 	}
 	
 	public static FilterPiglinsSetting genericVision(Mode selected)
 	{
-		return new FilterPiglinsSetting(WText.translated(
-			"description.betterwurst.setting.generic.filter_piglins_vision"),
+		return new FilterPiglinsSetting(
+			WText.translated(
+				"description.wurst.setting.generic.filter_piglins_vision"),
 			selected);
 	}
 	

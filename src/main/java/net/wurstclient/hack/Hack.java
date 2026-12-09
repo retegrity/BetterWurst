@@ -29,8 +29,7 @@ public abstract class Hack extends Feature
 	public Hack(String name)
 	{
 		this.name = Objects.requireNonNull(name);
-		description =
-			"description.betterwurst.hack." + name.toLowerCase(Locale.ROOT);
+		description = "description.wurst.hack." + name.toLowerCase(Locale.ROOT);
 		addPossibleKeybind(name, "Toggle " + name);
 		
 		if(name.contains(" "))

@@ -51,23 +51,23 @@ public final class ForcedChatReportsScreen extends Screen
 	public ForcedChatReportsScreen(Screen prevScreen)
 	{
 		super(Component.literal(ChatUtils.WURST_PREFIX)
-			.append(Component.literal(WurstClient.INSTANCE.translate(
-				"gui.betterwurst.nochatreports.unsafe_server.title"))));
+			.append(Component.literal(WurstClient.INSTANCE
+				.translate("gui.wurst.nochatreports.unsafe_server.title"))));
 		this.prevScreen = prevScreen;
 		
 		reason = Component.literal(WurstClient.INSTANCE
-			.translate("gui.betterwurst.nochatreports.unsafe_server.message"));
+			.translate("gui.wurst.nochatreports.unsafe_server.message"));
 		
 		NoChatReportsOtf ncr = WurstClient.INSTANCE.getOtfs().noChatReportsOtf;
 		sigButtonMsg = () -> WurstClient.INSTANCE
-			.translate("button.betterwurst.nochatreports.signatures_status")
+			.translate("button.wurst.nochatreports.signatures_status")
 			+ blockedOrAllowed(ncr.isEnabled());
 	}
 	
 	private String blockedOrAllowed(boolean blocked)
 	{
-		return WurstClient.INSTANCE.translate("gui.betterwurst.generic.allcaps_"
-			+ (blocked ? "blocked" : "allowed"));
+		return WurstClient.INSTANCE.translate(
+			"gui.wurst.generic.allcaps_" + (blocked ? "blocked" : "allowed"));
 	}
 	
 	@Override

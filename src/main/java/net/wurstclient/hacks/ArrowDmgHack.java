@@ -27,12 +27,12 @@ import net.wurstclient.settings.SliderSetting.ValueDisplay;
 public final class ArrowDmgHack extends Hack implements StopUsingItemListener
 {
 	private final SliderSetting strength = new SliderSetting("Strength",
-		"description.betterwurst.setting.arrowdmg.strength", 10, 0.1, 10, 0.1,
+		"description.wurst.setting.arrowdmg.strength", 10, 0.1, 10, 0.1,
 		ValueDisplay.DECIMAL);
 	
-	private final CheckboxSetting yeetTridents = new CheckboxSetting(
-		"Trident yeet mode",
-		"description.betterwurst.setting.arrowdmg.trident_yeet_mode", false);
+	private final CheckboxSetting yeetTridents =
+		new CheckboxSetting("Trident yeet mode",
+			"description.wurst.setting.arrowdmg.trident_yeet_mode", false);
 	
 	public ArrowDmgHack()
 	{

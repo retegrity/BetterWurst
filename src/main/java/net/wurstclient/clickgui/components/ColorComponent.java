@@ -100,11 +100,9 @@ public final class ColorComponent extends Component
 			.append(WText.literal(" \u00a7aG:\u00a7r" + setting.getGreen()))
 			.append(WText.literal(" \u00a79B:\u00a7r" + setting.getBlue()))
 			.append(WText.literal("\n\n"))
-			.append(
-				WText.translated("gui.betterwurst.generic.left_click_to_edit"))
+			.append(WText.translated("gui.wurst.generic.left_click_to_edit"))
 			.append(WText.literal("\n"))
-			.append(WText
-				.translated("gui.betterwurst.generic.right_click_to_reset"))
+			.append(WText.translated("gui.wurst.generic.right_click_to_reset"))
 			.toString();
 	}
 	

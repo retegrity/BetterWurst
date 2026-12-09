@@ -26,10 +26,8 @@ public final class MaceDmgHack extends Hack
 	implements PlayerAttacksEntityListener
 {
 	private final FilterCreativeSetting filterCreative =
-		new FilterCreativeSetting(
-			WText.translated(
-				"description.betterwurst.setting.macedmg.filter_creative"),
-			true);
+		new FilterCreativeSetting(WText.translated(
+			"description.wurst.setting.macedmg.filter_creative"), true);
 	
 	public MaceDmgHack()
 	{

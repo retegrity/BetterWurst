@@ -183,11 +183,9 @@ public final class SliderComponent extends Component
 	private String getSliderTooltip()
 	{
 		return WText
-			.translated(
-				"gui.betterwurst.generic.ctrl_left_click_for_precise_input")
+			.translated("gui.wurst.generic.ctrl_left_click_for_precise_input")
 			.append(WText.literal("\n"))
-			.append(WText
-				.translated("gui.betterwurst.generic.right_click_to_reset"))
+			.append(WText.translated("gui.wurst.generic.right_click_to_reset"))
 			.toString();
 	}
 	

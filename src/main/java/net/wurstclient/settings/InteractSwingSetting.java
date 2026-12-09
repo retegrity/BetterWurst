@@ -36,7 +36,7 @@ public final class InteractSwingSetting
 	
 	private static WText hackDescription(Hack hack)
 	{
-		return WText.translated("description.betterwurst.setting."
+		return WText.translated("description.wurst.setting."
 			+ hack.getName().toLowerCase(Locale.ROOT) + ".interact_swing");
 	}
 	
@@ -69,7 +69,7 @@ public final class InteractSwingSetting
 		SERVER("Server-side", (hand, animation) -> {});
 		
 		private static final String TRANSLATION_KEY_PREFIX =
-			"description.betterwurst.setting.generic.swing_hand.";
+			"description.wurst.setting.generic.swing_hand.";
 		
 		private final String name;
 		private final WText description;
