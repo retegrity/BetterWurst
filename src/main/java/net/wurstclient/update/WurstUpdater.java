@@ -58,7 +58,7 @@ public final class WurstUpdater implements UpdateListener
 		try
 		{
 			WsonArray wson = JsonUtils.parseURLToArray(
-				"https://api.github.com/repos/Wurst-Imperium/Wurst-MCX2/releases");
+				"https://api.github.com/repos/retegrity/BetterWurst/releases");
 			
 			for(WsonObject release : wson.getAllObjects())
 			{
@@ -75,7 +75,7 @@ public final class WurstUpdater implements UpdateListener
 			}
 			
 			if(latestVersion == null)
-				throw new NullPointerException("Latest version is missing!");
+				return;
 			
 			System.out.println("[Updater] Current version: " + currentVersion);
 			System.out.println("[Updater] Latest version: " + latestVersion);
@@ -88,11 +88,11 @@ public final class WurstUpdater implements UpdateListener
 		}
 		
 		String currentVersionEncoded = URLEncoder.encode(
-			"Wurst " + currentVersion + " MC" + WurstClient.MC_VERSION,
+			"BetterWurst " + currentVersion + " MC" + WurstClient.MC_VERSION,
 			StandardCharsets.UTF_8);
 		
-		String baseUrl = "https://www.wurstclient.net/download/";
-		String utmSource = "Wurst+Client";
+		String baseUrl = "https://github.com/retegrity/BetterWurst/releases";
+		String utmSource = "BetterWurst";
 		String utmMedium = "WurstUpdater+chat+message";
 		
 		if(latestVersion == null || latestVersion.isInvalid())
@@ -109,7 +109,7 @@ public final class WurstUpdater implements UpdateListener
 		if(!outdated)
 			return;
 		
-		String text = "Wurst " + latestVersion
+		String text = "BetterWurst " + latestVersion
 			+ " is now available for Minecraft " + WurstClient.MC_VERSION
 			+ ". \u00a7nUpdate now\u00a7r to benefit from new features and/or bugfixes!";
 		String utmContent = currentVersionEncoded + "+update+chat+message";

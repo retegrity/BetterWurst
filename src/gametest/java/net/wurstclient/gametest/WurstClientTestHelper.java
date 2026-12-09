@@ -80,7 +80,7 @@ public enum WurstClientTestHelper
 	private static int waitForScreenshotMatchImpl(ClientGameTestContext context,
 		String fileName, String templateUrl, int maxAttempts)
 	{
-		NativeImage nativeImageTemplate = downloadImage(templateUrl);
+		NativeImage nativeImageTemplate = loadTemplate(fileName, templateUrl);
 		boolean[][] mask = alphaChannelToMask(nativeImageTemplate);
 		RawImage<int[]> rawTemplate =
 			RawImageImpl.fromColorNativeImage(nativeImageTemplate);
@@ -197,6 +197,35 @@ public enum WurstClientTestHelper
 		{
 			throw new RuntimeException(e);
 		}
+	}
+	
+	/**
+	 * Uses a local template from
+	 * {@code assets/wurst_testmod/screenshot_templates/<fileName>.png} if
+	 * there is one, otherwise downloads upstream's template.
+	 *
+	 * <p>
+	 * BetterWurst says "BetterWurst" in some places where upstream says
+	 * "Wurst" (e.g. tooltips), so the screenshots that show this have local
+	 * templates. They are the upstream templates with the BetterWurst text,
+	 * and keep their masked-out (transparent) areas.
+	 */
+	private static NativeImage loadTemplate(String fileName, String templateUrl)
+	{
+		String path =
+			"/assets/wurst_testmod/screenshot_templates/" + fileName + ".png";
+		try(InputStream inputStream =
+			WurstClientTestHelper.class.getResourceAsStream(path))
+		{
+			if(inputStream != null)
+				return NativeImage.read(inputStream);
+			
+		}catch(IOException e)
+		{
+			throw new RuntimeException(e);
+		}
+		
+		return downloadImage(templateUrl);
 	}
 	
 	public static NativeImage downloadImage(String url)

@@ -28,7 +28,7 @@ import net.wurstclient.WurstClient;
 import net.wurstclient.other_feature.OtfList;
 
 /**
- * The "Wurst Client" window title and the Wurst window icon, from
+ * The BetterWurst window title and the BetterWurst window icon, from
  * WurstOptions.
  */
 public enum WurstWindowStyle
@@ -36,9 +36,10 @@ public enum WurstWindowStyle
 	;
 	
 	private static final Logger LOGGER =
-		LoggerFactory.getLogger("Wurst Window Style");
+		LoggerFactory.getLogger("BetterWurst Window Style");
 	private static final Minecraft MC = WurstClient.MC;
-	private static final String ICON_PATH = "/assets/wurst/window_icon.png";
+	private static final String ICON_PATH =
+		"/assets/betterwurst/window_icon.png";
 	
 	private static Boolean applied;
 	
@@ -52,12 +53,12 @@ public enum WurstWindowStyle
 	
 	public static String getTitle()
 	{
-		return "Wurst Client " + SharedConstants.getCurrentVersion().name();
+		return "BetterWurst " + SharedConstants.getCurrentVersion().name();
 	}
 	
 	/**
-	 * Updates the window when the setting changes or Wurst is turned on or
-	 * off. Called every tick.
+	 * Updates the window when the setting changes or BetterWurst is turned on
+	 * or off. Called every tick.
 	 */
 	public static void update()
 	{

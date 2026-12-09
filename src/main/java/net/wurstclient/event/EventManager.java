@@ -29,7 +29,7 @@ public final class EventManager
 	}
 	
 	/**
-	 * Fires the given {@link Event} if Wurst is enabled and the
+	 * Fires the given {@link Event} if BetterWurst is enabled and the
 	 * {@link EventManager} is ready to accept events. This method is safe to
 	 * call even when the EventManager hasn't been initialized yet.
 	 */
@@ -69,7 +69,7 @@ public final class EventManager
 			e.printStackTrace();
 			
 			CrashReport report =
-				CrashReport.forThrowable(e, "Firing Wurst event");
+				CrashReport.forThrowable(e, "Firing BetterWurst event");
 			CrashReportCategory section = report.addCategory("Affected event");
 			section.setDetail("Event class", () -> event.getClass().getName());
 			
@@ -103,8 +103,8 @@ public final class EventManager
 		{
 			e.printStackTrace();
 			
-			CrashReport report =
-				CrashReport.forThrowable(e, "Adding Wurst event listener");
+			CrashReport report = CrashReport.forThrowable(e,
+				"Adding BetterWurst event listener");
 			CrashReportCategory section =
 				report.addCategory("Affected listener");
 			section.setDetail("Listener type", () -> type.getName());
@@ -132,8 +132,8 @@ public final class EventManager
 		{
 			e.printStackTrace();
 			
-			CrashReport report =
-				CrashReport.forThrowable(e, "Removing Wurst event listener");
+			CrashReport report = CrashReport.forThrowable(e,
+				"Removing BetterWurst event listener");
 			CrashReportCategory section =
 				report.addCategory("Affected listener");
 			section.setDetail("Listener type", () -> type.getName());

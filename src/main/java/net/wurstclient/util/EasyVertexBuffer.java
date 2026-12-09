@@ -135,9 +135,9 @@ public final class EasyVertexBuffer implements AutoCloseable
 		
 		try(RenderPass renderPass =
 			RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-				() -> "something from Wurst", framebuffer.getColorTextureView(),
-				Optional.empty(), framebuffer.getDepthTextureView(),
-				OptionalDouble.empty()))
+				() -> "something from BetterWurst",
+				framebuffer.getColorTextureView(), Optional.empty(),
+				framebuffer.getDepthTextureView(), OptionalDouble.empty()))
 		{
 			renderPass.setPipeline(pipeline);
 			RenderSystem.bindDefaultUniforms(renderPass);

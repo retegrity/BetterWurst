@@ -51,12 +51,12 @@ fabricApi.configureTests {
 	createSourceSet = true
 	enableGameTests = false
 	enableClientGameTests = true
-	modId = "wurst_testmod"
+	modId = "betterwurst_testmod"
 	username = "Wurst-Bot"
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/wurst.accesswidener")
+	accessWidenerPath = file("src/main/resources/betterwurst.accesswidener")
 	
 	runs {
 		clientWithMods {

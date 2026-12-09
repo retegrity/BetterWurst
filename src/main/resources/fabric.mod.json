@@ -1,19 +1,20 @@
 {
   "schemaVersion": 1,
-  "id": "wurst",
+  "id": "betterwurst",
   "version": "${version}",
-  "name": "Wurst Client",
-  "description": "Wurst Wurst Wurst!",
+  "name": "BetterWurst",
+  "description": "Wurst! Wurst! Wurst!",
   "authors": [
-    "Alexander01998"
+    "Alexander01998",
+    "retegrity"
   ],
   "contact": {
-    "homepage": "https://www.wurstclient.net/modmenu-homepage/",
-    "sources": "https://www.wurstclient.net/modmenu-sources/",
-    "issues": "https://www.wurstclient.net/modmenu-issues/"
+    "homepage": "https://github.com/retegrity/BetterWurst",
+    "sources": "https://github.com/retegrity/BetterWurst",
+    "issues": "https://github.com/retegrity/BetterWurst/issues"
   },
   "license": "GPL-3.0-or-later",
-  "icon": "assets/wurst/icon.png",
+  "icon": "assets/betterwurst/icon.png",
   "environment": "client",
   "entrypoints": {
     "main": [
@@ -21,9 +22,9 @@
     ]
   },
   "mixins": [
-    "wurst.mixins.json"
+    "betterwurst.mixins.json"
   ],
-  "accessWidener": "wurst.accesswidener",
+  "accessWidener": "betterwurst.accesswidener",
   "depends": {
     "fabricloader": ">=0.18.3",
     "fabric-api": ">=0.150.3",
@@ -38,12 +39,14 @@
     "sodium": "<0.9.1-beta.3"
   },
   "breaks": {
+    "wurst": "*",
     "exploitpreventer": "*",
     "wi_zoom": "*",
     "wi-zoom": "*",
     "vulkanmod": "*"
   },
   "custom": {
+    "copyright": "Copyright Alexander01998, retegrity",
     "badoptimizations:cache_hooks": {
       "lightmap": "net.wurstclient.hacks.fullbright.BadOptimizationsLightmapHook"
     },

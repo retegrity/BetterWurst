@@ -14,7 +14,7 @@ import net.wurstclient.WurstClient;
 import net.wurstclient.other_feature.OtherFeature;
 import net.wurstclient.update.Version;
 
-@SearchTags({"change log", "wurst update", "release notes", "what's new",
+@SearchTags({"change log", "betterwurst update", "release notes", "what's new",
 	"what is new", "new features", "recently added features"})
 @DontBlock
 public final class ChangelogOtf extends OtherFeature
@@ -34,7 +34,7 @@ public final class ChangelogOtf extends OtherFeature
 	public void doPrimaryAction()
 	{
 		String link = new Version(WurstClient.VERSION).getChangelogLink()
-			+ "?utm_source=Wurst+Client&utm_medium=ChangelogOtf&utm_content=View+Changelog";
+			+ "?utm_source=BetterWurst+Client&utm_medium=ChangelogOtf&utm_content=View+Changelog";
 		Util.getPlatform().openUri(link);
 	}
 }

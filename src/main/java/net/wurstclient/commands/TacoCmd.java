@@ -22,10 +22,10 @@ public final class TacoCmd extends Command
 	implements GUIRenderListener, UpdateListener
 {
 	private final Identifier[] tacos =
-		{Identifier.fromNamespaceAndPath("wurst", "dancingtaco1.png"),
-			Identifier.fromNamespaceAndPath("wurst", "dancingtaco2.png"),
-			Identifier.fromNamespaceAndPath("wurst", "dancingtaco3.png"),
-			Identifier.fromNamespaceAndPath("wurst", "dancingtaco4.png")};
+		{Identifier.fromNamespaceAndPath("betterwurst", "dancingtaco1.png"),
+			Identifier.fromNamespaceAndPath("betterwurst", "dancingtaco2.png"),
+			Identifier.fromNamespaceAndPath("betterwurst", "dancingtaco3.png"),
+			Identifier.fromNamespaceAndPath("betterwurst", "dancingtaco4.png")};
 	
 	private boolean enabled;
 	private int ticks = 0;

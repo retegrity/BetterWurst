@@ -60,8 +60,8 @@ public class WurstTranslator implements ResourceManagerReloadListener
 	
 	/**
 	 * Translates the given key with the given args into the current language,
-	 * or into English if the "Force English" setting is enabled. Both Wurst and
-	 * vanilla translations are supported.
+	 * or into English if the "Force English" setting is enabled. Both
+	 * BetterWurst and vanilla translations are supported.
 	 */
 	public String translate(String key, Object... args)
 	{
@@ -69,7 +69,7 @@ public class WurstTranslator implements ResourceManagerReloadListener
 		if(isForcedEnglish())
 			return translateEnglish(key, args);
 		
-		// Wurst translation
+		// BetterWurst translation
 		String string = currentLangStrings.get(key);
 		if(string != null)
 			try
@@ -87,7 +87,8 @@ public class WurstTranslator implements ResourceManagerReloadListener
 	
 	/**
 	 * Translates the given key with the given args into English, regardless of
-	 * the current language. Both Wurst and vanilla translations are supported.
+	 * the current language. Both BetterWurst and vanilla translations are
+	 * supported.
 	 */
 	public String translateEnglish(String key, Object... args)
 	{
@@ -149,7 +150,8 @@ public class WurstTranslator implements ResourceManagerReloadListener
 	
 	/**
 	 * Returns a translation storage for Minecraft's English strings, regardless
-	 * of the current language. Does not include any of Wurst's translations.
+	 * of the current language. Does not include any of BetterWurst's
+	 * translations.
 	 */
 	public ClientLanguage getMcEnglish()
 	{
@@ -189,7 +191,7 @@ public class WurstTranslator implements ResourceManagerReloadListener
 		{
 			String langFilePath = "translations/" + langCode + ".json";
 			Identifier langId =
-				Identifier.fromNamespaceAndPath("wurst", langFilePath);
+				Identifier.fromNamespaceAndPath("betterwurst", langFilePath);
 			
 			// IMPORTANT: Exceptions thrown by Language.loadFromJson() must
 			// be caught to prevent mod detection vulnerabilities using
@@ -202,14 +204,15 @@ public class WurstTranslator implements ResourceManagerReloadListener
 					
 				}catch(IOException | JsonParseException e)
 				{
-					System.out.println(
-						"Failed to load Wurst translations for " + langCode);
+					System.out
+						.println("Failed to load BetterWurst translations for "
+							+ langCode);
 					e.printStackTrace();
 					
 				}catch(Exception e)
 				{
 					System.out.println(
-						"Unexpected exception while loading Wurst translations for "
+						"Unexpected exception while loading BetterWurst translations for "
 							+ langCode);
 					e.printStackTrace();
 				}
@@ -220,7 +223,7 @@ public class WurstTranslator implements ResourceManagerReloadListener
 	 * Ensures that the given resource is from Wurst's built-in resource pack,
 	 * or at least from another client-side mod pretending to be Wurst, as it
 	 * should be impossible for server-provided resource packs to obtain a
-	 * KnownPack of <code>vanilla:wurst</code>.
+	 * KnownPack of <code>vanilla:betterwurst</code>.
 	 *
 	 * <p>
 	 * ASSUME THEY CAN BYPASS THIS. CATCH EXCEPTIONS ANYWAY.
@@ -233,6 +236,6 @@ public class WurstTranslator implements ResourceManagerReloadListener
 			return false;
 		
 		return "vanilla".equals(knownPack.namespace())
-			&& "wurst".equals(knownPack.id());
+			&& "betterwurst".equals(knownPack.id());
 	}
 }

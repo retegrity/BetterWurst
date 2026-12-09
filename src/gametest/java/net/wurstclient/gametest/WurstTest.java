@@ -41,7 +41,8 @@ import net.wurstclient.gametest.tests.filters.MobDispositionTest;
 
 public class WurstTest implements FabricClientGameTest
 {
-	public static final Logger LOGGER = LoggerFactory.getLogger("Wurst Test");
+	public static final Logger LOGGER =
+		LoggerFactory.getLogger("BetterWurst Test");
 	
 	public static final boolean IS_SODIUM_INSTALLED =
 		FabricLoader.getInstance().isModLoaded("sodium");
@@ -51,7 +52,7 @@ public class WurstTest implements FabricClientGameTest
 	@Override
 	public void runTest(ClientGameTestContext context)
 	{
-		LOGGER.info("Starting Wurst Client GameTest");
+		LOGGER.info("Starting BetterWurst GameTest");
 		context.runOnClient(mc -> mc.options
 			.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));
 		hideSplashTexts(context);
@@ -133,7 +134,7 @@ public class WurstTest implements FabricClientGameTest
 		
 		// TODO: Open ClickGUI and Navigator
 		
-		// Test Wurst hacks
+		// Test BetterWurst hacks
 		new AirBreakHackTest(context, spContext).run();
 		new AntiWobbleHackTest(context, spContext).run();
 		new AutoSprintHackTest(context, spContext).run();
@@ -160,13 +161,13 @@ public class WurstTest implements FabricClientGameTest
 		// Test other features
 		new NoModDetectionTest(context, spContext).run();
 		
-		// Test Wurst commands
+		// Test BetterWurst commands
 		new CopyItemCmdTest(context, spContext).run();
 		new DamageCmdTest(context, spContext).run();
 		new GiveCmdTest(context, spContext).run();
 		new ModifyCmdTest(context, spContext).run();
 		
-		// TODO: Test more Wurst features
+		// TODO: Test more BetterWurst features
 		
 		// Test special cases
 		new AttributeSwapMechanicTest(context, spContext).run();

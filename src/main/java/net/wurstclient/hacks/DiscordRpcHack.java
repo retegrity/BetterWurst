@@ -149,7 +149,7 @@ public final class DiscordRpcHack extends Hack
 				" · " + count + (count == 1 ? " hack" : " hacks") + " enabled";
 		}
 		
-		String details = "Wurst Client " + WurstClient.VERSION + " · "
+		String details = "BetterWurst " + WurstClient.VERSION + " · "
 			+ "Minecraft " + SharedConstants.getCurrentVersion().name();
 		String finalText = text;
 		String finalPlace = place;
@@ -210,7 +210,7 @@ public final class DiscordRpcHack extends Hack
 		
 		JsonObject assets = new JsonObject();
 		assets.addProperty("large_image", LARGE_IMAGE);
-		assets.addProperty("large_text", "Wurst Client");
+		assets.addProperty("large_text", "BetterWurst");
 		
 		JsonObject activity = new JsonObject();
 		activity.addProperty("details", details);

@@ -16,7 +16,7 @@ import net.wurstclient.hack.Hack;
 public final class LsdHack extends Hack
 {
 	public static final Identifier LSD_POST_EFFECT =
-		Identifier.fromNamespaceAndPath("wurst", "lsd");
+		Identifier.fromNamespaceAndPath("betterwurst", "lsd");
 	
 	public LsdHack()
 	{

@@ -5,7 +5,7 @@
   "passes": [
     {
       "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "wurst:post/lsd",
+      "fragment_shader": "betterwurst:post/lsd",
       "inputs": [
         {
           "sampler_name": "Diffuse",

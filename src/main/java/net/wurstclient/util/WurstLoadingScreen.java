@@ -31,22 +31,23 @@ import net.wurstclient.other_feature.OtfList;
  * The loading screen from Wurst 1.3 (Minecraft 1.7.2). Back then, Wurst
  * replaced the Mojang logo with a 2560x2560 image, which the game drew as a
  * 256x256 square in the middle of the screen. This draws the same image the
- * same way, except that the TNT blocks on it aren't part of Wurst. They are
- * taken from the current resource pack instead.
+ * same way, except that the TNT blocks on it aren't part of BetterWurst. They
+ * are taken from the current resource pack instead.
  */
 public enum WurstLoadingScreen
 {
 	;
 	
 	private static final Logger LOGGER =
-		LoggerFactory.getLogger("Wurst Loading Screen");
+		LoggerFactory.getLogger("BetterWurst Loading Screen");
 	private static final Minecraft MC = WurstClient.MC;
 	
 	public static final int BACKGROUND = 0xFF101010;
 	
 	// The image is the part of the old 2560x2560 one that isn't just
 	// background. All positions are in pixels of the old image.
-	private static final String IMAGE_PATH = "/assets/wurst/wurst_loading.png";
+	private static final String IMAGE_PATH =
+		"/assets/betterwurst/wurst_loading.png";
 	private static final int OLD_SIZE = 2560;
 	private static final int IMAGE_X = 72;
 	private static final int IMAGE_Y = 1091;
@@ -65,7 +66,7 @@ public enum WurstLoadingScreen
 	private static final int BAR_Y2 = 1654;
 	
 	private static final Identifier IMAGE_ID =
-		Identifier.fromNamespaceAndPath("wurst", "loading_screen");
+		Identifier.fromNamespaceAndPath("betterwurst", "loading_screen");
 	private static final Identifier TNT_TEXTURE =
 		Identifier.withDefaultNamespace("textures/block/tnt_side.png");
 	
@@ -267,7 +268,7 @@ public enum WurstLoadingScreen
 			
 		}catch(IOException | RuntimeException e)
 		{
-			LOGGER.error("Couldn't load the Wurst loading screen", e);
+			LOGGER.error("Couldn't load the BetterWurst loading screen", e);
 			imageFailed = true;
 			return false;
 		}

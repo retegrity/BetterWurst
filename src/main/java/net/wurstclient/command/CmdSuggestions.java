@@ -41,8 +41,8 @@ import net.wurstclient.worldgen.WorldgenData;
 import net.wurstclient.worldgen.WorldgenManager;
 
 /**
- * Tab-completion for Wurst commands in the chat, shown in the same popup as
- * vanilla's command suggestions. The suggestions for each argument are read
+ * Tab-completion for BetterWurst commands in the chat, shown in the same popup
+ * as vanilla's command suggestions. The suggestions for each argument are read
  * from the command's syntax (e.g. ".t &lt;hack&gt; [on|off]").
  */
 public enum CmdSuggestions
@@ -54,7 +54,7 @@ public enum CmdSuggestions
 	
 	/**
 	 * Returns the suggestions for the given chat input (up to the cursor), or
-	 * null if it isn't a Wurst command.
+	 * null if it isn't a BetterWurst command.
 	 */
 	public static CompletableFuture<Suggestions> getSuggestions(String input)
 	{

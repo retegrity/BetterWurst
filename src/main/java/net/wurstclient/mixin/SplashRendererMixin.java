@@ -37,7 +37,7 @@ public abstract class SplashRendererMixin
 	}
 	
 	/**
-	 * Moves the splash text next to the Wurst logo like in Wurst 6.
+	 * Moves the splash text next to the logo.
 	 */
 	@ModifyConstant(method = "extractRenderState",
 		constant = @Constant(floatValue = 123F))
@@ -54,7 +54,7 @@ public abstract class SplashRendererMixin
 	}
 	
 	/**
-	 * Wurst 6 drew the text with its top edge at the pivot, while newer
+	 * The retro menu draws the text with its top edge at the pivot, while newer
 	 * versions start 8 units higher.
 	 */
 	@ModifyConstant(method = "extractRenderState",

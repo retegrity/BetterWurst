@@ -65,7 +65,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 public final class OreSimulator
 {
 	private static final Logger LOGGER =
-		LoggerFactory.getLogger("Wurst OreSimulator");
+		LoggerFactory.getLogger("BetterWurst OreSimulator");
 	private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 	
 	private final DimensionSim dim;

@@ -16,7 +16,7 @@ public enum WurstFont
 	;
 	
 	/**
-	 * Returns the font that Wurst's own text (HackList, TabGUI, ClickGUI,
+	 * Returns the font that BetterWurst's own text (HackList, TabGUI, ClickGUI,
 	 * Navigator) should be rendered with, as set in the Font feature.
 	 */
 	public static Font get()

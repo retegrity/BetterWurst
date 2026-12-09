@@ -88,7 +88,7 @@
   "description.wurst.hack.infinichat": "Toglie il limite di 256 caratteri per messaggio nella chat.\nUtile per lunghi comandi che modificano i dati NBT.\n\n§6§lNOTA:§r Non consigliato per parlare con le persone. La maggior parte dei server tagliano i messaggi di oltre 256 caratteri.",
   "description.wurst.hack.instantbunker": "Costruisce un piccolo bunker intorno a te. Necessita di 57 blocchi.",
   "description.wurst.hack.invwalk": "Ti permette di muoverti mentre l'inventario è aperto.",
-  "description.wurst.setting.invwalk.allow_clickgui": "Ti permette di muoverti mentre la ClickGUI di Wurst è aperta.",
+  "description.wurst.setting.invwalk.allow_clickgui": "Ti permette di muoverti mentre la ClickGUI di BetterWurst è aperta.",
   "description.wurst.setting.invwalk.allow_other": "Permette di muoversi mentre altre schermate di gioco sono aperte (ad esempio ceste, \ncavallo, commercio con i villico), a meno che lo schermo non abbia una casella di testo.",
   "description.wurst.hack.itemesp": "Evidenzia gli item vicini.",
   "description.wurst.hack.itemgenerator": "Genera item randomici e li butta per terra.\n§oSi può usare solo in modalità creativa.§r",

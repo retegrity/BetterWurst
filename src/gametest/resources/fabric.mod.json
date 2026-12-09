@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "wurst_testmod",
+  "id": "betterwurst_testmod",
   "version": "1.0.0",
-  "name": "Wurst Test Mod",
+  "name": "BetterWurst Test Mod",
   "license": "GPL-3.0-or-later",
   "environment": "client",
   "entrypoints": {
@@ -11,6 +11,6 @@
     ]
   },
   "mixins": [
-    "wurst_testmod.mixins.json"
+    "betterwurst_testmod.mixins.json"
   ]
 }

@@ -157,7 +157,7 @@ public final class SelectFontScreen extends Screen
 			if(font == null)
 				source = "Default";
 			else if(setting.isInFontsFolder(font))
-				source = "Wurst fonts folder";
+				source = "BetterWurst fonts folder";
 			else
 				source = "" + font;
 			context.text(tr, source, x + 28, y + 9, CommonColors.LIGHT_GRAY);

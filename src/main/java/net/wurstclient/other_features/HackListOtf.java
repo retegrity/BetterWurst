@@ -74,7 +74,7 @@ public final class HackListOtf extends OtherFeature
 	
 	private final CheckboxSetting shadow = new CheckboxSetting("Shadow",
 		"Draws a shadow behind the text. Turn this off to make the text look"
-			+ " like the version text next to the Wurst logo.",
+			+ " like the version text next to the BetterWurst logo.",
 		true);
 	
 	private final CheckboxSetting background = new CheckboxSetting("Background",
