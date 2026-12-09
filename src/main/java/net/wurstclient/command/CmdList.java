@@ -92,7 +92,7 @@ public final class CmdList
 			
 		}catch(Exception e)
 		{
-			String message = "Initializing Wurst commands";
+			String message = "Initializing BetterWurst commands";
 			CrashReport report = CrashReport.forThrowable(e, message);
 			throw new ReportedException(report);
 		}

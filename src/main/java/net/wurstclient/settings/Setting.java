@@ -71,7 +71,7 @@ public abstract class Setting
 	
 	/**
 	 * Exports this setting's data to a {@link JsonObject} for use in the
-	 * Wurst Wiki. Must always specify the following properties:
+	 * BetterWurst Wiki. Must always specify the following properties:
 	 * <ul>
 	 * <li>name
 	 * <li>description

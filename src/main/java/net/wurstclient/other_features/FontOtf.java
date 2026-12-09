@@ -26,10 +26,11 @@ import net.wurstclient.util.CustomFont;
 @DontBlock
 public final class FontOtf extends OtherFeature
 {
-	private static final Logger LOGGER = LoggerFactory.getLogger("Wurst Font");
+	private static final Logger LOGGER =
+		LoggerFactory.getLogger("BetterWurst Font");
 	
 	private final FontSetting font = new FontSetting("Font",
-		"The font of the text in Wurst's HackList, TabGUI, ClickGUI and"
+		"The font of the text in BetterWurst's HackList, TabGUI, ClickGUI and"
 			+ " Navigator.\n\n"
 			+ "You can pick any font installed on your computer, or put your"
 			+ " own .ttf/.otf fonts into the fonts folder (\"Open Folder\").");
@@ -51,14 +52,15 @@ public final class FontOtf extends OtherFeature
 	
 	public FontOtf()
 	{
-		super("Font", "Changes the font that Wurst renders its text with.");
+		super("Font",
+			"Changes the font that BetterWurst renders its text with.");
 		addSetting(font);
 		addSetting(size);
 		addSetting(verticalOffset);
 	}
 	
 	/**
-	 * Returns the font that Wurst's own text should be rendered with. The
+	 * Returns the font that BetterWurst's own text should be rendered with. The
 	 * custom font is (re)loaded when the settings or the GUI scale change.
 	 */
 	public Font getFont()

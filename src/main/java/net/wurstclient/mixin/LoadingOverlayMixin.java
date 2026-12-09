@@ -41,7 +41,7 @@ public abstract class LoadingOverlayMixin
 	}
 	
 	/**
-	 * Uses the dark background of the Wurst loading screen instead of the
+	 * Uses the dark background of the BetterWurst loading screen instead of the
 	 * Mojang red (or black).
 	 */
 	@ModifyExpressionValue(
@@ -55,7 +55,7 @@ public abstract class LoadingOverlayMixin
 	}
 	
 	/**
-	 * Leaves out the part of the background that the Wurst loading screen
+	 * Leaves out the part of the background that the BetterWurst loading screen
 	 * covers, so the whole screen fades in and out evenly.
 	 */
 	@WrapOperation(
@@ -72,8 +72,8 @@ public abstract class LoadingOverlayMixin
 	}
 	
 	/**
-	 * Draws the Wurst loading screen instead of the left half of the Mojang
-	 * logo.
+	 * Draws the BetterWurst loading screen instead of the left half of the
+	 * Mojang logo.
 	 */
 	@WrapOperation(
 		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",

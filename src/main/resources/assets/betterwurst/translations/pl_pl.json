@@ -282,7 +282,7 @@
   "description.wurst.other_feature.nochatreports": "Wyłącza sygnatury kryptograficzne, które od 1.19 są dołączane do wiadomości na czacie.\n\n§c§lOSTRZEŻENIE: §cJeśli §cwyślesz §cwiadomości §cz §csygnaturami, §ctwoje §ckonto §cMinecraft §cmoże §czostać §czgłoszone §ci §cglobalnie §czbanowane §cw §ctrybie §cmultiplayer!§r\n\nNawet jeśli piszesz na czacie tylko nieszkodliwe rzeczy, twoje wiadomości z sygnaturami mogą zostać wykorzystane do sfałszowania zgłoszenia, które spowoduje niesprawiedliwe zbanowanie twojego konta.\n\nJeśli musisz ponownie włączyć sygnatury, aby korzystać z czatu, rozważ granie na koncie, które nie jest dla ciebie ważne.",
   "description.wurst.nochatreports.message_is_reportable": "Ta wiadomość ma prawidłową sygnaturę, przez co jest podatna na fałszywe zgłoszenia.",
   "description.wurst.other_feature.wurstoptions": "Główne menu ustawień Wursta.\n\nJeśli kiedykolwiek zablokujesz sobie dostęp do GUI przez usunięcie swoich bindów klawiszy, tutaj możesz je przywrócić.",
-  "description.wurst.setting.wurstoptions.location": "Gdzie pokazywać przycisk \"Wurst Options\".",
+  "description.wurst.setting.wurstoptions.location": "Gdzie pokazywać przycisk \"BetterWurst Options\".",
   "description.wurst.setting.generic.attack_speed": "Szybkość ataku w kliknięciach na sekundę.\n0 = dynamicznie dostosowuje szybkość do długości odnowienia ataku.",
   "description.wurst.setting.generic.face_target.off": "W ogóle nie patrz w stronę celu. Zostanie wykryte przez pluginy antycheatowe.",
   "description.wurst.setting.generic.face_target.server": "Obróć się w stronę celu po stronie serwera, jednocześnie pozwalając swobodnie poruszać kamerą po stronie klienta.",

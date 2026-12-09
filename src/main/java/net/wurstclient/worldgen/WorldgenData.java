@@ -59,7 +59,7 @@ import net.wurstclient.WurstClient;
 public final class WorldgenData implements AutoCloseable
 {
 	private static final Logger LOGGER =
-		LoggerFactory.getLogger("Wurst Worldgen");
+		LoggerFactory.getLogger("BetterWurst Worldgen");
 	
 	private final long seed;
 	private final List<String> packs;

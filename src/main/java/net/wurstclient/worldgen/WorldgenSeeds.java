@@ -22,8 +22,8 @@ import net.wurstclient.WurstClient;
 
 /**
  * Where the world seed and the worldgen datapacks of the current server are
- * stored: .minecraft/wurst/worldgen/&lt;server address&gt;/, with the seed in
- * seed.txt and the datapacks (zips or folders) next to it.
+ * stored: .minecraft/betterwurst/worldgen/&lt;server address&gt;/, with the
+ * seed in seed.txt and the datapacks (zips or folders) next to it.
  *
  * <p>
  * In singleplayer, the world's own seed and datapacks folder are used.
@@ -94,8 +94,8 @@ public enum WorldgenSeeds
 	}
 	
 	/**
-	 * .minecraft/wurst/worldgen/&lt;server address&gt;, or null when not on a
-	 * server.
+	 * .minecraft/betterwurst/worldgen/&lt;server address&gt;, or null when not
+	 * on a server.
 	 */
 	public static Path getServerFolder()
 	{

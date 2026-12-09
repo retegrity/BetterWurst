@@ -46,7 +46,7 @@ public final class EditColorScreen extends Screen
 	private Button doneButton;
 	
 	private final Identifier paletteIdentifier =
-		Identifier.fromNamespaceAndPath("wurst", "colorpalette.png");
+		Identifier.fromNamespaceAndPath("betterwurst", "colorpalette.png");
 	private BufferedImage paletteAsBufferedImage;
 	
 	private int paletteX = 0;

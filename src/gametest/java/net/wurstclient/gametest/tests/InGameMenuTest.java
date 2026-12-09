@@ -29,7 +29,7 @@ public final class InGameMenuTest extends SingleplayerTest
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
 		assertScreenshotEquals("game_menu", "https://i.imgur.com/ruPsaNz.png");
 		
-		logger.info("Opening Wurst Options screen");
+		logger.info("Opening BetterWurst Options screen");
 		for(int i = 0; i < 7; i++)
 			input.pressKey(GLFW.GLFW_KEY_TAB);
 		input.pressKey(GLFW.GLFW_KEY_ENTER);
@@ -46,7 +46,7 @@ public final class InGameMenuTest extends SingleplayerTest
 			&& !statsScreen.isLoading);
 		assertScreenshotEquals("statistics_screen",
 			"https://i.imgur.com/CPMAfzO.png");
-		// TODO: Test Disable Wurst button
+		// TODO: Test Disable BWurst button
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
 		
@@ -57,12 +57,12 @@ public final class InGameMenuTest extends SingleplayerTest
 	{
 		runWurstCommand("setmode WurstOptions location statistics");
 		
-		logger.info("Opening game menu without Wurst Options");
+		logger.info("Opening game menu without BetterWurst Options");
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
 		assertScreenshotEquals("game_menu_alt",
 			"https://i.imgur.com/5Yrnje0.png");
 		
-		logger.info("Opening statistics screen with Wurst Options");
+		logger.info("Opening statistics screen with BetterWurst Options");
 		for(int i = 0; i < 3; i++)
 			input.pressKey(GLFW.GLFW_KEY_TAB);
 		input.pressKey(GLFW.GLFW_KEY_ENTER);

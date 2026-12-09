@@ -20,7 +20,7 @@ import net.wurstclient.WurstClient;
 import net.wurstclient.other_feature.OtfList;
 
 /**
- * The Wurst 6 style main menu: Wurst logo instead of the Minecraft logo,
+ * The retro main menu: Wurst artwork in place of the Minecraft logo,
  * upside-down logo for the "umop-apisdn!" splash, Santa hat in December and
  * the copyright texts in the corners.
  */
@@ -28,13 +28,14 @@ public enum WurstTitleScreen
 {
 	;
 	
-	public static final String WEBSITE = "www.WurstClient.net";
-	public static final String WEBSITE_URL = "https://www.wurstclient.net/";
+	private static final String WEBSITE = "BetterWurst on GitHub";
+	public static final String WEBSITE_URL =
+		"https://github.com/retegrity/BetterWurst";
 	
 	private static final Identifier LOGO =
-		Identifier.fromNamespaceAndPath("wurst", "wurst_380.png");
+		Identifier.fromNamespaceAndPath("betterwurst", "wurst_380.png");
 	private static final Identifier SANTA_HAT =
-		Identifier.fromNamespaceAndPath("wurst", "santa_hat.png");
+		Identifier.fromNamespaceAndPath("betterwurst", "santa_hat.png");
 	
 	private static final int LOGO_WIDTH = 256;
 	private static final int LOGO_HEIGHT = 64;
@@ -46,8 +47,8 @@ public enum WurstTitleScreen
 	private static boolean upsideDown;
 	
 	/**
-	 * Whether the Wurst 6 style main menu is turned on in WurstOptions. It's
-	 * off while Wurst is disabled.
+	 * Whether the retro main menu is turned on in WurstOptions. It's off while
+	 * BetterWurst is disabled.
 	 */
 	public static boolean isEnabled()
 	{
@@ -103,8 +104,9 @@ public enum WurstTitleScreen
 			graphics.text(font, right[i], width - font.width(right[i]) - 8,
 				8 + i * 10, white);
 		
-		graphics.text(font, "Wurst Client " + WurstClient.VERSION, 8, 8, white);
-		graphics.text(font, "Copyright Alexander01998", 8, 18, white);
+		graphics.text(font, "BetterWurst " + WurstClient.VERSION, 8, 8, white);
+		graphics.text(font, "Copyright Alexander01998, retegrity", 8, 18,
+			white);
 		graphics.text(font, "All rights reserved.", 8, 28, white);
 		
 		graphics.centeredText(font, "§n" + WEBSITE, width / 2, height - 26,

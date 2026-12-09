@@ -7,11 +7,11 @@ on:
     tags-ignore:
     - "**"
     paths:
-    - "src/main/resources/assets/wurst/translations/**.json"
+    - "src/main/resources/assets/betterwurst/translations/**.json"
     - "src/main/resources/intentionally_untranslated.json"
   pull_request:
     paths:
-    - "src/main/resources/assets/wurst/translations/**.json"
+    - "src/main/resources/assets/betterwurst/translations/**.json"
     - "src/main/resources/intentionally_untranslated.json"
   workflow_dispatch:
 
@@ -26,5 +26,5 @@ jobs:
     - name: Check translations
       uses: Wurst-Imperium/check-translations@v1
       with:
-        lang-dir: "src/main/resources/assets/wurst/translations"
+        lang-dir: "src/main/resources/assets/betterwurst/translations"
         wurst-mode: true

@@ -120,7 +120,7 @@ public abstract class MinecraftMixin
 	}
 	
 	/**
-	 * Replaces the whole window title with "Wurst Client" and the version,
+	 * Replaces the whole window title with "BetterWurst" and the version,
 	 * without the "*" that vanilla adds for modded games.
 	 */
 	@Inject(method = "createTitle()Ljava/lang/String;",

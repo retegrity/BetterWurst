@@ -32,7 +32,8 @@ public abstract class KeyBindsListMixin
 	}
 	
 	/**
-	 * Prevents Wurst's zoom keybind from being added to the controls list.
+	 * Prevents BetterWurst's zoom keybind from being added to the controls
+	 * list.
 	 */
 	@WrapOperation(
 		method = "<init>(Lnet/minecraft/client/gui/screens/options/controls/KeyBindsScreen;Lnet/minecraft/client/Minecraft;)V",

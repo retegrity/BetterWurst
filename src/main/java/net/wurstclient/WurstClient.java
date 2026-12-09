@@ -76,7 +76,7 @@ public enum WurstClient
 	
 	public void initialize()
 	{
-		System.out.println("Starting Wurst Client...");
+		System.out.println("Starting BetterWurst...");
 		
 		MC = Minecraft.getInstance();
 		IMC = (IMinecraft)MC;
@@ -143,7 +143,10 @@ public enum WurstClient
 	private Path createWurstFolder()
 	{
 		Path dotMinecraftFolder = MC.gameDirectory.toPath().normalize();
-		Path wurstFolder = dotMinecraftFolder.resolve("wurst");
+		Path wurstFolder = dotMinecraftFolder.resolve("betterwurst");
+		Path legacyFolder = dotMinecraftFolder.resolve("wurst");
+		if(!Files.exists(wurstFolder) && Files.isDirectory(legacyFolder))
+			wurstFolder = legacyFolder;
 		
 		try
 		{
@@ -152,7 +155,7 @@ public enum WurstClient
 		}catch(IOException e)
 		{
 			throw new RuntimeException(
-				"Couldn't create .minecraft/wurst folder.", e);
+				"Couldn't create .minecraft/betterwurst folder.", e);
 		}
 		
 		return wurstFolder;

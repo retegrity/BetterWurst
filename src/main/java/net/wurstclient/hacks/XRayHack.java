@@ -91,8 +91,8 @@ public final class XRayHack extends Hack
 	private final String optiFineWarning;
 	private final String bbeWarning;
 	private final String renderName = Math.random() < 0.01
-		&& System.getProperty("fabric.client.gametest") == null ? "X-Wurst"
-			: getName();
+		&& System.getProperty("fabric.client.gametest") == null
+			? "X-BetterWurst" : getName();
 	
 	private ArrayList<String> oreNamesCache;
 	private final ThreadLocal<BlockPos.MutableBlockPos> mutablePosForExposedCheck =

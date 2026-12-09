@@ -34,11 +34,11 @@ public final class KeybindManagerOtf extends OtherFeature
 {
 	private final CheckboxSetting inGuis = new CheckboxSetting(
 		"Keybinds in GUIs",
-		"Lets you use your Wurst keybinds while a screen is open, like the"
+		"Lets you use your BetterWurst keybinds while a screen is open, like the"
 			+ " death screen, your inventory, chests or the pause menu.\n\n"
 			+ "They still don't work where you type text (chat, signs, books,"
 			+ " anvils, the creative search, command blocks), in Minecraft's"
-			+ " Controls screen, or in Wurst's own screens.\n\n"
+			+ " Controls screen, or in BetterWurst's own screens.\n\n"
 			+ "If a GUI also uses the key (like E or the number keys in a"
 			+ " chest), both the GUI and the keybind react to it.",
 		false);
@@ -46,12 +46,12 @@ public final class KeybindManagerOtf extends OtherFeature
 	public KeybindManagerOtf()
 	{
 		super("Keybinds",
-			"This is just a shortcut to let you open the Keybind Manager from within the GUI. Normally you would go to Wurst Options > Keybinds.");
+			"This is just a shortcut to let you open the Keybind Manager from within the GUI. Normally you would go to BetterWurst Options > Keybinds.");
 		addSetting(inGuis);
 	}
 	
 	/**
-	 * Whether Wurst keybinds should work while the given screen is open.
+	 * Whether BetterWurst keybinds should work while the given screen is open.
 	 */
 	public boolean canUseKeybindsIn(Screen screen)
 	{
@@ -69,8 +69,9 @@ public final class KeybindManagerOtf extends OtherFeature
 			|| screen instanceof AbstractCommandBlockEditScreen
 			|| screen instanceof KeyBindsScreen)
 			return false;
-		
-		// Wurst's own screens (Navigator, Keybind Manager, settings, etc.)
+			
+		// BetterWurst's own screens (Navigator, Keybind Manager, settings,
+		// etc.)
 		if(screen.getClass().getName().startsWith("net.wurstclient."))
 			return false;
 		
