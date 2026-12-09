@@ -15,6 +15,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -37,7 +38,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
-import net.wurstclient.events.UpdateListener;
+import net.wurstclient.events.HandleInputListener;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.SliderSetting;
@@ -48,7 +49,7 @@ import net.wurstclient.util.InventoryUtils;
 
 @SearchTags({"auto eat", "AutoFood", "auto food", "AutoFeeder", "auto feeder",
 	"AutoFeeding", "auto feeding", "AutoSoup", "auto soup"})
-public final class AutoEatHack extends Hack implements UpdateListener
+public final class AutoEatHack extends Hack implements HandleInputListener
 {
 	private final SliderSetting targetHunger = new SliderSetting(
 		"Target hunger", "description.wurst.setting.autoeat.target_hunger", 10,
@@ -90,6 +91,9 @@ public final class AutoEatHack extends Hack implements UpdateListener
 			"description.wurst.setting.autoeat.allow_chorus", false);
 	
 	private int oldSlot = -1;
+	private boolean eatingOffhand;
+	private int lastActionTick = -1;
+	private int waitingTick = -1;
 	
 	public AutoEatHack()
 	{
@@ -114,26 +118,42 @@ public final class AutoEatHack extends Hack implements UpdateListener
 	protected void onEnable()
 	{
 		WURST.getHax().autoSoupHack.setEnabled(false);
-		EVENTS.add(UpdateListener.class, this);
+		EVENTS.add(HandleInputListener.class, this);
 	}
 	
 	@Override
 	protected void onDisable()
 	{
-		EVENTS.remove(UpdateListener.class, this);
+		EVENTS.remove(HandleInputListener.class, this);
 		
 		if(isEating())
 			stopEating();
 	}
 	
+	/**
+	 * Runs right before the game handles the use key, so food is selected
+	 * before vanilla can right-click whatever you are holding. That click
+	 * and then switching slots in the same tick would flag Grim's
+	 * PacketOrderE.
+	 */
 	@Override
-	public void onUpdate()
+	public void onHandleInput()
 	{
 		LocalPlayer player = MC.player;
 		
+		// Lets go of the use key once the off-hand food is eaten. The client
+		// only finishes eating when the server says so, and that packet is
+		// handled right before this. Otherwise, the game would use the main
+		// hand with the key that is still held.
+		if(eatingOffhand && !player.isUsingItem())
+		{
+			MC.options.keyUse.setDown(false);
+			eatingOffhand = false;
+		}
+		
 		if(!shouldEat())
 		{
-			if(isEating())
+			if(isEating() && !waitForAttack())
 				stopEating();
 			
 			return;
@@ -161,46 +181,122 @@ public final class AutoEatHack extends Hack implements UpdateListener
 		{
 			int maxPoints = targetHungerI - foodLevel;
 			eat(maxPoints);
+			return;
 		}
+		
+		// reached the target hunger
+		if(isEating() && !waitForAttack())
+			stopEating();
 	}
 	
 	private void eat(int maxPoints)
 	{
-		Inventory inventory = MC.player.getInventory();
+		LocalPlayer player = MC.player;
+		Inventory inventory = player.getInventory();
 		int foodSlot = findBestFoodSlot(maxPoints);
 		
 		if(foodSlot == -1)
 		{
-			if(isEating())
+			if(isEating() && !waitForAttack())
 				stopEating();
 			
 			return;
 		}
 		
-		// select food
-		if(foodSlot < 9)
+		// food in the inventory: move it to the hotbar first
+		if(foodSlot >= 9 && foodSlot != 40)
 		{
-			if(!isEating())
-				oldSlot = inventory.getSelectedSlot();
-			
-			inventory.setSelectedSlot(foodSlot);
-			
-		}else if(foodSlot == 40)
-		{
-			if(!isEating())
-				oldSlot = inventory.getSelectedSlot();
-			
-			// off-hand slot, no need to select anything
-			
-		}else
-		{
-			InventoryUtils.selectItem(foodSlot);
+			if(InventoryUtils.isStandingStill())
+				InventoryUtils.selectItem(foodSlot);
 			return;
 		}
 		
-		// eat food
-		MC.options.keyUse.setDown(true);
+		// vanilla would also stop using an item that was replaced later
+		// this tick
+		if(player.isUsingItem() && !ItemStack.isSameItem(
+			player.getItemInHand(player.getUsedItemHand()),
+			player.getUseItem()))
+			player.stopUsingItem();
+			
+		// already eating, so just keep holding the use key, or vanilla stops
+		// eating
+		if(player.isUsingItem() && player.getUseItem().has(DataComponents.FOOD))
+		{
+			MC.options.keyUse.setDown(true);
+			return;
+		}
+		
+		if(waitForAttack())
+			return;
+			
+		// using something else, e.g. a shield, so let go of it first. Using
+		// right after that in the same tick would flag Grim's PacketOrderI.
+		if(player.isUsingItem())
+		{
+			MC.options.keyUse.setDown(false);
+			MC.gameMode.releaseUsingItem(player);
+			lastActionTick = IMC.getTicks();
+			return;
+		}
+		
+		if(!isEating())
+			oldSlot = inventory.getSelectedSlot();
+		
+		lastActionTick = IMC.getTicks();
+		
+		if(foodSlot == 40)
+		{
+			eatOffhand();
+			return;
+		}
+		
+		// select and eat food, which sends the slot first
+		inventory.setSelectedSlot(foodSlot);
 		IMC.getGameMode().rightClickItem();
+		MC.options.keyUse.setDown(true);
+		
+		// like a vanilla right-click, so vanilla doesn't send another one
+		// this tick if the food can't be eaten
+		MC.rightClickDelay = 4;
+	}
+	
+	/**
+	 * Starts eating with the off-hand directly. Holding the use key to start
+	 * would make the game try the main hand first, which places the block
+	 * you are holding there.
+	 */
+	private void eatOffhand()
+	{
+		LocalPlayer player = MC.player;
+		MC.gameMode.useItem(player, InteractionHand.OFF_HAND);
+		
+		// the game stops eating when the use key isn't held
+		eatingOffhand = player.isUsingItem();
+		MC.options.keyUse.setDown(eatingOffhand);
+	}
+	
+	/**
+	 * Switching slots, using or letting go of an item right after an attack
+	 * flags Grim, so this waits for the next tick instead.
+	 */
+	private boolean waitForAttack()
+	{
+		if(!IMC.getGameMode().hasAttackedThisTick())
+			return false;
+		
+		waitingTick = IMC.getTicks() + 1;
+		return true;
+	}
+	
+	/**
+	 * Returns true while AutoEat is switching slots or starting to eat, so
+	 * combat hacks don't attack in the same tick. Attacking first would make
+	 * AutoEat wait a tick, and this keeps them from doing that forever.
+	 */
+	public boolean isBusy()
+	{
+		int ticks = IMC.getTicks();
+		return isEnabled() && (lastActionTick == ticks || waitingTick == ticks);
 	}
 	
 	private int findBestFoodSlot(int maxPoints)
@@ -229,8 +325,14 @@ public final class AutoEatHack extends Hack implements UpdateListener
 			// filter out non-food items
 			if(!stack.has(DataComponents.FOOD))
 				continue;
+				
+			// Some items (like fish buckets) have food properties but can't
+			// actually be eaten, because they have no consumable component.
+			Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+			if(consumable == null)
+				continue;
 			
-			if(!isAllowedFood(stack.get(DataComponents.CONSUMABLE)))
+			if(!isAllowedFood(consumable))
 				continue;
 			
 			FoodProperties food = stack.get(DataComponents.FOOD);
@@ -269,8 +371,10 @@ public final class AutoEatHack extends Hack implements UpdateListener
 	private void stopEating()
 	{
 		MC.options.keyUse.setDown(false);
+		eatingOffhand = false;
 		MC.player.getInventory().setSelectedSlot(oldSlot);
 		oldSlot = -1;
+		lastActionTick = IMC.getTicks();
 	}
 	
 	private boolean isAllowedFood(Consumable consumable)

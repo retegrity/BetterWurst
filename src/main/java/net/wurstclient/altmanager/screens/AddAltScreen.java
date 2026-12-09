@@ -10,10 +10,15 @@ package net.wurstclient.altmanager.screens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.wurstclient.altmanager.AltManager;
+import net.wurstclient.altmanager.BrowserLoginManager;
 import net.wurstclient.altmanager.CrackedAlt;
-import net.wurstclient.altmanager.MojangAlt;
+import net.wurstclient.altmanager.MicrosoftAlt;
 
-public final class AddAltScreen extends AltEditorScreen
+/**
+ * The "New Alt" screen. Adds the entered account to the alt manager, then
+ * returns to the previous screen. See {@link AltLoginScreen} for the layout.
+ */
+public final class AddAltScreen extends AltLoginScreen
 {
 	private final AltManager altManager;
 	
@@ -24,22 +29,29 @@ public final class AddAltScreen extends AltEditorScreen
 	}
 	
 	@Override
-	protected String getDoneButtonText()
+	protected String getCrackedButtonText()
 	{
-		return getPassword().isEmpty() ? "Add Cracked Alt" : "Add Premium Alt";
+		return "Add Cracked Alt";
 	}
 	
 	@Override
-	protected void pressDoneButton()
+	protected String getPremiumButtonIdleText()
 	{
-		String nameOrEmail = getNameOrEmail();
-		String password = getPassword();
-		
-		if(password.isEmpty())
-			altManager.add(new CrackedAlt(nameOrEmail));
-		else
-			altManager.add(new MojangAlt(nameOrEmail, password));
-		
+		return "Add Premium Alt (Browser Login)";
+	}
+	
+	@Override
+	protected void onCrackedSubmit(String name)
+	{
+		altManager.add(new CrackedAlt(name));
+		minecraft.gui.setScreen(prevScreen);
+	}
+	
+	@Override
+	protected void onPremiumLoginSuccess(BrowserLoginManager.Session session)
+	{
+		altManager.add(new MicrosoftAlt(session.uuid(), session.name(),
+			session.authManagerJson(), false));
 		minecraft.gui.setScreen(prevScreen);
 	}
 }

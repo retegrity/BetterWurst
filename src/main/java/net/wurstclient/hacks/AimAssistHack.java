@@ -11,7 +11,10 @@ import java.util.Comparator;
 import java.util.stream.Stream;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.wurstclient.Category;
 import net.wurstclient.events.MouseUpdateListener;
 import net.wurstclient.events.PreMotionListener;
@@ -56,6 +59,11 @@ public final class AimAssistHack extends Hack
 	private final CheckboxSetting checkLOS =
 		new CheckboxSetting("Check line of sight",
 			"description.wurst.setting.aimassist.check_line_of_sight", true);
+	
+	private final CheckboxSetting onlyWithWeapon =
+		new CheckboxSetting("Only aim with weapon in hand",
+			"description.wurst.setting.aimassist.only_aim_with_weapon_in_hand",
+			false);
 	
 	private final CheckboxSetting aimWhileBlocking =
 		new CheckboxSetting("Aim while blocking",
@@ -106,6 +114,7 @@ public final class AimAssistHack extends Hack
 		addSetting(aimAt);
 		addSetting(ignoreMouseInput);
 		addSetting(checkLOS);
+		addSetting(onlyWithWeapon);
 		addSetting(aimWhileBlocking);
 		
 		entityFilters.forEach(this::addSetting);
@@ -140,6 +149,16 @@ public final class AimAssistHack extends Hack
 		mouseAim.reset();
 	}
 	
+	/**
+	 * Swords, axes, maces, spears and tridents.
+	 */
+	private boolean isWeapon(ItemStack stack)
+	{
+		return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)
+			|| stack.is(ItemTags.SPEARS) || stack.is(Items.MACE)
+			|| stack.is(Items.TRIDENT);
+	}
+	
 	@Override
 	public void onUpdate()
 	{
@@ -150,6 +169,9 @@ public final class AimAssistHack extends Hack
 			return;
 		
 		if(!aimWhileBlocking.isChecked() && MC.player.isUsingItem())
+			return;
+		
+		if(onlyWithWeapon.isChecked() && !isWeapon(MC.player.getMainHandItem()))
 			return;
 		
 		chooseTarget();

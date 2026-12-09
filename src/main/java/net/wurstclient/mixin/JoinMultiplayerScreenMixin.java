@@ -15,12 +15,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.sugar.Local;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.User;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.wurstclient.WurstClient;
 import net.wurstclient.serverfinder.CleanUpScreen;
 import net.wurstclient.serverfinder.ServerFinderScreen;
@@ -30,6 +39,10 @@ import net.wurstclient.util.LastServerRememberer;
 public class JoinMultiplayerScreenMixin extends Screen
 {
 	private Button lastServerButton;
+	private Button serverFinderButton;
+	private Button cleanUpButton;
+	@Unique
+	private StringWidget accountWidget;
 	
 	private JoinMultiplayerScreenMixin(WurstClient wurst, Component title)
 	{
@@ -42,6 +55,8 @@ public class JoinMultiplayerScreenMixin extends Screen
 		if(!WurstClient.INSTANCE.isEnabled())
 			return;
 		
+		addAccountWidget();
+		
 		JoinMultiplayerScreen mpScreen = (JoinMultiplayerScreen)(Object)this;
 		
 		// Add Last Server button early for better tab navigation
@@ -50,6 +65,52 @@ public class JoinMultiplayerScreenMixin extends Screen
 				b -> LastServerRememberer.joinLastServer(mpScreen))
 			.width(100).build();
 		addRenderableWidget(lastServerButton);
+	}
+	
+	/**
+	 * Shows which account is logged in: " as <name>" right after the vanilla
+	 * "Play Multiplayer" title, with a gray "(cracked)" for offline/cracked
+	 * sessions. The title itself stays where vanilla puts it.
+	 */
+	@Unique
+	private void addAccountWidget()
+	{
+		accountWidget = null;
+		User user = minecraft.getUser();
+		if(user == null)
+			return;
+		
+		String name = user.getName();
+		MutableComponent text = Component.literal(" as " + name);
+		
+		// A cracked/offline session has an offline UUID derived from its name.
+		// Premium accounts get a different, Mojang-assigned UUID. The gray
+		// matches the "cracked" label under each alt in the AltManager.
+		if(user.getProfileId().equals(UUIDUtil.createOfflinePlayerUUID(name)))
+			text.append(Component.literal(" (cracked)")
+				.withStyle(ChatFormatting.DARK_GRAY));
+		
+		accountWidget = addRenderableWidget(new StringWidget(text, font));
+	}
+	
+	/**
+	 * Puts the account text right after the title, which the layout centers.
+	 */
+	@Unique
+	private void updateAccountWidget()
+	{
+		if(accountWidget == null)
+			return;
+		
+		for(GuiEventListener child : children())
+			if(child instanceof StringWidget titleWidget
+				&& titleWidget.getMessage().equals(title))
+			{
+				accountWidget.setPosition(titleWidget.getRight(),
+					titleWidget.getY());
+				accountWidget.setHeight(titleWidget.getHeight());
+				return;
+			}
 	}
 	
 	@Inject(method = "init()V",
@@ -65,7 +126,7 @@ public class JoinMultiplayerScreenMixin extends Screen
 		
 		JoinMultiplayerScreen mpScreen = (JoinMultiplayerScreen)(Object)this;
 		
-		Button serverFinderButton =
+		serverFinderButton =
 			Button
 				.builder(Component.nullToEmpty("Server Finder"),
 					b -> minecraft.gui
@@ -74,7 +135,7 @@ public class JoinMultiplayerScreenMixin extends Screen
 		addRenderableWidget(serverFinderButton);
 		footerTopRow.addChild(serverFinderButton);
 		
-		Button cleanUpButton = Button
+		cleanUpButton = Button
 			.builder(Component.nullToEmpty("Clean Up"),
 				b -> minecraft.gui.setScreen(new CleanUpScreen(mpScreen)))
 			.width(100).build();
@@ -85,7 +146,9 @@ public class JoinMultiplayerScreenMixin extends Screen
 	@Inject(method = "repositionElements()V", at = @At("TAIL"))
 	private void onRepositionElements(CallbackInfo ci)
 	{
+		updateAccountWidget();
 		updateLastServerButton();
+		moveNoChatReportsButtons();
 	}
 	
 	@Inject(method = "join(Lnet/minecraft/client/multiplayer/ServerData;)V",
@@ -105,5 +168,24 @@ public class JoinMultiplayerScreenMixin extends Screen
 		lastServerButton.active = LastServerRememberer.getLastServer() != null;
 		lastServerButton.setX(width / 2 - 154);
 		lastServerButton.setY(6);
+	}
+	
+	/**
+	 * NoChatReports places its buttons to the right of the vanilla footer
+	 * buttons, which puts them behind Wurst's Server Finder and Clean Up
+	 * buttons. This moves them next to those two instead.
+	 */
+	@Unique
+	private void moveNoChatReportsButtons()
+	{
+		if(serverFinderButton == null || cleanUpButton == null)
+			return;
+		
+		int right =
+			Math.max(serverFinderButton.getRight(), cleanUpButton.getRight());
+		
+		for(GuiEventListener child : children())
+			if(child instanceof ImageButton || child instanceof CycleButton<?>)
+				((AbstractWidget)child).setX(right + 4);
 	}
 }

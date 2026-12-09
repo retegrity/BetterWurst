@@ -18,6 +18,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.UserApiService;
@@ -25,6 +28,7 @@ import com.mojang.authlib.services.MinecraftServicesDiscoveryService;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.User;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -38,6 +42,7 @@ import net.wurstclient.events.HandleBlockBreakingListener.HandleBlockBreakingEve
 import net.wurstclient.events.HandleInputListener.HandleInputEvent;
 import net.wurstclient.events.LeftClickListener.LeftClickEvent;
 import net.wurstclient.events.RightClickListener.RightClickEvent;
+import net.wurstclient.hacks.MultiBreakHack;
 import net.wurstclient.mixinterface.ILocalPlayer;
 import net.wurstclient.mixinterface.IMinecraft;
 import net.wurstclient.mixinterface.IMultiPlayerGameMode;
@@ -55,12 +60,18 @@ public abstract class MinecraftMixin
 	public MultiPlayerGameMode gameMode;
 	@Shadow
 	public LocalPlayer player;
+	@Shadow
+	@Final
+	public Options options;
 	
 	@Unique
 	private MinecraftServicesDiscoveryService wurstDiscoveryService;
 	
 	private User wurstUser;
 	private ProfileKeyPairManager wurstProfileKeys;
+	
+	@Unique
+	private int wurstTicks;
 	
 	private MinecraftMixin(WurstClient wurst, String name,
 		boolean propagatesCrashes)
@@ -96,12 +107,22 @@ public abstract class MinecraftMixin
 		EventManager.fire(HandleInputEvent.INSTANCE);
 	}
 	
+	/**
+	 * Counts ticks for {@link #getTicks()} and updates the window title and
+	 * icon of WurstOptions' "Wurst Minecraft window style" when it's turned
+	 * on or off.
+	 */
 	@Inject(method = "tick()V", at = @At("HEAD"))
-	private void updateWindowStyle(CallbackInfo ci)
+	private void onTickHead(CallbackInfo ci)
 	{
+		wurstTicks++;
 		WurstWindowStyle.update();
 	}
 	
+	/**
+	 * Replaces the whole window title with "Wurst Client" and the version,
+	 * without the "*" that vanilla adds for modded games.
+	 */
 	@Inject(method = "createTitle()Ljava/lang/String;",
 		at = @At("HEAD"),
 		cancellable = true)
@@ -139,6 +160,55 @@ public abstract class MinecraftMixin
 			ci.cancel();
 	}
 	
+	/**
+	 * MultiActions: lets the player attack and break blocks while using an
+	 * item. The vanilla release logic is kept so that items still stop being
+	 * used when the use key is let go.
+	 */
+	@WrapOperation(method = "handleKeybinds()V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z",
+			ordinal = 0))
+	private boolean wurstMultiActionsHandleKeybinds(LocalPlayer instance,
+		Operation<Boolean> original)
+	{
+		boolean using = original.call(instance);
+		if(!using
+			|| !WurstClient.INSTANCE.getHax().multiActionsHack.isEnabled())
+			return using;
+		
+		if(!options.keyUse.isDown())
+			gameMode.releaseUsingItem(instance);
+		
+		return false;
+	}
+	
+	@WrapOperation(method = "continueAttack(Z)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z",
+			ordinal = 0))
+	private boolean wurstMultiActionsContinueAttack(LocalPlayer instance,
+		Operation<Boolean> original)
+	{
+		if(WurstClient.INSTANCE.getHax().multiActionsHack.isEnabled())
+			return false;
+		
+		return original.call(instance);
+	}
+	
+	@WrapOperation(method = "startUseItem()V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;isDestroying()Z",
+			ordinal = 0))
+	private boolean wurstMultiActionsStartUseItem(MultiPlayerGameMode instance,
+		Operation<Boolean> original)
+	{
+		if(WurstClient.INSTANCE.getHax().multiActionsHack.isEnabled())
+			return false;
+		
+		return original.call(instance);
+	}
+	
 	@Inject(method = "pickBlockOrEntity()V", at = @At("HEAD"))
 	private void onPickBlockOrEntity(CallbackInfo ci)
 	{
@@ -149,6 +219,41 @@ public abstract class MinecraftMixin
 			return;
 		
 		WurstClient.INSTANCE.getFriends().middleClick(hit.getEntity());
+	}
+	
+	/**
+	 * Tells MultiBreak which blocks you mine yourself.
+	 */
+	@WrapMethod(method = "startAttack()Z")
+	private boolean wrapStartAttack(Operation<Boolean> original)
+	{
+		MultiBreakHack multiBreak =
+			WurstClient.INSTANCE.getHax().multiBreakHack;
+		multiBreak.beginPlayerMining();
+		try
+		{
+			return original.call();
+			
+		}finally
+		{
+			multiBreak.endPlayerMining();
+		}
+	}
+	
+	@WrapMethod(method = "continueAttack(Z)V")
+	private void wrapContinueAttack(boolean down, Operation<Void> original)
+	{
+		MultiBreakHack multiBreak =
+			WurstClient.INSTANCE.getHax().multiBreakHack;
+		multiBreak.beginPlayerMining();
+		try
+		{
+			original.call(down);
+			
+		}finally
+		{
+			multiBreak.endPlayerMining();
+		}
 	}
 	
 	/**
@@ -220,6 +325,12 @@ public abstract class MinecraftMixin
 	public User getWurstUser()
 	{
 		return wurstUser;
+	}
+	
+	@Override
+	public int getTicks()
+	{
+		return wurstTicks;
 	}
 	
 	@Override

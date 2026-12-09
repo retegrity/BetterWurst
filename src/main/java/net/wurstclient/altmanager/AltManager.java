@@ -51,15 +51,13 @@ public final class AltManager
 		altsFile.save(this);
 	}
 	
-	public void edit(Alt oldAlt, String newNameOrEmail, String newPassword)
+	/**
+	 * Renames a cracked alt. Premium alts can't be edited.
+	 */
+	public void edit(Alt oldAlt, String newName)
 	{
 		remove(oldAlt);
-		
-		if(newPassword.isEmpty())
-			add(new CrackedAlt(newNameOrEmail, oldAlt.isFavorite()));
-		else
-			add(new MojangAlt(newNameOrEmail, newPassword, "",
-				oldAlt.isFavorite()));
+		add(new CrackedAlt(newName, oldAlt.isFavorite()));
 	}
 	
 	/**

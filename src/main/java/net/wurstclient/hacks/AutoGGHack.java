@@ -53,6 +53,14 @@ public final class AutoGGHack extends Hack
 	// The connection a pending trigger belongs to, so a trigger on one server
 	// can't make us send the message right after joining another server.
 	private ClientPacketListener pendingConnection;
+	// Grim's ChatC flags chat packets sent while the server thinks you're
+	// moving/sprinting/sneaking. So we stop all movement for one tick (see
+	// LocalPlayerMixin), let the server see the neutral input, then send the
+	// message at the start of the next tick in onUpdate. Sending from the start
+	// of a tick (rather than from PostMotion) also keeps the chat packet out of
+	// the movement->tick-end window that Grim's PacketOrderO flags.
+	private boolean suppressMovement;
+	private boolean sendQueued;
 	
 	public AutoGGHack()
 	{
@@ -67,6 +75,8 @@ public final class AutoGGHack extends Hack
 	protected void onEnable()
 	{
 		pending = false;
+		suppressMovement = false;
+		sendQueued = false;
 		cooldownUntil = Long.MIN_VALUE;
 		EVENTS.add(PacketInputListener.class, this);
 		EVENTS.add(UpdateListener.class, this);
@@ -76,6 +86,8 @@ public final class AutoGGHack extends Hack
 	protected void onDisable()
 	{
 		pending = false;
+		suppressMovement = false;
+		sendQueued = false;
 		EVENTS.remove(PacketInputListener.class, this);
 		EVENTS.remove(UpdateListener.class, this);
 	}
@@ -127,6 +139,17 @@ public final class AutoGGHack extends Hack
 	@Override
 	public void onUpdate()
 	{
+		// Second tick: the previous tick we stopped moving, so the server now
+		// sees us standing still. Send the message at the start of this tick,
+		// before any movement packet goes out.
+		if(sendQueued)
+		{
+			suppressMovement = false;
+			sendQueued = false;
+			sendMessage();
+			return;
+		}
+		
 		if(!pending)
 			return;
 			
@@ -140,9 +163,22 @@ public final class AutoGGHack extends Hack
 		
 		if(System.nanoTime() < sendTime)
 			return;
-		
+			
+		// First tick: stop all movement this tick, then send next tick once the
+		// server has seen the neutral input.
 		pending = false;
-		sendMessage();
+		suppressMovement = true;
+		sendQueued = true;
+	}
+	
+	/**
+	 * Whether AutoGG is stopping the player's movement this tick so that the
+	 * message it's about to send isn't sent while moving (Grim's ChatC check).
+	 * Read by {@code LocalPlayerMixin}, which zeroes the input.
+	 */
+	public boolean isSuppressingMovement()
+	{
+		return suppressMovement;
 	}
 	
 	private void sendMessage()

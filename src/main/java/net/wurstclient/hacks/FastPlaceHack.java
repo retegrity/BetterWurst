@@ -7,6 +7,8 @@
  */
 package net.wurstclient.hacks;
 
+import java.util.Random;
+
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.wurstclient.Category;
@@ -36,12 +38,19 @@ public final class FastPlaceHack extends Hack implements UpdateListener
 		VANILLA_DELAY - 2, 1,
 		ValueDisplay.INTEGER.withSuffix(" ticks").withLabel(1, "1 tick"));
 	
+	// The server can't see whether you are holding right click, but some
+	// anti-cheats might notice gaps between uses that never change.
+	private final CheckboxSetting randomize =
+		new CheckboxSetting("Randomize delay", "Sometimes waits an extra tick,"
+			+ " so it looks more like clicking quickly.", false);
+	
 	private final SliderSetting startDelay = new SliderSetting("Start delay",
 		"How long to hold right click before FastPlace kicks in. Prevents"
 			+ " placing 2 blocks by accident.",
 		0, 0, 5, 1,
 		ValueDisplay.INTEGER.withSuffix(" ticks").withLabel(1, "1 tick"));
 	
+	private final Random random = new Random();
 	private int heldTicks;
 	
 	public FastPlaceHack()
@@ -51,6 +60,7 @@ public final class FastPlaceHack extends Hack implements UpdateListener
 		addSetting(fastPlacement);
 		addSetting(fastItemUse);
 		addSetting(delay);
+		addSetting(randomize);
 		addSetting(startDelay);
 	}
 	
@@ -93,6 +103,10 @@ public final class FastPlaceHack extends Hack implements UpdateListener
 		int maxDelay = Math.max(delay.getValueI(), 0) + 1;
 		if(MC.rightClickDelay <= maxDelay)
 			return;
+		
+		// only reached right after a use, so every use gets one roll
+		if(randomize.isChecked() && random.nextBoolean())
+			maxDelay++;
 		
 		MC.rightClickDelay = Math.min(MC.rightClickDelay, maxDelay);
 	}

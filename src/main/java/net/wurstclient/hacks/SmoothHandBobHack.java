@@ -70,6 +70,16 @@ public final class SmoothHandBobHack extends Hack
 	}
 	
 	/**
+	 * Whether the bobbing of food and drinks while eating or drinking should
+	 * be removed. Called from
+	 * smoothhandbob.FirstPersonHandsAndItemsRendererMixin.
+	 */
+	public boolean isConsumingBobRemoved()
+	{
+		return isEnabled() && noConsumingBob.isChecked();
+	}
+	
+	/**
 	 * Replaces the hand's bobbing with a smooth drop. Vanilla's bob amount
 	 * already rises while you start moving and falls off when you stop, so
 	 * moving the hand down by it (without the side-to-side swaying and
@@ -78,15 +88,6 @@ public final class SmoothHandBobHack extends Hack
 	 * Called from GameRendererMixin instead of vanilla's bobView() for the
 	 * hand. Only works with the View Bobbing option enabled, like vanilla.
 	 */
-	/**
-	 * Whether the bobbing of food and drinks while eating or drinking should
-	 * be removed. Called from smoothhandbob.ItemInHandRendererMixin.
-	 */
-	public boolean isConsumingBobRemoved()
-	{
-		return isEnabled() && noConsumingBob.isChecked();
-	}
-	
 	public void bobHand(CameraRenderState cameraState, PoseStack matrices)
 	{
 		if(!cameraState.entityRenderState.isPlayer)

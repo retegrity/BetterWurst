@@ -33,6 +33,7 @@ import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.PauseAttackOnContainersSetting;
 import net.wurstclient.settings.filterlists.EntityFilterList;
 import net.wurstclient.settings.filters.*;
+import net.wurstclient.util.AttackUtils;
 import net.wurstclient.util.EntityUtils;
 
 @DontSaveState
@@ -250,7 +251,7 @@ public final class ProtectHack extends Hack
 			// control height if flying
 			if(!MC.player.onGround()
 				&& (MC.player.getAbilities().flying
-					|| WURST.getHax().flightHack.isEnabled())
+					|| WURST.getHax().flightHack.isFlying())
 				&& MC.player.distanceToSqr(target.getX(), MC.player.getY(),
 					target.getZ()) <= MC.player.distanceToSqr(MC.player.getX(),
 						target.getY(), MC.player.getZ()))
@@ -276,13 +277,15 @@ public final class ProtectHack extends Hack
 		{
 			WURST.getHax().autoSwordHack.setSlot(enemy);
 			
+			if(AttackUtils.shouldDelayAttack())
+				return;
+			
 			// check cooldown
 			if(!speed.isTimeToAttack())
 				return;
 			
 			// attack enemy
-			MC.gameMode.attack(MC.player, enemy);
-			attackSwing.swing();
+			AttackUtils.attackAndSwing(enemy, attackSwing::swing);
 			speed.resetTimer();
 		}
 	}

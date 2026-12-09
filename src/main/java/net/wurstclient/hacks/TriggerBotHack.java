@@ -28,6 +28,7 @@ import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
 import net.wurstclient.settings.WaitForRotPacketSetting;
 import net.wurstclient.settings.filterlists.EntityFilterList;
+import net.wurstclient.util.AttackUtils;
 import net.wurstclient.util.EntityUtils;
 import net.wurstclient.util.RotationUtils;
 
@@ -171,6 +172,12 @@ public final class TriggerBotHack extends Hack
 		
 		WURST.getHax().autoSwordHack.setSlot(target);
 		
+		if(WURST.getHax().criticalsHack.shouldDelayAttack())
+			return;
+		
+		if(AttackUtils.shouldDelayAttack())
+			return;
+		
 		if(simulateMouseClick.isChecked())
 		{
 			IKeyMapping.get(MC.options.keyAttack).simulatePress(true);
@@ -178,8 +185,7 @@ public final class TriggerBotHack extends Hack
 			
 		}else
 		{
-			MC.gameMode.attack(player, target);
-			attackSwing.swing();
+			AttackUtils.attackAndSwing(target, attackSwing::swing);
 		}
 		
 		speed.resetTimer(speedRandMS.getValue());

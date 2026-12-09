@@ -61,8 +61,15 @@ public enum WurstTitleScreen
 	public static void renderLogo(GuiGraphicsExtractor graphics, int width,
 		float alpha, boolean upsideDown)
 	{
+		// 30 is the height offset that the title screen uses
+		renderLogo(graphics, width, alpha, 30, upsideDown);
+	}
+	
+	public static void renderLogo(GuiGraphicsExtractor graphics, int width,
+		float alpha, int heightOffset, boolean upsideDown)
+	{
 		int x = width / 2 - LOGO_WIDTH / 2;
-		int y = 36;
+		int y = heightOffset + 6;
 		int color = ARGB.white(alpha);
 		
 		graphics.pose().pushMatrix();

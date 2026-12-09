@@ -19,6 +19,7 @@ import net.wurstclient.mixinterface.IKeyMapping;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
+import net.wurstclient.util.JumpUtils;
 
 @SearchTags({"elytra recast", "ElytraBounce", "elytra bounce"})
 public final class ElytraRecastHack extends Hack implements UpdateListener
@@ -62,6 +63,13 @@ public final class ElytraRecastHack extends Hack implements UpdateListener
 		releaseJumpKey();
 	}
 	
+	/*
+	 * Everything here only changes the jump key, which vanilla reads later in
+	 * this tick. Vanilla then does the jumping and the elytra opening itself,
+	 * so the packets are sent in the normal order (no Post / PacketOrder
+	 * flags) and every recast comes from a fresh jump press (no ElytraB
+	 * "no release" flag).
+	 */
 	@Override
 	public void onUpdate()
 	{
@@ -79,7 +87,8 @@ public final class ElytraRecastHack extends Hack implements UpdateListener
 			if(MC.options.keyUp.isDown())
 				player.setSprinting(true);
 			
-			// Hold jump and let vanilla handle the next takeoff.
+			// hold jump and remove the jump delay so vanilla jumps right away
+			JumpUtils.skipJumpDelay();
 			setJumpKey(true);
 			return;
 		}
@@ -131,7 +140,7 @@ public final class ElytraRecastHack extends Hack implements UpdateListener
 			return false;
 		
 		// don't jump while you are typing in chat, in your inventory, etc.
-		if(MC.gui.screen() != null)
+		if(!WURST.getHax().invWalkHack.canPressKey(MC.options.keyJump))
 			return false;
 		
 		if(requireJump.isChecked()

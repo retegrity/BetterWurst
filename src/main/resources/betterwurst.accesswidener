@@ -23,6 +23,7 @@ accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	scissorStack	Lnet
 accessible	field	net/minecraft/client/gui/components/ChatComponent	trimmedMessages	Ljava/util/List;
 accessible	field	net/minecraft/client/gui/components/toasts/ToastManager	queued	Ljava/util/Deque;
 accessible	field	net/minecraft/client/gui/screens/Screen	renderables	Ljava/util/List;
+mutable	field	net/minecraft/client/gui/screens/Screen	title	Lnet/minecraft/network/chat/Component;
 accessible	field	net/minecraft/client/gui/screens/TitleScreen	fading	Z
 accessible	field	net/minecraft/client/gui/screens/achievement/StatsScreen	isLoading	Z
 accessible	field	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen	selectedTab	Lnet/minecraft/world/item/CreativeModeTab;

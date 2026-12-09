@@ -37,6 +37,7 @@
   "conflicts": {},
   "breaks": {
     "wurst": "*",
+    "exploitpreventer": "*",
     "wi_zoom": "*",
     "wi-zoom": "*",
     "vulkanmod": "*"

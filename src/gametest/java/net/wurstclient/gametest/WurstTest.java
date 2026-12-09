@@ -42,8 +42,7 @@ import net.wurstclient.gametest.tests.filters.MobDispositionTest;
 
 public class WurstTest implements FabricClientGameTest
 {
-	public static final Logger LOGGER =
-		LoggerFactory.getLogger("BetterWurst Test");
+	public static final Logger LOGGER = LoggerFactory.getLogger("Wurst Test");
 	
 	public static final boolean IS_SODIUM_INSTALLED =
 		FabricLoader.getInstance().isModLoaded("sodium");
@@ -53,7 +52,7 @@ public class WurstTest implements FabricClientGameTest
 	@Override
 	public void runTest(ClientGameTestContext context)
 	{
-		LOGGER.info("Starting BetterWurst GameTest");
+		LOGGER.info("Starting Wurst Client GameTest");
 		context.runOnClient(mc -> mc.options
 			.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));
 		hideSplashTexts(context);
@@ -140,27 +139,40 @@ public class WurstTest implements FabricClientGameTest
 		
 		// TODO: Open ClickGUI and Navigator
 		
-		// Test BetterWurst hacks
+		// Test Wurst hacks
+		new AirBreakHackTest(context, spContext).run();
 		new AntiWobbleHackTest(context, spContext).run();
 		new AutoSprintHackTest(context, spContext).run();
 		new AutoMineHackTest(context, spContext).run();
+		new BacktrackHackTest(context, spContext).run();
 		new BlinkHackSmokeTest(context, spContext).run();
 		new ChestEspGroupTest(context, spContext).run();
 		new ChestEspRenderingTest(context, spContext).run();
+		new FastLungeHackTest(context, spContext).run();
+		new FlightHackTest(context, spContext).run();
 		new FreecamHackTest(context, spContext).run();
+		new JumpResetHackTest(context, spContext).run();
+		new KeepSprintHackTest(context, spContext).run();
 		new LsdHackTest(context, spContext).run();
+		new MultiBreakHackTest(context, spContext).run();
 		new NoFallHackTest(context, spContext).run();
 		new LowShieldHackTest(context, spContext).run();
 		new NoWeatherHackTest(context, spContext).run();
+		new ScaffoldHackTest(context, spContext).run();
+		new SpeedHackHackTest(context, spContext).run();
+		new TrajectoriesHackTest(context, spContext).run();
 		new XRayHackTest(context, spContext).run();
 		
-		// Test BetterWurst commands
+		// Test other features
+		new NoModDetectionTest(context, spContext).run();
+		
+		// Test Wurst commands
 		new CopyItemCmdTest(context, spContext).run();
 		new DamageCmdTest(context, spContext).run();
 		new GiveCmdTest(context, spContext).run();
 		new ModifyCmdTest(context, spContext).run();
 		
-		// TODO: Test more BetterWurst features
+		// TODO: Test more Wurst features
 		
 		// Test special cases
 		new AttributeSwapMechanicTest(context, spContext).run();

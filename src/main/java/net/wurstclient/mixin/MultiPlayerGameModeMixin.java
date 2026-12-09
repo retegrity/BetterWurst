@@ -7,9 +7,13 @@
  */
 package net.wurstclient.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -29,6 +33,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.wurstclient.WurstClient;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +52,59 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode
 	@Final
 	private Minecraft minecraft;
 	
+	@Unique
+	private int lastAttackTick = -1;
+	
+	@Unique
+	private boolean brokeBlock;
+	
+	@Inject(method = "destroyBlock(Lnet/minecraft/core/BlockPos;)Z",
+		at = @At("HEAD"))
+	private void onDestroyBlock(BlockPos pos,
+		CallbackInfoReturnable<Boolean> cir)
+	{
+		// MultiBreak's own blocks shouldn't count as mined blocks
+		if(!WurstClient.INSTANCE.getHax().multiBreakHack.isBreakingArea())
+			brokeBlock = true;
+	}
+	
+	/**
+	 * Lets MultiBreak break the blocks around a block that you broke
+	 * instantly.
+	 */
+	@Inject(
+		method = "startDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
+		at = @At("RETURN"))
+	private void afterStartDestroyBlock(BlockPos pos, Direction direction,
+		CallbackInfoReturnable<Boolean> cir)
+	{
+		afterMining(pos, direction);
+	}
+	
+	@Inject(
+		method = "continueDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
+		at = @At("RETURN"))
+	private void afterContinueDestroyBlock(BlockPos pos, Direction direction,
+		CallbackInfoReturnable<Boolean> cir)
+	{
+		afterMining(pos, direction);
+	}
+	
+	/**
+	 * Tells MultiBreak about a block that was broken during this call, after
+	 * its packet has been sent.
+	 */
+	@Unique
+	private void afterMining(BlockPos pos, Direction direction)
+	{
+		if(!brokeBlock)
+			return;
+		
+		brokeBlock = false;
+		WurstClient.INSTANCE.getHax().multiBreakHack.onBlockMined(pos,
+			direction);
+	}
+	
 	@Inject(
 		method = "continueDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
 		at = @At(value = "INVOKE",
@@ -54,6 +114,39 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode
 		CallbackInfoReturnable<Boolean> cir)
 	{
 		EventManager.fire(new BlockBreakingProgressEvent(pos, direction));
+	}
+	
+	/**
+	 * Applies FastBreak's Normal mode speed multiplier.
+	 */
+	@WrapOperation(
+		method = "continueDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/block/state/BlockState;getDestroyProgress(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))
+	private float onContinueDestroyProgress(BlockState state, Player player,
+		BlockGetter level, BlockPos pos, Operation<Float> original)
+	{
+		return original.call(state, player, level, pos)
+			* WurstClient.INSTANCE.getHax().fastBreakHack.getHardnessModifier();
+	}
+	
+	@WrapOperation(method = "lambda$startDestroyBlock$1",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/block/state/BlockState;getDestroyProgress(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))
+	private float onStartDestroyProgress(BlockState state, Player player,
+		BlockGetter level, BlockPos pos, Operation<Float> original)
+	{
+		float progress = original.call(state, player, level, pos);
+		float modifier =
+			WurstClient.INSTANCE.getHax().fastBreakHack.getHardnessModifier();
+		if(modifier == 1)
+			return progress;
+			
+		// Don't let the first tick finish the block on the client alone. The
+		// server wouldn't see the block as broken yet, so it would put the
+		// block back. Letting it finish on the next tick sends the usual
+		// "stop destroying" packet instead, which the server accepts.
+		return Math.min(progress * modifier, progress < 1 ? 0.999F : progress);
 	}
 	
 	@Inject(
@@ -72,6 +165,7 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode
 		if(player != minecraft.player)
 			return;
 		
+		lastAttackTick = WurstClient.IMC.getTicks();
 		EventManager.fire(new PlayerAttacksEntityEvent(target));
 	}
 	
@@ -110,6 +204,12 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode
 	}
 	
 	@Override
+	public boolean hasAttackedThisTick()
+	{
+		return WurstClient.IMC.getTicks() == lastAttackTick;
+	}
+	
+	@Override
 	public void rightClickBlock(BlockPos pos, Direction side, Vec3 hitVec)
 	{
 		BlockHitResult hitResult = new BlockHitResult(hitVec, side, pos, false);
@@ -128,6 +228,17 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode
 	}
 	
 	@Override
+	public void destroyBlockWithPacket(Action action, BlockPos blockPos,
+		Direction direction)
+	{
+		startPrediction(minecraft.level, i -> {
+			destroyBlock(blockPos);
+			return new ServerboundPlayerActionPacket(action, blockPos,
+				direction, i);
+		});
+	}
+	
+	@Override
 	public void sendPlayerInteractBlockPacket(InteractionHand hand,
 		BlockHitResult blockHitResult)
 	{
@@ -141,6 +252,9 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode
 	{
 		
 	}
+	
+	@Shadow
+	public abstract boolean destroyBlock(BlockPos pos);
 	
 	@Shadow
 	public abstract InteractionResult useItemOn(LocalPlayer player,

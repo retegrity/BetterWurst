@@ -28,21 +28,22 @@ import net.wurstclient.util.json.JsonException;
 
 public final class HackList implements UpdateListener
 {
-	public final AutoChatGameHack autoChatGameHack = new AutoChatGameHack();
-	public final BlockEspHack blockEspHack = new BlockEspHack();
-	public final DiscordRpcHack discordRpcHack = new DiscordRpcHack();
-	public final ElytraRecastHack elytraRecastHack = new ElytraRecastHack();
-	public final SmoothHandBobHack smoothHandBobHack = new SmoothHandBobHack();
 	public final AimAssistHack aimAssistHack = new AimAssistHack();
+	public final AirBreakHack airBreakHack = new AirBreakHack();
+	public final AirJumpHack airJumpHack = new AirJumpHack();
 	public final AirPlaceHack airPlaceHack = new AirPlaceHack();
+	public final AirStuckHack airStuckHack = new AirStuckHack();
 	public final AnchorAuraHack anchorAuraHack = new AnchorAuraHack();
 	public final AntiAfkHack antiAfkHack = new AntiAfkHack();
 	public final AntiBlindHack antiBlindHack = new AntiBlindHack();
 	public final AntiCactusHack antiCactusHack = new AntiCactusHack();
 	public final AntiEntityPushHack antiEntityPushHack =
 		new AntiEntityPushHack();
+	public final AntiExploitHack antiExploitHack = new AntiExploitHack();
+	public final AntiFireHack antiFireHack = new AntiFireHack();
 	public final AntiHungerHack antiHungerHack = new AntiHungerHack();
 	public final AntiKnockbackHack antiKnockbackHack = new AntiKnockbackHack();
+	public final AntiPotionHack antiPotionHack = new AntiPotionHack();
 	public final AntiSpamHack antiSpamHack = new AntiSpamHack();
 	public final AntiWaterPushHack antiWaterPushHack = new AntiWaterPushHack();
 	public final AntiWobbleHack antiWobbleHack = new AntiWobbleHack();
@@ -50,13 +51,14 @@ public final class HackList implements UpdateListener
 	public final AttributeSwapHack attributeSwapHack = new AttributeSwapHack();
 	public final AutoArmorHack autoArmorHack = new AutoArmorHack();
 	public final AutoBuildHack autoBuildHack = new AutoBuildHack();
+	public final AutoChatGameHack autoChatGameHack = new AutoChatGameHack();
 	public final AutoDropHack autoDropHack = new AutoDropHack();
 	public final AutoLeaveHack autoLeaveHack = new AutoLeaveHack();
 	public final AutoLibrarianHack autoLibrarianHack = new AutoLibrarianHack();
 	public final AutoEatHack autoEatHack = new AutoEatHack();
 	public final AutoFarmHack autoFarmHack = new AutoFarmHack();
-	public final AutoGGHack autoGGHack = new AutoGGHack();
 	public final AutoFishHack autoFishHack = new AutoFishHack();
+	public final AutoGGHack autoGGHack = new AutoGGHack();
 	public final AutoMineHack autoMineHack = new AutoMineHack();
 	public final AutoPotionHack autoPotionHack = new AutoPotionHack();
 	public final AutoReconnectHack autoReconnectHack = new AutoReconnectHack();
@@ -71,9 +73,12 @@ public final class HackList implements UpdateListener
 	public final AutoToolHack autoToolHack = new AutoToolHack();
 	public final AutoTotemHack autoTotemHack = new AutoTotemHack();
 	public final AutoWalkHack autoWalkHack = new AutoWalkHack();
+	public final BacktrackHack backtrackHack = new BacktrackHack();
 	public final BarrierEspHack barrierEspHack = new BarrierEspHack();
 	public final BaseFinderHack baseFinderHack = new BaseFinderHack();
 	public final BlinkHack blinkHack = new BlinkHack();
+	public final BlockEspHack blockEspHack = new BlockEspHack();
+	public final BlockHitHack blockHitHack = new BlockHitHack();
 	public final BoatFlyHack boatFlyHack = new BoatFlyHack();
 	public final BonemealAuraHack bonemealAuraHack = new BonemealAuraHack();
 	public final BowAimbotHack bowAimbotHack = new BowAimbotHack();
@@ -88,6 +93,7 @@ public final class HackList implements UpdateListener
 	public final ChestEspHack chestEspHack = new ChestEspHack();
 	public final ClickAuraHack clickAuraHack = new ClickAuraHack();
 	public final ClickGuiHack clickGuiHack = new ClickGuiHack();
+	public final ClutchHack clutchHack = new ClutchHack();
 	public final CrashChestHack crashChestHack = new CrashChestHack();
 	public final CreativeFlightHack creativeFlightHack =
 		new CreativeFlightHack();
@@ -95,11 +101,15 @@ public final class HackList implements UpdateListener
 	public final CrystalAuraHack crystalAuraHack = new CrystalAuraHack();
 	public final DerpHack derpHack = new DerpHack();
 	public final DolphinHack dolphinHack = new DolphinHack();
+	public final ElytraRecastHack elytraRecastHack = new ElytraRecastHack();
 	public final ExcavatorHack excavatorHack = new ExcavatorHack();
 	public final ExtraElytraHack extraElytraHack = new ExtraElytraHack();
 	public final FancyChatHack fancyChatHack = new FancyChatHack();
+	public final FastBowHack fastBowHack = new FastBowHack();
 	public final FastBreakHack fastBreakHack = new FastBreakHack();
+	public final FastEatHack fastEatHack = new FastEatHack();
 	public final FastLadderHack fastLadderHack = new FastLadderHack();
+	public final FastLungeHack fastLungeHack = new FastLungeHack();
 	public final FastPlaceHack fastPlaceHack = new FastPlaceHack();
 	public final FeedAuraHack feedAuraHack = new FeedAuraHack();
 	public final FightBotHack fightBotHack = new FightBotHack();
@@ -107,13 +117,16 @@ public final class HackList implements UpdateListener
 	public final FlightHack flightHack = new FlightHack();
 	public final FollowHack followHack = new FollowHack();
 	public final ForceOpHack forceOpHack = new ForceOpHack();
+	public final ForcePushHack forcePushHack = new ForcePushHack();
 	public final FreecamHack freecamHack = new FreecamHack();
 	public final FullbrightHack fullbrightHack = new FullbrightHack();
+	public final GhostBlocksHack ghostBlocksHack = new GhostBlocksHack();
 	public final GlideHack glideHack = new GlideHack();
 	public final HandNoClipHack handNoClipHack = new HandNoClipHack();
 	public final HeadRollHack headRollHack = new HeadRollHack();
 	public final HealthTagsHack healthTagsHack = new HealthTagsHack();
 	public final HighJumpHack highJumpHack = new HighJumpHack();
+	public final HitboxesHack hitboxesHack = new HitboxesHack();
 	public final InfiniChatHack infiniChatHack = new InfiniChatHack();
 	public final InstaBuildHack instaBuildHack = new InstaBuildHack();
 	public final InstantBunkerHack instantBunkerHack = new InstantBunkerHack();
@@ -122,7 +135,9 @@ public final class HackList implements UpdateListener
 	public final ItemGeneratorHack itemGeneratorHack = new ItemGeneratorHack();
 	public final JesusHack jesusHack = new JesusHack();
 	public final JetpackHack jetpackHack = new JetpackHack();
+	public final JumpResetHack jumpResetHack = new JumpResetHack();
 	public final KaboomHack kaboomHack = new KaboomHack();
+	public final KeepSprintHack keepSprintHack = new KeepSprintHack();
 	public final KillauraLegitHack killauraLegitHack = new KillauraLegitHack();
 	public final KillauraHack killauraHack = new KillauraHack();
 	public final KillPotionHack killPotionHack = new KillPotionHack();
@@ -133,7 +148,10 @@ public final class HackList implements UpdateListener
 	public final MileyCyrusHack mileyCyrusHack = new MileyCyrusHack();
 	public final MobEspHack mobEspHack = new MobEspHack();
 	public final MobSpawnEspHack mobSpawnEspHack = new MobSpawnEspHack();
+	public final MovementFixHack movementFixHack = new MovementFixHack();
+	public final MultiActionsHack multiActionsHack = new MultiActionsHack();
 	public final MultiAuraHack multiAuraHack = new MultiAuraHack();
+	public final MultiBreakHack multiBreakHack = new MultiBreakHack();
 	public final NameProtectHack nameProtectHack = new NameProtectHack();
 	public final NameTagsHack nameTagsHack = new NameTagsHack();
 	public final NavigatorHack navigatorHack = new NavigatorHack();
@@ -141,7 +159,9 @@ public final class HackList implements UpdateListener
 	public final NoBackgroundHack noBackgroundHack = new NoBackgroundHack();
 	public final NoClipHack noClipHack = new NoClipHack();
 	public final NoFallHack noFallHack = new NoFallHack();
+	public final NoJumpDelayHack noJumpDelayHack = new NoJumpDelayHack();
 	public final LowFireHack lowFireHack = new LowFireHack();
+	public final LongFireworkHack longFireworkHack = new LongFireworkHack();
 	public final NoFogHack noFogHack = new NoFogHack();
 	public final NoHurtcamHack noHurtcamHack = new NoHurtcamHack();
 	public final NoLevitationHack noLevitationHack = new NoLevitationHack();
@@ -156,6 +176,7 @@ public final class HackList implements UpdateListener
 	public final NukerLegitHack nukerLegitHack = new NukerLegitHack();
 	public final OpenWaterEspHack openWaterEspHack = new OpenWaterEspHack();
 	public final OverlayHack overlayHack = new OverlayHack();
+	public final PacketLoggerHack packetLoggerHack = new PacketLoggerHack();
 	public final PanicHack panicHack = new PanicHack();
 	public final ParkourHack parkourHack = new ParkourHack();
 	public final PlayerEspHack playerEspHack = new PlayerEspHack();
@@ -165,12 +186,18 @@ public final class HackList implements UpdateListener
 	public final ProtectHack protectHack = new ProtectHack();
 	public final RadarHack radarHack = new RadarHack();
 	public final RainbowUiHack rainbowUiHack = new RainbowUiHack();
+	public final AntiBotHack antiBotHack = new AntiBotHack();
+	public final DetectorHack detectorHack = new DetectorHack();
+	public final DiscordRpcHack discordRpcHack = new DiscordRpcHack();
 	public final ReachHack reachHack = new ReachHack();
+	public final RegenHack regenHack = new RegenHack();
+	public final RotationsHack rotationsHack = new RotationsHack();
 	public final RemoteViewHack remoteViewHack = new RemoteViewHack();
 	public final RestockHack restockHack = new RestockHack();
 	public final SafeWalkHack safeWalkHack = new SafeWalkHack();
-	public final ScaffoldWalkHack scaffoldWalkHack = new ScaffoldWalkHack();
+	public final ScaffoldHack scaffoldHack = new ScaffoldHack();
 	public final SkinDerpHack skinDerpHack = new SkinDerpHack();
+	public final SmoothHandBobHack smoothHandBobHack = new SmoothHandBobHack();
 	public final SneakHack sneakHack = new SneakHack();
 	public final SnowShoeHack snowShoeHack = new SnowShoeHack();
 	public final SpeedHackHack speedHackHack = new SpeedHackHack();
@@ -184,6 +211,7 @@ public final class HackList implements UpdateListener
 	public final TiredHack tiredHack = new TiredHack();
 	public final TooManyHaxHack tooManyHaxHack = new TooManyHaxHack();
 	public final TpAuraHack tpAuraHack = new TpAuraHack();
+	public final TpsSyncHack tpsSyncHack = new TpsSyncHack();
 	public final TrajectoriesHack trajectoriesHack = new TrajectoriesHack();
 	public final TreeBotHack treeBotHack = new TreeBotHack();
 	public final TriggerBotHack triggerBotHack = new TriggerBotHack();
@@ -191,6 +219,8 @@ public final class HackList implements UpdateListener
 	public final TrueSightHack trueSightHack = new TrueSightHack();
 	public final TunnellerHack tunnellerHack = new TunnellerHack();
 	public final VeinMinerHack veinMinerHack = new VeinMinerHack();
+	public final WTapHack wTapHack = new WTapHack();
+	public final XCarryHack xCarryHack = new XCarryHack();
 	public final XRayHack xRayHack = new XRayHack();
 	
 	private final TreeMap<String, Hack> hax =
@@ -233,6 +263,15 @@ public final class HackList implements UpdateListener
 	{
 		enabledHacksFile.load(this);
 		eventManager.remove(UpdateListener.class, this);
+	}
+	
+	/**
+	 * Enables hacks that should already be active in the main menu, instead of
+	 * waiting for the first world like all other hacks do.
+	 */
+	public void enableEarlyHax()
+	{
+		enabledHacksFile.enableEarly(this, discordRpcHack);
 	}
 	
 	public void saveEnabledHax()

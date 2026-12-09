@@ -7,23 +7,37 @@
  */
 package net.wurstclient.mixin;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.CommonListenerCookie;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.wurstclient.WurstClient;
+import net.wurstclient.hacks.DetectorHack;
+import net.wurstclient.hacks.detector.WorldClues.BlockChange;
 import net.wurstclient.util.ChatUtils;
 
 @Mixin(ClientPacketListener.class)
@@ -63,5 +77,88 @@ public abstract class ClientPacketListenerMixin
 		SystemToast systemToast = new SystemToast(
 			SystemToast.SystemToastId.UNSECURE_SERVER_WARNING, title, message);
 		minecraft.gui.toastManager().addToast(systemToast);
+	}
+	
+	/**
+	 * Lets KeepSprint keep your sprint when the server turns it off after a
+	 * knockback hit.
+	 */
+	@WrapOperation(
+		method = "handleSetEntityData(Lnet/minecraft/network/protocol/game/ClientboundSetEntityDataPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/syncher/SynchedEntityData;assignValues(Ljava/util/List;)V"))
+	private void wrapAssignValues(SynchedEntityData entityData,
+		List<SynchedEntityData.DataValue<?>> values, Operation<Void> original)
+	{
+		LocalPlayer player = minecraft.player;
+		boolean wasSprinting = player != null
+			&& entityData == player.getEntityData() && player.isSprinting();
+		original.call(entityData, values);
+		
+		if(wasSprinting && !player.isSprinting())
+			WurstClient.INSTANCE.getHax().keepSprintHack.afterServerUpdate();
+	}
+	
+	/**
+	 * Lets KeepSprint put the sprinting bonus back onto your movement speed
+	 * when the server sends it without that bonus.
+	 */
+	@Inject(
+		method = "handleUpdateAttributes(Lnet/minecraft/network/protocol/game/ClientboundUpdateAttributesPacket;)V",
+		at = @At("TAIL"))
+	private void onHandleUpdateAttributes(
+		ClientboundUpdateAttributesPacket packet, CallbackInfo ci)
+	{
+		LocalPlayer player = minecraft.player;
+		if(player != null && packet.getEntityId() == player.getId()
+			&& player.isSprinting())
+			WurstClient.INSTANCE.getHax().keepSprintHack.afterServerUpdate();
+	}
+	
+	/**
+	 * Lets Detector see which block was there before, for "Find hidden
+	 * players". After ensureRunningOnSameThread(), so on the main thread.
+	 */
+	@Inject(
+		method = "handleBlockUpdate(Lnet/minecraft/network/protocol/game/ClientboundBlockUpdatePacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/multiplayer/ClientLevel;setServerVerifiedBlockState(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)V"))
+	private void beforeBlockUpdate(ClientboundBlockUpdatePacket packet,
+		CallbackInfo ci)
+	{
+		DetectorHack detector = WurstClient.INSTANCE.getHax().detectorHack;
+		if(detector.isFindingHiddenPlayers())
+			detector.beforeBlockChanges(List
+				.of(new BlockChange(packet.getPos(), packet.getBlockState())));
+	}
+	
+	@Inject(
+		method = "handleChunkBlocksUpdate(Lnet/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/game/ClientboundSectionBlocksUpdatePacket;runUpdates(Ljava/util/function/BiConsumer;)V"))
+	private void beforeSectionBlocksUpdate(
+		ClientboundSectionBlocksUpdatePacket packet, CallbackInfo ci)
+	{
+		DetectorHack detector = WurstClient.INSTANCE.getHax().detectorHack;
+		if(!detector.isFindingHiddenPlayers())
+			return;
+		
+		ArrayList<BlockChange> changes = new ArrayList<>();
+		packet.runUpdates((pos, state) -> changes
+			.add(new BlockChange(pos.immutable(), state)));
+		detector.beforeBlockChanges(changes);
+	}
+	
+	@Inject(
+		method = "handleBlockEvent(Lnet/minecraft/network/protocol/game/ClientboundBlockEventPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/multiplayer/ClientLevel;blockEvent(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;II)V"))
+	private void beforeBlockEvent(ClientboundBlockEventPacket packet,
+		CallbackInfo ci)
+	{
+		DetectorHack detector = WurstClient.INSTANCE.getHax().detectorHack;
+		if(detector.isFindingHiddenPlayers())
+			detector.beforeBlockEvent(packet.getPos(), packet.getBlock(),
+				packet.getB0(), packet.getB1());
 	}
 }
