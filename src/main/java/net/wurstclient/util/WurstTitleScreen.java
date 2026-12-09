@@ -34,14 +34,13 @@ public enum WurstTitleScreen
 	private static final Identifier LOGO =
 		Identifier.fromNamespaceAndPath("wurst", "wurst_380.png");
 	private static final Identifier SANTA_HAT =
-		Identifier.fromNamespaceAndPath("wurst", "santa_hat.png");
+		Identifier.fromNamespaceAndPath("wurst", "santa_hat");
 	
 	private static final int LOGO_WIDTH = 256;
 	private static final int LOGO_HEIGHT = 64;
 	private static final int LOGO_TEXTURE_WIDTH = 1500;
 	private static final int LOGO_TEXTURE_HEIGHT = 380;
 	private static final int HAT_SIZE = 48;
-	private static final int HAT_TEXTURE_SIZE = 256;
 	
 	/**
 	 * Whether the Wurst 6 style main menu is turned on in WurstOptions. It's
@@ -77,9 +76,8 @@ public enum WurstTitleScreen
 			LOGO_TEXTURE_WIDTH, LOGO_TEXTURE_HEIGHT, color);
 		
 		if(LocalDate.now().getMonth() == Month.DECEMBER)
-			graphics.blit(GuiPipeline.TEXTURED, SANTA_HAT, x + 112, y - 36, 0,
-				0, HAT_SIZE, HAT_SIZE, HAT_TEXTURE_SIZE, HAT_TEXTURE_SIZE,
-				HAT_TEXTURE_SIZE, color);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SANTA_HAT, x + 112,
+				y - 36, HAT_SIZE, HAT_SIZE, color);
 		
 		graphics.pose().popMatrix();
 	}
