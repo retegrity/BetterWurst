@@ -84,6 +84,7 @@
     "jesus.BlockStateBaseMixin",
     "liquids.LocalPlayerMixin",
     "lowshield.ItemInHandRendererMixin",
+    "lsd.GameRendererMixin",
     "nameprotect.StringDecomposerMixin",
     "longfirework.ClientPacketListenerMixin",
     "nametags.EntityRendererMixin",

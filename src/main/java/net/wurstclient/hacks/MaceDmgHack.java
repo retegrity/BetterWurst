@@ -8,17 +8,23 @@
 package net.wurstclient.hacks;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.phys.AABB;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.PacketOutputListener;
 import net.wurstclient.events.PlayerAttacksEntityListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.settings.filters.FilterCreativeSetting;
+import net.wurstclient.util.EntityUtils;
 import net.wurstclient.util.PacketUtils;
+import net.wurstclient.util.text.WText;
 
 @SearchTags({"mace dmg", "MaceDamage", "mace damage"})
 public final class MaceDmgHack extends Hack
@@ -30,7 +36,7 @@ public final class MaceDmgHack extends Hack
 	// budget back to 1). So 4 filler packets + 1 real packet is the most
 	// head room we can get, and sqrt(500) is the largest fall we can fake.
 	// See ServerGamePacketListenerImpl.handleMovePlayer().
-	private static final double FALL_OFFSET = Math.sqrt(500);
+	private static final double MAX_FALL_OFFSET = Math.sqrt(500);
 	
 	// How many ticks to keep the onGround flag masked after a spoof. This
 	// covers the spoof tick's own end-of-tick movement packet and leaves a
@@ -45,10 +51,15 @@ public final class MaceDmgHack extends Hack
 	private LocalPlayer debtPlayer;
 	private int maskTicks;
 	
+	private final FilterCreativeSetting filterCreative =
+		new FilterCreativeSetting(WText.translated(
+			"description.wurst.setting.macedmg.filter_creative"), true);
+	
 	public MaceDmgHack()
 	{
 		super("MaceDMG");
 		setCategory(Category.COMBAT);
+		addSetting(filterCreative);
 	}
 	
 	@Override
@@ -75,19 +86,36 @@ public final class MaceDmgHack extends Hack
 	{
 		if(MC.player == null || MC.player.connection == null)
 			return;
-		if(!MC.player.getMainHandItem().is(Items.MACE))
+		
+		if(!MC.player.getMainHandItem().is(Items.MACE)
+			|| MC.player.isFallFlying())
+			return;
+		
+		if(!EntityUtils.IS_ATTACKABLE_MELEE.test(target)
+			|| !filterCreative.test(target))
+			return;
+		
+		double fakeFallDistance = findFakeFallDistance();
+		if(fakeFallDistance <= 1.5)
+			return;
+			
+		// already falling far enough, so faking a fall would only make the
+		// smash weaker
+		if(MaceItem.canSmashAttack(MC.player)
+			&& MC.player.fallDistance > fakeFallDistance)
 			return;
 			
 		// Fake a fall so the following attack packet lands as a mace smash.
 		// The 4 filler packets raise the server's per-tick movement budget
-		// enough to accept the sqrt(500) jump; the final packet drops us back
-		// down, leaving the server with the fall distance the smash reads.
+		// enough to accept the jump; the final packet drops us back down,
+		// leaving the server with the fall distance the smash reads.
 		for(int i = 0; i < 4; i++)
 			sendFakeY(0);
-		sendFakeY(FALL_OFFSET);
+		sendFakeY(fakeFallDistance);
 		sendFakeY(0);
 		
-		// The server now believes we have ~22 blocks of pending fall. If the
+		// The server now believes we have up to ~22 blocks of pending fall. If
+		// the
 		// smash lands, postHurtEnemy() clears that server-side; but on a miss,
 		// out-of-range hit or rejected smash it stays, and the next
 		// onGround=true packet would apply it as real fall damage. Arm the
@@ -125,6 +153,34 @@ public final class MaceDmgHack extends Hack
 		// skipped because the player is client-authoritative), so forcing
 		// onGround=false keeps the server from ever cashing in the fake fall.
 		event.setPacket(PacketUtils.modifyOnGround(move, false));
+	}
+	
+	/**
+	 * The highest fake fall that fits above you without hitting anything, so
+	 * that the server doesn't reject the move (like in caves).
+	 */
+	private double findFakeFallDistance()
+	{
+		AABB playerBox = MC.player.getBoundingBox();
+		if(!MC.level.noBlockCollision(MC.player, playerBox)
+			|| !MC.level.noEntityCollision(MC.player, playerBox))
+			return 0;
+		
+		for(double distance = MAX_FALL_OFFSET; distance > 1.5; distance -= 0.25)
+		{
+			AABB box = playerBox.move(0, distance, 0);
+			
+			if(!BlockPos.betweenClosedStream(box.deflate(1e-7))
+				.allMatch(pos -> MC.level.isOutsideBuildHeight(pos)
+					|| MC.level.isLoaded(pos)))
+				continue;
+			
+			if(MC.level.noBlockCollision(MC.player, box)
+				&& MC.level.noEntityCollision(MC.player, box))
+				return distance;
+		}
+		
+		return 0;
 	}
 	
 	private boolean hasFallDebt()
