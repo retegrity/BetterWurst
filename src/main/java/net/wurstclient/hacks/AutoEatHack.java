@@ -277,6 +277,9 @@ public final class AutoEatHack extends Hack implements UpdateListener
 	
 	private boolean isAllowedFood(Consumable consumable)
 	{
+		if(consumable == null)
+			return false;
+		
 		for(ConsumeEffect consumeEffect : consumable.onConsumeEffects())
 		{
 			if(!allowChorus.isChecked()
