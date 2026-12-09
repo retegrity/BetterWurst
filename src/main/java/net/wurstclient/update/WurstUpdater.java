@@ -92,7 +92,7 @@ public final class WurstUpdater implements UpdateListener
 			StandardCharsets.UTF_8);
 		
 		String baseUrl = "https://github.com/retegrity/BetterWurst/releases";
-		String utmSource = "BetterBetterWurst";
+		String utmSource = "BetterWurst";
 		String utmMedium = "WurstUpdater+chat+message";
 		
 		if(latestVersion == null || latestVersion.isInvalid())

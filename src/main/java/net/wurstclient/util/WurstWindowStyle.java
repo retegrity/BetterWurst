@@ -46,14 +46,12 @@ public enum WurstWindowStyle
 	
 	public static String getTitle()
 	{
-		return "BetterWurst - Minecraft "
-			+ SharedConstants.getCurrentVersion().name();
+		return "BetterWurst " + SharedConstants.getCurrentVersion().name();
 	}
 	
 	/**
 	 * Updates the window when the setting changes or BetterWurst is turned on
-	 * or
-	 * off. Called every tick.
+	 * or off. Called every tick.
 	 */
 	public static void update()
 	{
@@ -86,8 +84,7 @@ public enum WurstWindowStyle
 	
 	/**
 	 * Sets the BetterWurst icon the same way that {@code Window.setIcon()} sets
-	 * the
-	 * vanilla one.
+	 * the vanilla one.
 	 */
 	private static void setWurstIcon(Minecraft mc) throws IOException
 	{

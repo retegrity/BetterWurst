@@ -20,8 +20,7 @@ import net.wurstclient.WurstClient;
 import net.wurstclient.other_feature.OtfList;
 
 /**
- * The retro main menu: Wurst artwork in place of the Minecraft
- * logo,
+ * The retro main menu: Wurst artwork in place of the Minecraft logo,
  * upside-down logo for the "umop-apisdn!" splash, Santa hat in December and
  * the copyright texts in the corners.
  */
@@ -43,12 +42,10 @@ public enum WurstTitleScreen
 	private static final int LOGO_TEXTURE_WIDTH = 1500;
 	private static final int LOGO_TEXTURE_HEIGHT = 380;
 	private static final int HAT_SIZE = 48;
-	private static final int WEBSITE_BOTTOM_MARGIN = 12;
 	
 	/**
-	 * Whether the retro main menu is turned on in WurstOptions.
-	 * It's
-	 * off while BetterWurst is disabled.
+	 * Whether the retro main menu is turned on in WurstOptions. It's off while
+	 * BetterWurst is disabled.
 	 */
 	public static boolean isEnabled()
 	{
@@ -110,16 +107,15 @@ public enum WurstTitleScreen
 			white);
 		graphics.text(font, "All rights reserved.", 8, 28, white);
 		
-		graphics.centeredText(font, "§n" + WEBSITE, width / 2,
-			height - WEBSITE_BOTTOM_MARGIN, white);
+		graphics.centeredText(font, "§n" + WEBSITE, width / 2, height - 26,
+			white);
 	}
 	
 	public static boolean isWebsiteLink(Font font, int width, int height,
 		double mouseX, double mouseY)
 	{
 		int linkWidth = font.width("§n" + WEBSITE);
-		int linkY = height - WEBSITE_BOTTOM_MARGIN;
-		return mouseY >= linkY && mouseY < linkY + 10
+		return mouseY >= height - 26 && mouseY < height - 16
 			&& mouseX > width / 2.0 - linkWidth / 2.0
 			&& mouseX < width / 2.0 + linkWidth / 2.0;
 	}

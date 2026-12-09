@@ -29,12 +29,11 @@ import net.wurstclient.WurstClient;
 import net.wurstclient.other_feature.OtfList;
 
 /**
- * The loading screen from Wurst 1.3 (Minecraft 1.7.2). Back then, BetterWurst
+ * The loading screen from Wurst 1.3 (Minecraft 1.7.2). Back then, Wurst
  * replaced the Mojang logo with a 2560x2560 image, which the game drew as a
  * 256x256 square in the middle of the screen. This draws the same image the
  * same way, except that the TNT blocks on it aren't part of BetterWurst. They
- * are
- * taken from the current resource pack instead.
+ * are taken from the current resource pack instead.
  */
 public enum WurstLoadingScreen
 {

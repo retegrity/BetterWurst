@@ -42,7 +42,8 @@ import net.wurstclient.gametest.tests.filters.MobDispositionTest;
 
 public class WurstTest implements FabricClientGameTest
 {
-	public static final Logger LOGGER = LoggerFactory.getLogger("Wurst Test");
+	public static final Logger LOGGER =
+		LoggerFactory.getLogger("BetterWurst Test");
 	
 	public static final boolean IS_SODIUM_INSTALLED =
 		FabricLoader.getInstance().isModLoaded("sodium");
@@ -52,7 +53,7 @@ public class WurstTest implements FabricClientGameTest
 	@Override
 	public void runTest(ClientGameTestContext context)
 	{
-		LOGGER.info("Starting Wurst Client GameTest");
+		LOGGER.info("Starting BetterWurst GameTest");
 		context.runOnClient(mc -> mc.options
 			.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));
 		hideSplashTexts(context);

@@ -164,7 +164,7 @@
   "description.wurst.altmanager.window": "Ця кнопка відкриває інше вікно.",
   "description.wurst.altmanager.window_freeze": "Може здатися, що гра не відповідає, поки це вікно відкрито.",
   "description.wurst.altmanager.fullscreen": "§cВийдіть із повноекранного режиму!",
-  "gui.wurst.altmanager.folder_error.title": "Не вдалося створити папку \".BetterWurst encryption\"!",
+  "gui.wurst.altmanager.folder_error.title": "Не вдалося створити папку \".Wurst encryption\"!",
   "gui.wurst.altmanager.folder_error.message": "Можливо, ви випадково заблокували BetterWurst доступ до цієї папки.\nAltManager не може зашифрувати або розшифрувати ваш альт список без неї.\nВи як і раніше можете використовувати AltManager, але будь-які створені вами альт-профілі не будуть збережені.\n\nПовна помилка має такий вигляд:\n%s",
   "gui.wurst.altmanager.empty.title": "Ваш альт-список порожній.",
   "gui.wurst.altmanager.empty.message": "Бажаєте згенерувати декілька альтів для початку?",

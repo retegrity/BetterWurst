@@ -61,8 +61,7 @@ public class WurstTranslator implements ResourceManagerReloadListener
 	/**
 	 * Translates the given key with the given args into the current language,
 	 * or into English if the "Force English" setting is enabled. Both
-	 * BetterWurst and
-	 * vanilla translations are supported.
+	 * BetterWurst and vanilla translations are supported.
 	 */
 	public String translate(String key, Object... args)
 	{

@@ -42,8 +42,7 @@ import net.wurstclient.worldgen.WorldgenManager;
 
 /**
  * Tab-completion for BetterWurst commands in the chat, shown in the same popup
- * as
- * vanilla's command suggestions. The suggestions for each argument are read
+ * as vanilla's command suggestions. The suggestions for each argument are read
  * from the command's syntax (e.g. ".t &lt;hack&gt; [on|off]").
  */
 public enum CmdSuggestions

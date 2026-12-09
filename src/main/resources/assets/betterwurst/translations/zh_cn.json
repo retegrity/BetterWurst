@@ -340,7 +340,7 @@
   "description.wurst.altmanager.window": "这个按钮是打开另一个窗口的。",
   "description.wurst.altmanager.window_freeze": "当打开另一个窗口时，这会导致游戏看起来未响应。",
   "description.wurst.altmanager.fullscreen": "§c请关闭全屏模式！",
-  "gui.wurst.altmanager.folder_error.title": "无法创建 “.BetterWurst encryption” 文件夹！",
+  "gui.wurst.altmanager.folder_error.title": "无法创建 “.Wurst encryption” 文件夹！",
   "gui.wurst.altmanager.folder_error.message": "你也许不小心禁止了 BetterWurst 访问这个目录，\n因此 AltManager 无法加解密你的备用账户列表。\n你仍然可以使用 AltManager，但你新建的备用账户将不会被保存。\n\n完整错误信息如下：\n%s",
   "gui.wurst.altmanager.empty.title": "你的备用账户列表为空。",
   "gui.wurst.altmanager.empty.message": "你希望 BetterWurst 生成一些离线账户吗？",

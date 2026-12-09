@@ -207,7 +207,7 @@ public enum WurstClientTestHelper
 	 * there is one, otherwise downloads upstream's template.
 	 *
 	 * <p>
-	 * BetterWurst on 26.4 says "BetterWurst" in some places where upstream says
+	 * BetterWurst says "BetterWurst" in some places where upstream says
 	 * "Wurst" (e.g. tooltips), so the screenshots that show this have local
 	 * templates. They are the upstream templates with the BetterWurst text,
 	 * and keep their masked-out (transparent) areas.

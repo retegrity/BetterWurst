@@ -59,9 +59,8 @@ public abstract class CommandSuggestionsMixin
 	
 	/**
 	 * Suggests BetterWurst commands and their arguments when the chat input
-	 * starts
-	 * with ".". This runs right after vanilla has cleared the old suggestions
-	 * and before it would treat the input as a chat message.
+	 * starts with ".". This runs right after vanilla has cleared the old
+	 * suggestions and before it would treat the input as a chat message.
 	 */
 	@Inject(method = "updateCommandInfo()V",
 		at = @At(value = "INVOKE",

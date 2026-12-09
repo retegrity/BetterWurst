@@ -240,7 +240,7 @@
   "description.wurst.altmanager.window": "このボタンを押すと、新しいウィンドウが開きます。",
   "description.wurst.altmanager.window_freeze": "ウィンドウの使用中、ゲームが応答していないように見える可能性があります。",
   "description.wurst.altmanager.fullscreen": "§cフルスクリーンモードを解除してください。",
-  "gui.wurst.altmanager.folder_error.title": "フォルダー「.BetterWurst encryption」の作成に失敗しました。",
+  "gui.wurst.altmanager.folder_error.title": "フォルダー「.Wurst encryption」の作成に失敗しました。",
   "gui.wurst.altmanager.folder_error.message": "Wurstのフォルダーへのアクセス権限を拒否してしまっている可能性があります。\nアクセス権限がないと、AltManagerはAltリストを暗号化および複合化することができません。\n引き続きAltManagerを使用することはできますが、新たに作成したAltは保存されません。\n\nエラーの全容:\n%s",
   "gui.wurst.altmanager.empty.title": "Altリストは空です。",
   "gui.wurst.altmanager.empty.message": "手始めに、ランダムなAltをいくつか追加しますか？",

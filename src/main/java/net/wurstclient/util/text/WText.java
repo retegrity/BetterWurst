@@ -15,13 +15,12 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Allows you to build more complex text out of multiple BetterWurst
- * translations and
- * have everything update automatically when the user's language changes.
+ * translations and have everything update automatically when the user's
+ * language changes.
  *
  * <p>
  * This is necessary because Minecraft's {@link Component} does not have access
- * to
- * BetterWurst's translations for security reasons.
+ * to BetterWurst's translations for security reasons.
  */
 public final class WText
 {

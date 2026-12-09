@@ -73,8 +73,7 @@ public abstract class LoadingOverlayMixin
 	
 	/**
 	 * Draws the BetterWurst loading screen instead of the left half of the
-	 * Mojang
-	 * logo.
+	 * Mojang logo.
 	 */
 	@WrapOperation(
 		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",

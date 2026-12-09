@@ -340,7 +340,7 @@
   "description.wurst.altmanager.window": "Эта кнопка открывает отдельное окно.",
   "description.wurst.altmanager.window_freeze": "Может показаться, что игра зависла, пока открыто это окно.",
   "description.wurst.altmanager.fullscreen": "§cВыключите полноэкранный режим!",
-  "gui.wurst.altmanager.folder_error.title": "Не удалось создать папку «.BetterWurst encryption»!",
+  "gui.wurst.altmanager.folder_error.title": "Не удалось создать папку «.Wurst encryption»!",
   "gui.wurst.altmanager.folder_error.message": "Возможно, вы случайно запретили BetterWurst доступ к этой папке.\nAltManager не может шифровать или дешифровать список аккаунтов без неё.\nВы всё ещё можете использовать AltManager, но новые аккаунты не будут сохраняться.\n\nПолный текст ошибки:\n%s",
   "gui.wurst.altmanager.empty.title": "Ваш список аккаунтов пуст.",
   "gui.wurst.altmanager.empty.message": "Хотите сгенерировать несколько случайных аккаунтов для начала?",

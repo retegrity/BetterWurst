@@ -137,7 +137,7 @@
   "description.wurst.altmanager.window": "이 버튼은 다른 창을 엽니다.",
   "description.wurst.altmanager.window_freeze": "해당 창이 열려 있는 동안 게임이 응답하지 않는 것처럼 보일 수 있습니다.",
   "description.wurst.altmanager.fullscreen": "§c전체 화면 모드를 해제하세요!",
-  "gui.wurst.altmanager.folder_error.title": "'.BetterWurst encryption' 폴더를 생성할 수 없습니다!",
+  "gui.wurst.altmanager.folder_error.title": "'.Wurst encryption' 폴더를 생성할 수 없습니다!",
   "gui.wurst.altmanager.folder_error.message": "Wurst가 이 폴더에 액세스할 수 없게 블록한 것 같습니다.\nAltManager는 이 폴더 없이 가계정 목록을 암호화하거나 복호화할 수 없습니다.\nAltManager를 계속 사용할 수 있지만, 이제 만드는 가계정은 저장되지 않습니다.\n\n전체 오류는 다음과 같습니다:\n%s",
   "gui.wurst.altmanager.empty.title": "가계정 목록이 비어 있습니다.",
   "gui.wurst.altmanager.empty.message": "시작하기 위해 일부 무작위 알트 계정을 원하시나요?",
