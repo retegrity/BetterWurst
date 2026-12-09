@@ -52,7 +52,7 @@ fabricApi.configureTests {
 	enableGameTests = false
 	enableClientGameTests = true
 	modId = "betterwurst_testmod"
-	username = "BetterWurst-Bot"
+	username = "Wurst-Bot"
 }
 
 tasks.named("runClientGameTest") {
@@ -72,7 +72,7 @@ loom {
 			source = sourceSets.gametest
 			runDir = "build/run/clientGameTestWithMods"
 			jvmArguments.add("-Dfabric.client.gametest")
-			programArguments.add("--username=BetterWurst-Bot")
+			programArguments.add("--username=Wurst-Bot")
 		}
 	}
 }

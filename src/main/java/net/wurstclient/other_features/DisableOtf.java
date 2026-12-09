@@ -19,15 +19,15 @@ public final class DisableOtf extends OtherFeature
 {
 	private final CheckboxSetting hideEnableButton = new CheckboxSetting(
 		"Hide enable button",
-		"Removes the \"Enable BetterWurst\" button as soon as you close the Statistics screen."
+		"Removes the \"Enable BWurst\" button as soon as you close the Statistics screen."
 			+ " You will have to restart the game to re-enable BetterWurst.",
 		false);
 	
 	public DisableOtf()
 	{
 		super("DisableWurst",
-			"To disable BetterWurst, go to the Statistics screen and press the \"Disable BetterWurst\" button.\n"
-				+ "It will turn into an \"Enable BetterWurst\" button once pressed.");
+			"To disable BetterWurst, go to the Statistics screen and press the \"Disable BWurst\" button.\n"
+				+ "It will turn into an \"Enable BWurst\" button once pressed.");
 		addSetting(hideEnableButton);
 	}
 	

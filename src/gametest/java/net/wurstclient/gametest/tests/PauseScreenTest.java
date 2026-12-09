@@ -49,7 +49,7 @@ public final class PauseScreenTest extends SingleplayerTest
 			&& !statsScreen.isLoading);
 		assertScreenshotEquals("statistics_screen",
 			"https://i.imgur.com/CPMAfzO.png");
-		// TODO: Test Disable BetterWurst button
+		// TODO: Test Disable BWurst button
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		
