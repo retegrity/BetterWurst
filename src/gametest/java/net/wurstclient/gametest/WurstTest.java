@@ -160,6 +160,7 @@ public class WurstTest implements FabricClientGameTest
 		new XRayHackTest(context, spContext).run();
 		
 		// Test other features
+		new DialogCloseButtonTest(context, spContext).run();
 		new NoModDetectionTest(context, spContext).run();
 		
 		// Test BetterWurst commands
