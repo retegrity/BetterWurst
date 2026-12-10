@@ -69,7 +69,7 @@ public final class WurstLogo
 	private void renderTextLogo(GuiGraphicsExtractor extractor,
 		WurstLogoOtf otf)
 	{
-		String text = "Wurst";
+		String text = "BetterWurst";
 		if(otf.isTextVersion())
 			text += " " + WurstClient.VERSION;
 		

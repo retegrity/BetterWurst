@@ -158,6 +158,7 @@ public final class HackList implements UpdateListener
 	public final NewChunksHack newChunksHack = new NewChunksHack();
 	public final NoBackgroundHack noBackgroundHack = new NoBackgroundHack();
 	public final NoClipHack noClipHack = new NoClipHack();
+	public final NoControlHack noControlHack = new NoControlHack();
 	public final NoFallHack noFallHack = new NoFallHack();
 	public final NoJumpDelayHack noJumpDelayHack = new NoJumpDelayHack();
 	public final LowFireHack lowFireHack = new LowFireHack();

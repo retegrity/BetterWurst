@@ -16,6 +16,7 @@
     "CommandSuggestionsMixin",
     "FontAccessor",
     "CreativeModeInventoryScreenMixin",
+    "DialogScreenMixin",
     "DirectJoinServerScreenMixin",
     "DisconnectedScreenMixin",
     "DownloadQueueMixin",

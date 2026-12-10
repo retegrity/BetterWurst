@@ -9,6 +9,8 @@ package net.wurstclient.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -77,5 +79,20 @@ public abstract class PlayerMixin
 			return true;
 		
 		return original.call(player);
+	}
+	
+	/**
+	 * Lets NoControl ignore the reducedDebugInfo game rule. Everything that
+	 * hides F3 information (debug screen entries, F3 key combos) checks this.
+	 */
+	@Inject(method = "isReducedDebugInfo()Z",
+		at = @At("HEAD"),
+		cancellable = true)
+	private void onIsReducedDebugInfo(CallbackInfoReturnable<Boolean> cir)
+	{
+		if((Object)this == WurstClient.MC.player
+			&& WurstClient.INSTANCE.getHax().noControlHack
+				.isReducedDebugInfoBlocked())
+			cir.setReturnValue(false);
 	}
 }
