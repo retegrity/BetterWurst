@@ -195,6 +195,8 @@ public final class HackList implements UpdateListener
 	public final RotationsHack rotationsHack = new RotationsHack();
 	public final RemoteViewHack remoteViewHack = new RemoteViewHack();
 	public final RestockHack restockHack = new RestockHack();
+	public final SafeBrittleIceHack safeBrittleIceHack =
+		new SafeBrittleIceHack();
 	public final SafeWalkHack safeWalkHack = new SafeWalkHack();
 	public final ScaffoldHack scaffoldHack = new ScaffoldHack();
 	public final SkinDerpHack skinDerpHack = new SkinDerpHack();
