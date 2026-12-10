@@ -21,6 +21,7 @@
     "ConnectionAccessor",
     "ConnectionMixin",
     "CreativeModeInventoryScreenMixin",
+    "DialogScreenMixin",
     "DirectJoinServerScreenMixin",
     "DisconnectedScreenMixin",
     "DownloadedPackSourceMixin",
