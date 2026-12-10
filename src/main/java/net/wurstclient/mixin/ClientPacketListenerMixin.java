@@ -13,6 +13,7 @@ import java.util.List;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -31,12 +32,18 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.wurstclient.WurstClient;
 import net.wurstclient.hacks.DetectorHack;
+import net.wurstclient.hacks.NoControlHack;
 import net.wurstclient.hacks.detector.WorldClues.BlockChange;
 import net.wurstclient.util.ChatUtils;
 
@@ -56,6 +63,8 @@ public abstract class ClientPacketListenerMixin
 		at = @At("TAIL"))
 	public void onHandleLogin(ClientboundLoginPacket packet, CallbackInfo ci)
 	{
+		getNoControl().onJoin();
+		
 		WurstClient wurst = WurstClient.INSTANCE;
 		if(!wurst.isEnabled())
 			return;
@@ -160,5 +169,79 @@ public abstract class ClientPacketListenerMixin
 		if(detector.isFindingHiddenPlayers())
 			detector.beforeBlockEvent(packet.getPos(), packet.getBlock(),
 				packet.getB0(), packet.getB1());
+	}
+	
+	/*
+	 * The NoControl hooks below run right after ensureRunningOnSameThread(),
+	 * which only returns on the main thread.
+	 */
+	
+	@Inject(
+		method = "handleSetHeldSlot(Lnet/minecraft/network/protocol/game/ClientboundSetHeldSlotPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+			shift = At.Shift.AFTER),
+		cancellable = true)
+	private void onHandleSetHeldSlot(ClientboundSetHeldSlotPacket packet,
+		CallbackInfo ci)
+	{
+		if(getNoControl().shouldIgnoreSlotChange(packet))
+			ci.cancel();
+	}
+	
+	@Inject(
+		method = "handleRotatePlayer(Lnet/minecraft/network/protocol/game/ClientboundPlayerRotationPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+			shift = At.Shift.AFTER),
+		cancellable = true)
+	private void onHandleRotatePlayer(ClientboundPlayerRotationPacket packet,
+		CallbackInfo ci)
+	{
+		if(getNoControl().shouldIgnoreRotation(packet))
+			ci.cancel();
+	}
+	
+	@Inject(
+		method = "handleLookAt(Lnet/minecraft/network/protocol/game/ClientboundPlayerLookAtPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+			shift = At.Shift.AFTER),
+		cancellable = true)
+	private void onHandleLookAt(ClientboundPlayerLookAtPacket packet,
+		CallbackInfo ci)
+	{
+		if(getNoControl().shouldIgnoreLookAt())
+			ci.cancel();
+	}
+	
+	@ModifyVariable(
+		method = "handleMovePlayer(Lnet/minecraft/network/protocol/game/ClientboundPlayerPositionPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+			shift = At.Shift.AFTER),
+		argsOnly = true)
+	private ClientboundPlayerPositionPacket onHandleMovePlayer(
+		ClientboundPlayerPositionPacket packet)
+	{
+		return getNoControl().onTeleport(packet);
+	}
+	
+	@Inject(
+		method = "handleGameEvent(Lnet/minecraft/network/protocol/game/ClientboundGameEventPacket;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+			shift = At.Shift.AFTER),
+		cancellable = true)
+	private void onHandleGameEvent(ClientboundGameEventPacket packet,
+		CallbackInfo ci)
+	{
+		if(getNoControl().shouldIgnoreGameEvent(packet))
+			ci.cancel();
+	}
+	
+	private static NoControlHack getNoControl()
+	{
+		return WurstClient.INSTANCE.getHax().noControlHack;
 	}
 }
