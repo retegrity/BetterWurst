@@ -17,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.IceBall;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.Item;
@@ -51,6 +52,7 @@ public final class TrajectoriesHackTest extends SingleplayerTest
 		
 		checkShot("snowball", "snowball", Items.SNOWBALL, Snowball.class,
 			false);
+		checkShot("ice ball", "ice_ball", Items.ICE_BALL, IceBall.class, false);
 		checkShot("splash potion",
 			"splash_potion[potion_contents={potion:\"minecraft:water\"}]",
 			Items.SPLASH_POTION, ThrownSplashPotion.class, false);

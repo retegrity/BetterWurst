@@ -212,8 +212,9 @@ public final class TrajectoriesHack extends Hack implements RenderListener
 				hand3d);
 		}
 		
-		if(item instanceof SnowballItem || item instanceof EggItem
-			|| item instanceof EnderpearlItem)
+		// ice balls fly exactly like snowballs
+		if(item instanceof SnowballItem || item instanceof IceBallItem
+			|| item instanceof EggItem || item instanceof EnderpearlItem)
 		{
 			Vec3 velocity = fromRotation(player, xRot, yRot, 0, 1.5F);
 			return new Shot(arrowStart, velocity, Physics.THROWABLE, MAX_TICKS,

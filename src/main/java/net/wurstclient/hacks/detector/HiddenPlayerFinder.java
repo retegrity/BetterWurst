@@ -98,12 +98,13 @@ public final class HiddenPlayerFinder
 	private static final double PROJECTILE_MAX_DISTANCE = 24;
 	// projectiles spawn 0.1 below the eyes, which are 1.62 above the feet
 	private static final double PROJECTILE_HEIGHT = 1.52;
-	private static final Set<EntityType<?>> PLAYER_PROJECTILES = Set.of(
-		EntityTypes.ARROW, EntityTypes.SPECTRAL_ARROW, EntityTypes.TRIDENT,
-		EntityTypes.SNOWBALL, EntityTypes.EGG, EntityTypes.ENDER_PEARL,
-		EntityTypes.SPLASH_POTION, EntityTypes.LINGERING_POTION,
-		EntityTypes.EXPERIENCE_BOTTLE, EntityTypes.FISHING_BOBBER,
-		EntityTypes.WIND_CHARGE, EntityTypes.FIREWORK_ROCKET);
+	private static final Set<EntityType<?>> PLAYER_PROJECTILES =
+		Set.of(EntityTypes.ARROW, EntityTypes.SPECTRAL_ARROW,
+			EntityTypes.TRIDENT, EntityTypes.SNOWBALL, EntityTypes.ICE_BALL,
+			EntityTypes.EGG, EntityTypes.ENDER_PEARL, EntityTypes.SPLASH_POTION,
+			EntityTypes.LINGERING_POTION, EntityTypes.EXPERIENCE_BOTTLE,
+			EntityTypes.FISHING_BOBBER, EntityTypes.WIND_CHARGE,
+			EntityTypes.FIREWORK_ROCKET);
 	private static final int MAX_REMEMBERED = 1000;
 	private static final int BOX_COLOR = 0xFFFF0000;
 	
