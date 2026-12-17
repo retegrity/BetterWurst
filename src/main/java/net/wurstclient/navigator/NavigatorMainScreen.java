@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.wurstclient.hacks.NavigatorHack;
 import net.wurstclient.Feature;
 import net.wurstclient.WurstClient;
 import net.wurstclient.clickgui.ClickGui;
@@ -129,10 +130,14 @@ public final class NavigatorMainScreen extends NavigatorScreen
 		if(hoveredFeature == -1)
 			return;
 		
-		// arrow click, shift click, wheel click
+		// arrow click, shift click, wheel click, right click
+		boolean rightClickSettings =
+			WurstClient.INSTANCE.getHax().navigatorHack.isRightClickSettings();
 		if(button == InputConstants.MOUSE_BUTTON_LEFT
 			&& (hasShiftDown || hoveringArrow)
-			|| button == InputConstants.MOUSE_BUTTON_MIDDLE)
+			|| button == InputConstants.MOUSE_BUTTON_MIDDLE
+			|| button == InputConstants.MOUSE_BUTTON_RIGHT
+				&& rightClickSettings)
 		{
 			expand(hoveredFeature);
 			return;
@@ -369,22 +374,30 @@ public final class NavigatorMainScreen extends NavigatorScreen
 		drawBox(extractor, area.x, area.y, area.x + area.width,
 			area.y + area.height, featColor);
 		
+		NavigatorHack navigator = WurstClient.INSTANCE.getHax().navigatorHack;
+		boolean arrows = navigator.hasArrows();
+		
 		// separator
 		int bx1 = area.x + area.width - area.height;
-		int by1 = area.y + 2;
-		int by2 = by1 + area.height - 4;
-		int sepColor = RenderUtils.toIntColor(gui.getAcColor(), 0.5F);
-		RenderUtils.drawLine2D(extractor, bx1, by1, bx1, by2, sepColor);
+		if(arrows)
+		{
+			int by1 = area.y + 2;
+			int by2 = by1 + area.height - 4;
+			int sepColor = RenderUtils.toIntColor(gui.getAcColor(), 0.5F);
+			RenderUtils.drawLine2D(extractor, bx1, by1, bx1, by2, sepColor);
+		}
 		
 		// hovering
 		if(hovering)
-			hoveringArrow = mouseX >= bx1;
+			hoveringArrow = arrows && mouseX >= bx1;
 		
 		extractor.guiRenderState.up();
 		
 		// arrow
-		ClickGuiIcons.drawMinimizeArrow(extractor, bx1 + 2, area.y + 2.5F,
-			area.x + area.width - 2, area.y + area.height - 3, hovering, true);
+		if(arrows)
+			ClickGuiIcons.drawMinimizeArrow(extractor, bx1 + 2, area.y + 2.5F,
+				area.x + area.width - 2, area.y + area.height - 3, hovering,
+				true);
 		
 		// text
 		if(!clickTimerRunning)
@@ -392,6 +405,13 @@ public final class NavigatorMainScreen extends NavigatorScreen
 			Font tr = WurstFont.get();
 			String buttonText = feature.getName();
 			int bx = area.x + 4;
+			if(navigator.hasCenteredNames())
+			{
+				// centered in the part left of the arrow, if there is one
+				int textAreaWidth =
+					(arrows ? bx1 : area.x + area.width) - area.x;
+				bx = area.x + (textAreaWidth - tr.width(buttonText)) / 2;
+			}
 			int by = area.y + 4;
 			int txtColor = gui.getTxtColor();
 			extractor.text(tr, buttonText, bx, by, txtColor, false);

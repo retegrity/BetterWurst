@@ -159,6 +159,7 @@ public class WurstTest implements FabricClientGameTest
 		new NoControlHackTest(context, spContext).run();
 		new NoFallHackTest(context, spContext).run();
 		new LowShieldHackTest(context, spContext).run();
+		new NoBlockRotationHackTest(context, spContext).run();
 		new NoWeatherHackTest(context, spContext).run();
 		new SafeBrittleIceHackTest(context, spContext).run();
 		new ScaffoldHackTest(context, spContext).run();

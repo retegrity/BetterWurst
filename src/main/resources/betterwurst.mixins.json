@@ -81,6 +81,8 @@
     "nametags.SubmitNodeCollectionMixin",
     "newchunks.ClientPacketListenerMixin",
     "nobackground.ScreenMixin",
+    "noblockrotation.WeightedListMixin",
+    "noblockrotation.WeightedVariantsMixin",
     "noclip.LocalPlayerMixin",
     "nofireoverlay.ScreenEffectRendererMixin",
     "nofog.AtmosphericFogEnvironmentMixin",
