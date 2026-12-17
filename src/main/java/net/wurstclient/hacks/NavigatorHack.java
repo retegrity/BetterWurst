@@ -12,6 +12,7 @@ import net.wurstclient.SearchTags;
 import net.wurstclient.hack.DontSaveState;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.navigator.NavigatorMainScreen;
+import net.wurstclient.settings.CheckboxSetting;
 
 @DontSaveState
 @DontBlock
@@ -19,9 +20,41 @@ import net.wurstclient.navigator.NavigatorMainScreen;
 	"hack menu"})
 public final class NavigatorHack extends Hack
 {
+	private final CheckboxSetting noArrows = new CheckboxSetting("No arrows",
+		"Removes the arrows from the features in the Navigator.\n\n"
+			+ "Shift-click or middle-click a feature to open its settings, or"
+			+ " right-click it if \"Right-click to open settings\" is on.",
+		false);
+	
+	private final CheckboxSetting centeredNames =
+		new CheckboxSetting("Centered hack names",
+			"Centers the feature names in the Navigator.", false);
+	
+	private final CheckboxSetting rightClickSettings =
+		new CheckboxSetting("Right-click to open settings",
+			"Opens the settings of a feature when you right-click it.", true);
+	
 	public NavigatorHack()
 	{
 		super("Navigator");
+		addSetting(noArrows);
+		addSetting(centeredNames);
+		addSetting(rightClickSettings);
+	}
+	
+	public boolean hasArrows()
+	{
+		return !noArrows.isChecked();
+	}
+	
+	public boolean hasCenteredNames()
+	{
+		return centeredNames.isChecked();
+	}
+	
+	public boolean isRightClickSettings()
+	{
+		return rightClickSettings.isChecked();
 	}
 	
 	@Override
