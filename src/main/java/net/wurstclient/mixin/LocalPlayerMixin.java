@@ -169,8 +169,7 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 	}
 	
 	/**
-	 * Lets Flight's Rewound mode and SpeedHack's NCPHop mode replace the
-	 * movement of this tick.
+	 * Lets SpeedHack's NCPHop mode replace the movement of this tick.
 	 */
 	@Inject(
 		method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
@@ -184,11 +183,8 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 		LocalPlayer player = (LocalPlayer)(Object)this;
 		wurstPrevMoveX = player.getX();
 		wurstPrevMoveZ = player.getZ();
-		HackList hax = WurstClient.INSTANCE.getHax();
-		Vec3 move = hax.flightHack.modifyMove(player, delta);
-		if(!hax.flightHack.isControllingMovement())
-			move = hax.speedHackHack.modifyMove(player, move);
-		deltaRef.set(move);
+		deltaRef.set(WurstClient.INSTANCE.getHax().speedHackHack
+			.modifyMove(player, delta));
 	}
 	
 	@Inject(
@@ -199,10 +195,8 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 		if(type != MoverType.SELF)
 			return;
 		
-		LocalPlayer player = (LocalPlayer)(Object)this;
-		HackList hax = WurstClient.INSTANCE.getHax();
-		hax.speedHackHack.onMoved(player, wurstPrevMoveX, wurstPrevMoveZ);
-		hax.flightHack.onMoved(player);
+		WurstClient.INSTANCE.getHax().speedHackHack
+			.onMoved((LocalPlayer)(Object)this, wurstPrevMoveX, wurstPrevMoveZ);
 	}
 	
 	@Override
