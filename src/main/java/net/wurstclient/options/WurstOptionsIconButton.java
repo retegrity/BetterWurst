@@ -10,15 +10,16 @@ package net.wurstclient.options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.wurstclient.WurstClient;
 
 /**
  * A square BetterWurst Options button for the game menu's row of icon
  * buttons, showing the BetterWurst window icon in the middle like the vanilla
- * icon buttons show their sprites. Like them, it shows its name as a tooltip
- * instead of a label.
+ * icon buttons show their sprites. It has no label, but its name is still
+ * the message for narration, and its tooltip is the WurstOptions
+ * description, like the old wide button.
  */
 public final class WurstOptionsIconButton extends Button
 {
@@ -33,7 +34,8 @@ public final class WurstOptionsIconButton extends Button
 	{
 		super(0, 0, SIZE, SIZE, Component.literal("BetterWurst Options"),
 			onPress, DEFAULT_NARRATION);
-		setTooltip(Tooltip.create(getMessage()));
+		setTooltip(
+			WurstClient.INSTANCE.getOtfs().wurstOptionsOtf.createTooltip());
 	}
 	
 	@Override
