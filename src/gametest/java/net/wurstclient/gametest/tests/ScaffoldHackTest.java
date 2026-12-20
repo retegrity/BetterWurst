@@ -38,16 +38,9 @@ public final class ScaffoldHackTest extends SingleplayerTest
 		context.runOnClient(mc -> mc.options.fovEffectScale().set(0.0));
 		
 		// straight with a little drift, diagonal, and in between
-		bridge(-40, -40, 8, false);
-		bridge(-60, -40, 45, false);
-		bridge(-80, -40, 65, false);
-		
-		// like jump-bridging with NCPHop on Rewound
-		runWurstCommand("setmode SpeedHack mode ncphop");
-		runWurstCommand("t SpeedHack on");
-		bridge(-100, -40, 65, true);
-		runWurstCommand("t SpeedHack off");
-		runWurstCommand("setmode SpeedHack mode vanilla");
+		bridge(-40, -40, 8);
+		bridge(-60, -40, 45);
+		bridge(-80, -40, 65);
 		
 		// Clean up
 		ServerPlayer player = server
@@ -56,7 +49,7 @@ public final class ScaffoldHackTest extends SingleplayerTest
 			player.setHealth(player.getMaxHealth());
 			player.getFoodData().setFoodLevel(20);
 		});
-		runCommand("fill -130 " + (Y - 5) + " -45 -20 " + (Y + 3) + " 0 air");
+		runCommand("fill -110 " + (Y - 5) + " -45 -20 " + (Y + 3) + " 0 air");
 		clearInventory();
 		runCommand("gamemode creative");
 		context.waitFor(mc -> mc.player.getAbilities().instabuild);
@@ -71,7 +64,7 @@ public final class ScaffoldHackTest extends SingleplayerTest
 		clearChat();
 	}
 	
-	private void bridge(int x, int z, float yaw, boolean hopping)
+	private void bridge(int x, int z, float yaw)
 	{
 		// a small platform to start the bridge from
 		runCommand("fill " + (x - 1) + " " + Y + " " + (z - 1) + " " + (x + 1)
@@ -107,13 +100,12 @@ public final class ScaffoldHackTest extends SingleplayerTest
 		runWurstCommand("t Scaffold off");
 		
 		double distance = end.subtract(start).horizontalDistance();
-		logger.info("Scaffold at {}°{}: {} blocks, lowest y {}", yaw,
-			hopping ? " with NCPHop" : "", distance, lowestY);
+		logger.info("Scaffold at {}°: {} blocks, lowest y {}", yaw, distance,
+			lowestY);
 		
 		if(lowestY < Y + 0.5)
-			throw new AssertionError("Fell while bridging at " + yaw + "°"
-				+ (hopping ? " with NCPHop" : "") + " after " + distance
-				+ " blocks");
+			throw new AssertionError("Fell while bridging at " + yaw
+				+ "° after " + distance + " blocks");
 		
 		if(distance < 8)
 			throw new AssertionError(
