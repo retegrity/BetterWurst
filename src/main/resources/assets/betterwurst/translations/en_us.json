@@ -249,7 +249,6 @@
   "description.wurst.setting.follow.filter_armor_stands": "Won't follow armor stands.",
   "description.wurst.setting.follow.filter_minecarts": "Won't follow minecarts.",
   "description.wurst.setting.follow.filter_interactions": "Won't follow interaction entities, which are invisible hitboxes that some servers use to create custom mobs or buttons.",
-  "description.wurst.hack.forceop": "Cracks AuthMe passwords.\nCan be used to get OP.",
   "description.wurst.hack.forcepush": "Pushes nearby mobs away from you.\nCan sometimes get you kicked for \"Flying is not enabled\".\n\n§6§lNotice:§r This hack only works on servers that are based on Minecraft 1.8.",
   "description.wurst.hack.freecam": "Allows you to move the camera without moving your character.",
   "description.wurst.setting.freecam.apply_input_to": "What your keyboard and mouse inputs should do while Freecam is active.",

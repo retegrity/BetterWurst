@@ -116,7 +116,6 @@ public final class HackList implements UpdateListener
 	public final FishHack fishHack = new FishHack();
 	public final FlightHack flightHack = new FlightHack();
 	public final FollowHack followHack = new FollowHack();
-	public final ForceOpHack forceOpHack = new ForceOpHack();
 	public final ForcePushHack forcePushHack = new ForcePushHack();
 	public final FreecamHack freecamHack = new FreecamHack();
 	public final FullbrightHack fullbrightHack = new FullbrightHack();
