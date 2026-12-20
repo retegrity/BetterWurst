@@ -7,12 +7,19 @@
  */
 package net.wurstclient.gametest.tests;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.lwjgl.glfw.GLFW;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.wurstclient.gametest.SingleplayerTest;
+import net.wurstclient.options.WurstOptionsIconButton;
 
 public final class PauseScreenTest extends SingleplayerTest
 {
@@ -27,10 +34,12 @@ public final class PauseScreenTest extends SingleplayerTest
 	{
 		logger.info("Opening game menu");
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
+		assertIconRow("gui.friends.open", "BetterWurst Options");
 		assertScreenshotEquals("game_menu", "https://i.imgur.com/ruPsaNz.png");
 		
 		logger.info("Opening BetterWurst Options screen");
-		for(int i = 0; i < 7; i++)
+		// Back to Game, Advancements, Statistics, Friends, BetterWurst Options
+		for(int i = 0; i < 5; i++)
 			input.pressKey(GLFW.GLFW_KEY_TAB);
 		input.pressKey(GLFW.GLFW_KEY_ENTER);
 		assertScreenshotEquals("wurst_options_screen",
@@ -50,7 +59,23 @@ public final class PauseScreenTest extends SingleplayerTest
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
 		
+		testKeepingGameMenuButtons();
 		testAlternativeWurstOptionsLocation();
+	}
+	
+	private void testKeepingGameMenuButtons()
+	{
+		runWurstCommand("setcheckbox WurstOptions"
+			+ " remove_unnecessary_buttons_from_the_game_menu off");
+		
+		logger.info("Opening game menu with all vanilla buttons");
+		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
+		assertIconRow("menu.reportBugs", "menu.sendFeedback",
+			"gui.friends.open", "menu.playerReporting", "BetterWurst Options");
+		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
+		
+		runWurstCommand("setcheckbox WurstOptions"
+			+ " remove_unnecessary_buttons_from_the_game_menu on");
 	}
 	
 	private void testAlternativeWurstOptionsLocation()
@@ -59,6 +84,7 @@ public final class PauseScreenTest extends SingleplayerTest
 		
 		logger.info("Opening game menu without BetterWurst Options");
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
+		assertIconRow("gui.friends.open");
 		assertScreenshotEquals("game_menu_alt",
 			"https://i.imgur.com/RdY7QPA.png");
 		
@@ -74,5 +100,36 @@ public final class PauseScreenTest extends SingleplayerTest
 		input.pressKey(GLFW.GLFW_KEY_ESCAPE);
 		
 		runWurstCommand("setmode WurstOptions location game_menu");
+	}
+	
+	/**
+	 * Checks which square buttons are in the game menu's icon row, from left
+	 * to right, by their translation key or, for the BetterWurst button, by
+	 * its name.
+	 */
+	private void assertIconRow(String... expected)
+	{
+		context.waitFor(mc -> mc.gui.screen() instanceof PauseScreen);
+		List<String> actual = context.computeOnClient(mc -> {
+			ArrayList<AbstractWidget> row = new ArrayList<>();
+			for(Object child : mc.gui.screen().children())
+				if(child instanceof AbstractWidget widget
+					&& widget.getWidth() == WurstOptionsIconButton.SIZE
+					&& widget.getHeight() == WurstOptionsIconButton.SIZE)
+					row.add(widget);
+				
+			row.sort((a, b) -> Integer.compare(a.getX(), b.getX()));
+			ArrayList<String> names = new ArrayList<>();
+			for(AbstractWidget widget : row)
+				names.add(widget.getMessage()
+					.getContents() instanceof TranslatableContents contents
+						? contents.getKey() : widget.getMessage().getString());
+			return names;
+		});
+		
+		logger.info("Game menu icon row: {}", actual);
+		if(!actual.equals(List.of(expected)))
+			throw new RuntimeException("Expected the game menu icon row to be "
+				+ List.of(expected) + ", but it's " + actual);
 	}
 }
