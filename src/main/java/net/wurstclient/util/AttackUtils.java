@@ -38,15 +38,16 @@ public enum AttackUtils
 	
 	/**
 	 * Returns true if combat hacks should wait this tick, e.g. because
-	 * BlockHit is blocking, AutoTotem is moving a totem or AutoSoup/AutoEat
-	 * is switching to food.
+	 * BlockHit is blocking, AutoTotem is moving a totem, AutoSoup/AutoEat
+	 * is switching to food or AutoPotion is throwing or moving a potion.
 	 */
 	public static boolean shouldDelayAttack()
 	{
 		return WurstClient.INSTANCE.getHax().blockHitHack.shouldDelayAttack()
 			|| WurstClient.INSTANCE.getHax().autoTotemHack.isBusy()
 			|| WurstClient.INSTANCE.getHax().autoSoupHack.isBusy()
-			|| WurstClient.INSTANCE.getHax().autoEatHack.isBusy();
+			|| WurstClient.INSTANCE.getHax().autoEatHack.isBusy()
+			|| WurstClient.INSTANCE.getHax().autoPotionHack.isBusy();
 	}
 	
 	/**
