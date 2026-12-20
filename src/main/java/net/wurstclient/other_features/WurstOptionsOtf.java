@@ -116,10 +116,17 @@ public final class WurstOptionsOtf extends OtherFeature
 		MutableComponent narration =
 			Component.translatable("gui.narrate.button", "BetterWurst Options");
 		
-		Tooltip tooltip = Tooltip.create(Component.literal(getDescription()));
-		
 		return Button.builder(message, onPress)
-			.createNarration(sup -> narration).tooltip(tooltip);
+			.createNarration(sup -> narration).tooltip(createTooltip());
+	}
+	
+	/**
+	 * The tooltip of every BetterWurst Options button: the WurstOptions
+	 * description.
+	 */
+	public Tooltip createTooltip()
+	{
+		return Tooltip.create(Component.literal(getDescription()));
 	}
 	
 	public void drawWurstLogoOnButton(GuiGraphicsExtractor extractor,
