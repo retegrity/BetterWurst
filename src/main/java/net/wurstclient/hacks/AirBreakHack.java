@@ -32,8 +32,7 @@ import net.wurstclient.hack.Hack;
  * this sends a movement packet that only says you're on the ground. The
  * movement packet at the end of the tick says where you really are again,
  * or, if there isn't one (because you didn't move), this sends your real
- * state itself. That covers mining by hand and with AutoMine, MultiBreak,
- * Nuker, etc.
+ * state itself. That covers mining by hand and with AutoMine, Nuker, etc.
  *
  * <p>
  * A movement packet that says you're on the ground counts as landing, so
