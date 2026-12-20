@@ -8,143 +8,114 @@
 package net.wurstclient.mixin;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.wurstclient.WurstClient;
+import net.wurstclient.options.WurstOptionsIconButton;
 import net.wurstclient.options.WurstOptionsScreen;
+import net.wurstclient.other_features.WurstOptionsOtf;
 
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin extends Screen
 {
+	/**
+	 * The icon buttons that "Remove unnecessary buttons from the Game Menu"
+	 * removes. Friends stays.
+	 */
 	@Unique
-	private Button wurstOptionsButton;
+	private static final Set<String> UNNECESSARY_BUTTONS =
+		Set.of("menu.reportBugs", "menu.sendFeedback", "menu.other_players");
 	
 	private PauseScreenMixin(WurstClient wurst, Component title)
 	{
 		super(title);
 	}
 	
-	@Inject(method = "createPauseMenu()V", at = @At("TAIL"))
-	private void addWurstOptionsButton(CallbackInfo ci)
+	/**
+	 * Rearranges the row of icon buttons right before it's added to the menu,
+	 * after vanilla and other mods (like Mod Menu) have filled it. Doing it
+	 * here works whatever order they add their buttons in, and the menu then
+	 * lays out the row like it would in vanilla.
+	 */
+	@WrapOperation(method = "createPauseMenu()V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/gui/layouts/GridLayout$RowHelper;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;ILnet/minecraft/client/gui/layouts/LayoutSettings;)Lnet/minecraft/client/gui/layouts/LayoutElement;"))
+	private LayoutElement wrapAddIconButtonRow(GridLayout.RowHelper helper,
+		LayoutElement child, int occupiedColumns, LayoutSettings cellSettings,
+		Operation<LayoutElement> original)
 	{
-		if(!WurstClient.INSTANCE.getOtfs().wurstOptionsOtf
-			.isVisibleInGameMenu())
+		if(child instanceof LinearLayout row)
+			rearrangeIconButtons(row);
+		
+		return original.call(helper, child, occupiedColumns, cellSettings);
+	}
+	
+	/**
+	 * Removes the unnecessary buttons and adds the BetterWurst Options button
+	 * after the vanilla ones, so it ends up right before the buttons from
+	 * other mods, or at the end of the row.
+	 */
+	@Unique
+	private void rearrangeIconButtons(LinearLayout row)
+	{
+		WurstOptionsOtf wurstOptions =
+			WurstClient.INSTANCE.getOtfs().wurstOptionsOtf;
+		boolean removeButtons = wurstOptions.shouldRemoveGameMenuButtons();
+		boolean addButton = wurstOptions.isVisibleInGameMenu();
+		if(!removeButtons && !addButton)
 			return;
 		
-		List<AbstractWidget> buttons = Screens.getWidgets(this);
+		ArrayList<LayoutElement> buttons = new ArrayList<>();
+		row.visitChildren(buttons::add);
 		
-		// Fallback position
-		int buttonX = width / 2 - 102;
-		int buttonY = 60;
-		int buttonWidth = 204;
-		int buttonHeight = 20;
+		if(removeButtons)
+			buttons.removeIf(this::isUnnecessaryButton);
 		
-		for(AbstractWidget button : buttons)
+		if(addButton)
 		{
-			// If feedback button exists, use its position
-			if(isTrKey(button, "menu.sendFeedback")
-				|| isTrKey(button, "menu.feedback"))
-			{
-				buttonY = button.getY();
-				break;
-			}
+			int index = 0;
+			while(index < buttons.size() && buttons.get(index).getClass()
+				.getName().startsWith("net.minecraft."))
+				index++;
 			
-			// If options button exists, go 24px above it
-			if(isTrKey(button, "menu.options"))
-			{
-				buttonY = button.getY() - 24;
-				break;
-			}
+			buttons.add(index,
+				new WurstOptionsIconButton(this::openWurstOptions));
 		}
 		
-		// Clear required space for BetterWurst Options
-		ensureSpaceAvailable(buttonX, buttonY, buttonWidth, buttonHeight);
-		
-		// Create BetterWurst Options button
-		wurstOptionsButton = WurstClient.INSTANCE.getOtfs().wurstOptionsOtf
-			.buttonBuilder(this::openWurstOptions)
-			.bounds(buttonX, buttonY, buttonWidth, buttonHeight).build();
-		buttons.add(wurstOptionsButton);
+		row.removeChildren();
+		for(LayoutElement button : buttons)
+			row.addChild(button);
 	}
 	
 	@Unique
-	private boolean isTrKey(AbstractWidget button, String key)
+	private boolean isUnnecessaryButton(LayoutElement element)
 	{
-		String message = button.getMessage().getString();
-		return message != null && message.equals(I18n.get(key));
-	}
-	
-	@Unique
-	private void ensureSpaceAvailable(int x, int y, int width, int height)
-	{
-		// Check if there are any buttons in the way
-		ArrayList<AbstractWidget> buttonsInTheWay = new ArrayList<>();
-		for(AbstractWidget button : Screens.getWidgets(this))
-		{
-			if(button.getRight() < x || button.getX() > x + width
-				|| button.getBottom() < y || button.getY() > y + height)
-				continue;
-			
-			if(!button.isVisible())
-				continue;
-			
-			buttonsInTheWay.add(button);
-		}
-		
-		// If not, we're done
-		if(buttonsInTheWay.isEmpty())
-			return;
-		
-		// If yes, clear space below and move the buttons there
-		ensureSpaceAvailable(x, y + 24, width, height);
-		for(AbstractWidget button : buttonsInTheWay)
-			button.setY(button.getY() + 24);
+		return element instanceof AbstractWidget widget
+			&& widget.getMessage()
+				.getContents() instanceof TranslatableContents contents
+			&& UNNECESSARY_BUTTONS.contains(contents.getKey());
 	}
 	
 	@Unique
 	private void openWurstOptions(Button button)
 	{
 		minecraft.gui.setScreen(new WurstOptionsScreen(this));
-	}
-	
-	@Inject(method = "createPauseMenu()V",
-		at = @At(value = "INVOKE",
-			target = "Lnet/minecraft/client/gui/layouts/GridLayout;arrangeElements()V"))
-	private void hideIconButtonRow(CallbackInfo ci,
-		@Local LinearLayout iconButtonRow)
-	{
-		if(WurstClient.INSTANCE.getOtfs().wurstOptionsOtf.isVisibleInGameMenu())
-			iconButtonRow.visitWidgets(button -> button.setVisible(false));
-	}
-	
-	@Inject(
-		method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
-		at = @At("TAIL"))
-	private void onExtractRenderState(GuiGraphicsExtractor extractor,
-		CallbackInfo ci)
-	{
-		WurstClient wurst = WurstClient.INSTANCE;
-		if(!wurst.isEnabled())
-			return;
-		
-		wurst.getOtfs().wurstOptionsOtf.drawWurstLogoOnButton(extractor,
-			wurstOptionsButton);
 	}
 }

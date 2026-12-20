@@ -34,6 +34,12 @@ public final class WurstOptionsOtf extends OtherFeature
 		"description.wurst.setting.wurstoptions.location", Location.values(),
 		Location.GAME_MENU);
 	
+	private final CheckboxSetting removeGameMenuButtons =
+		new CheckboxSetting("Remove unnecessary buttons from the Game Menu",
+			"Removes the Other Players, Report Bugs and Give Feedback buttons"
+				+ " from the game menu. The Friends button stays.",
+			true);
+	
 	private final SliderSetting lineWidth = new SliderSetting("Line width",
 		"Width of ESP, tracers, and other overlay lines.", 2, 0.5, 4, 0.25,
 		ValueDisplay.DECIMAL.withSuffix(" px"));
@@ -57,6 +63,7 @@ public final class WurstOptionsOtf extends OtherFeature
 	{
 		super("WurstOptions", "description.wurst.other_feature.wurstoptions");
 		addSetting(location);
+		addSetting(removeGameMenuButtons);
 		addSetting(lineWidth);
 		addSetting(mainMenu);
 		addSetting(windowStyle);
@@ -87,6 +94,11 @@ public final class WurstOptionsOtf extends OtherFeature
 	{
 		return WURST.isEnabled()
 			&& location.getSelected() == Location.GAME_MENU;
+	}
+	
+	public boolean shouldRemoveGameMenuButtons()
+	{
+		return WURST.isEnabled() && removeGameMenuButtons.isChecked();
 	}
 	
 	public boolean isVisibleInStatistics()
