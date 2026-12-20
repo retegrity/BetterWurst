@@ -39,15 +39,7 @@ public final class FastBreakHack extends Hack
 			+ " breaking blocks, without speeding up the breaking process"
 			+ " itself. This is much slower, but great at bypassing"
 			+ " anti-cheat plugins.",
-		Mode.values(), Mode.INSTANT)
-	{
-		@Override
-		public void setSelected(Mode selected)
-		{
-			super.setSelected(selected);
-			speed.setDisabled(selected != Mode.NORMAL);
-		}
-	};
+		Mode.values(), Mode.INSTANT);
 	
 	public FastBreakHack()
 	{
@@ -55,7 +47,6 @@ public final class FastBreakHack extends Hack
 		setCategory(Category.BLOCKS);
 		addSetting(mode);
 		addSetting(speed);
-		speed.setDisabled(mode.getSelected() != Mode.NORMAL);
 	}
 	
 	@Override

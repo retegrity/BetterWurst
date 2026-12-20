@@ -144,7 +144,6 @@
   "description.wurst.setting.follow.filter_invisible": "不会跟随不可见的实体。",
   "description.wurst.setting.follow.filter_armor_stands": "不会跟随盔甲架。",
   "description.wurst.setting.follow.filter_minecarts": "不会跟随矿车。",
-  "description.wurst.hack.forceop": "破解 AuthMe 登录插件密码。\n一般用于获得 OP。（PS：只是跑密码的软件）",
   "description.wurst.hack.freecam": "允许在不移动你角色的情况下自由移动摄像机。（效果类似灵魂出窍）",
   "description.wurst.setting.freecam.apply_input_to": "在 Freecam 激活时，你的键盘和鼠标输入应作用于什么。",
   "description.wurst.setting.freecam.apply_input_to.camera": "移动摄像机，而你的角色保持不动。",

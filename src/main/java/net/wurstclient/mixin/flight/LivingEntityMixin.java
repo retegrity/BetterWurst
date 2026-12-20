@@ -59,6 +59,7 @@ public abstract class LivingEntityMixin
 		if((Object)this != WurstClient.MC.player)
 			return original;
 		
-		return original && !WurstClient.INSTANCE.getHax().flightHack.isFlying();
+		return original
+			&& !WurstClient.INSTANCE.getHax().flightHack.isEnabled();
 	}
 }

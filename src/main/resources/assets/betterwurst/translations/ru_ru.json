@@ -144,7 +144,6 @@
   "description.wurst.setting.follow.filter_invisible": "Не следовать за невидимыми сущностями.",
   "description.wurst.setting.follow.filter_armor_stands": "Не следовать за стойками для брони.",
   "description.wurst.setting.follow.filter_minecarts": "Не следовать за вагонетками.",
-  "description.wurst.hack.forceop": "Взламывает пароли AuthMe.\nМожет быть использовано для получения OP (админки).",
   "description.wurst.hack.freecam": "Позволяет перемещать камеру отдельно от вашего персонажа (свободная камера).",
   "description.wurst.setting.freecam.apply_input_to": "Что должны делать ваши нажатия с клавиатуры и мыши, пока Freecam активен.",
   "description.wurst.setting.freecam.apply_input_to.camera": "Перемещает камеру, пока ваш персонаж стоит на месте.",

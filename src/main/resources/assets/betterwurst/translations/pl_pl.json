@@ -144,7 +144,6 @@
   "description.wurst.setting.follow.filter_invisible": "Nie będzie podążać za niewidzialnymi bytami.",
   "description.wurst.setting.follow.filter_armor_stands": "Nie będzie podążać za stojakami na zbroję.",
   "description.wurst.setting.follow.filter_minecarts": "Nie będzie podążać za wagonikami.",
-  "description.wurst.hack.forceop": "Łamie hasła AuthMe.\nMoże być użyty do uzyskania OP.",
   "description.wurst.hack.freecam": "Pozwala poruszać kamerą bez poruszania postacią.",
   "description.wurst.setting.freecam.apply_input_to": "Co powinny robić twoje działania z klawiatury i myszy, gdy Freecam jest aktywny.",
   "description.wurst.setting.freecam.apply_input_to.camera": "Porusza kamerą, podczas gdy twoja postać stoi w miejscu.",
