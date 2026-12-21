@@ -83,7 +83,8 @@ public final class TabGui implements KeyPressListener
 		if(event.getAction() != InputConstants.PRESS)
 			return;
 		
-		if(tabGuiOtf.isHidden())
+		// don't react to typing in the chat or other screens
+		if(tabGuiOtf.isHidden() || MC.gui.screen() != null)
 			return;
 		
 		if(tabOpened)

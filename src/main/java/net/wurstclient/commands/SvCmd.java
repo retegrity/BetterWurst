@@ -13,7 +13,6 @@ import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
 import net.wurstclient.util.ChatUtils;
-import net.wurstclient.util.LastServerRememberer;
 
 public final class SvCmd extends Command
 {
@@ -36,13 +35,17 @@ public final class SvCmd extends Command
 	{
 		if(MC.hasSingleplayerServer())
 			throw new CmdError("Can't check server version in singleplayer.");
+			
+		// The version comes from the server list ping. Without one (Direct
+		// Connect, Realms, quick play), ServerData.version is just the version
+		// of your own client.
+		ServerData server = MC.getCurrentServer();
+		if(server == null || server.state() != ServerData.State.SUCCESSFUL
+			&& server.state() != ServerData.State.INCOMPATIBLE)
+			throw new CmdError("This server's version is unknown."
+				+ " Try joining it from the server list.");
 		
-		ServerData lastServer = LastServerRememberer.getLastServer();
-		if(lastServer == null)
-			throw new IllegalStateException(
-				"LastServerRememberer doesn't remember the last server!");
-		
-		return lastServer.version.getString();
+		return server.version.getString();
 	}
 	
 	@Override
