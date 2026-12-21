@@ -168,6 +168,7 @@ public class WurstTest implements FabricClientGameTest
 		new DamageCmdTest(context, spContext).run();
 		new GiveCmdTest(context, spContext).run();
 		new ModifyCmdTest(context, spContext).run();
+		new VClipCmdTest(context, spContext).run();
 		
 		// TODO: Test more BetterWurst features
 		

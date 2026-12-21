@@ -50,6 +50,11 @@ public final class VClipCmd extends Command
 		if(MathUtils.isDouble(args[0]))
 		{
 			double height = Double.parseDouble(args[0]);
+			
+			// a NaN position makes Minecraft freeze forever
+			if(!Double.isFinite(height))
+				throw new CmdSyntaxError("Invalid height: " + args[0]);
+			
 			if(Math.abs(height) > MAX_DISTANCE)
 				throw new CmdError(
 					"The maximum distance is " + MAX_DISTANCE + " blocks.");
