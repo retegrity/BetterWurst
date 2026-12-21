@@ -162,6 +162,7 @@ public class WurstTest implements FabricClientGameTest
 		// Test other features
 		new DialogCloseButtonTest(context, spContext).run();
 		new NoModDetectionTest(context, spContext).run();
+		new TabGuiTest(context, spContext).run();
 		
 		// Test BetterWurst commands
 		new CopyItemCmdTest(context, spContext).run();
