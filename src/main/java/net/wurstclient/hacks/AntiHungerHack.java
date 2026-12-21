@@ -27,7 +27,7 @@ public final class AntiHungerHack extends Hack
 {
 	private final CheckboxSetting noGround = new CheckboxSetting("NoGround",
 		"Tells the server that you are in the air while you are walking on the"
-			+ " ground, so walking, sprinting and jumping don't use up hunger.\n\n"
+			+ " ground, so sprinting doesn't use up hunger. Jumping still does.\n\n"
 			+ "Doesn't do anything while you are in water or riding something.",
 		true);
 	
@@ -42,6 +42,10 @@ public final class AntiHungerHack extends Hack
 	// whether the server currently thinks that the player is sprinting
 	private boolean serverSprinting;
 	private LocalPlayer lastPlayer;
+	
+	// what the server currently thinks about the player's fall
+	private double serverFallDistance;
+	private double serverY;
 	
 	public AntiHungerHack()
 	{
@@ -59,6 +63,7 @@ public final class AntiHungerHack extends Hack
 		
 		lastPlayer = MC.player;
 		serverSprinting = MC.player != null && MC.player.isSprinting();
+		resetFallTracking(MC.player);
 		EVENTS.add(PacketOutputListener.class, this);
 		EVENTS.add(UpdateListener.class, this);
 	}
@@ -102,6 +107,7 @@ public final class AntiHungerHack extends Hack
 		{
 			lastPlayer = player;
 			serverSprinting = false;
+			resetFallTracking(player);
 		}
 		
 		boolean wanted = player.isSprinting() && !shouldHideSprint(player);
@@ -132,20 +138,45 @@ public final class AntiHungerHack extends Hack
 		if(!(event.getPacket() instanceof ServerboundMovePlayerPacket packet))
 			return;
 		
+		double y = packet.getY(serverY);
+		if(y < serverY)
+			serverFallDistance += serverY - y;
+		else if(y > serverY)
+			serverFallDistance = 0;
+		serverY = y;
+		
+		if(shouldHideGround(player))
+			event.setPacket(PacketUtils.modifyOnGround(packet, false));
+		else if(packet.isOnGround())
+			serverFallDistance = 0;
+	}
+	
+	private boolean shouldHideGround(LocalPlayer player)
+	{
 		if(!noGround.isChecked())
-			return;
+			return false;
 		
 		if(!player.onGround() || player.fallDistance > 0.5)
-			return;
+			return false;
 		
 		if(player.isPassenger() || player.isInWater() || player.isSwimming()
 			|| player.isUnderWater())
-			return;
+			return false;
 		
 		if(MC.gameMode.isDestroying())
-			return;
-		
-		event.setPacket(PacketUtils.modifyOnGround(packet, false));
+			return false;
+			
+		// While the server thinks that you are in the air, it adds up every
+		// step down until you move up again. Without telling it that you have
+		// landed, walking down a hill would count as one big fall and hurt or
+		// kill you later.
+		return serverFallDistance <= 0;
+	}
+	
+	private void resetFallTracking(LocalPlayer player)
+	{
+		serverFallDistance = player == null ? 0 : player.fallDistance;
+		serverY = player == null ? 0 : player.getY();
 	}
 	
 	private void handleSprintPacket(PacketOutputEvent event,

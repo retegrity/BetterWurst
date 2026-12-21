@@ -140,6 +140,7 @@ public class WurstTest implements FabricClientGameTest
 		
 		// Test BetterWurst hacks
 		new AirBreakHackTest(context, spContext).run();
+		new AntiHungerHackTest(context, spContext).run();
 		new AntiWobbleHackTest(context, spContext).run();
 		new AutoSprintHackTest(context, spContext).run();
 		new AutoMineHackTest(context, spContext).run();
@@ -165,12 +166,14 @@ public class WurstTest implements FabricClientGameTest
 		// Test other features
 		new DialogCloseButtonTest(context, spContext).run();
 		new NoModDetectionTest(context, spContext).run();
+		new TabGuiTest(context, spContext).run();
 		
 		// Test BetterWurst commands
 		new CopyItemCmdTest(context, spContext).run();
 		new DamageCmdTest(context, spContext).run();
 		new GiveCmdTest(context, spContext).run();
 		new ModifyCmdTest(context, spContext).run();
+		new VClipCmdTest(context, spContext).run();
 		
 		// TODO: Test more BetterWurst features
 		
