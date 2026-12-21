@@ -136,6 +136,7 @@ public class WurstTest implements FabricClientGameTest
 		
 		// Test BetterWurst hacks
 		new AirBreakHackTest(context, spContext).run();
+		new AntiHungerHackTest(context, spContext).run();
 		new AntiWobbleHackTest(context, spContext).run();
 		new AutoSprintHackTest(context, spContext).run();
 		new AutoMineHackTest(context, spContext).run();
