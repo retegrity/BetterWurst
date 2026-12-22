@@ -11,6 +11,7 @@ import java.util.Comparator;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.wurstclient.ai.PathFinder;
@@ -30,6 +31,7 @@ public final class GoToCmd extends Command
 {
 	private PathFinder pathFinder;
 	private PathProcessor processor;
+	private ClientLevel level;
 	private boolean enabled;
 	
 	public GoToCmd()
@@ -65,6 +67,7 @@ public final class GoToCmd extends Command
 		}
 		
 		// start
+		level = MC.level;
 		enabled = true;
 		EVENTS.add(UpdateListener.class, this);
 		EVENTS.add(RenderListener.class, this);
@@ -122,6 +125,13 @@ public final class GoToCmd extends Command
 	@Override
 	public void onUpdate()
 	{
+		// stop if the player died or went to a different server or dimension
+		if(MC.level != level || MC.player.isDeadOrDying())
+		{
+			disable();
+			return;
+		}
+		
 		// find path
 		if(!pathFinder.isDone())
 		{
@@ -179,6 +189,7 @@ public final class GoToCmd extends Command
 		
 		pathFinder = null;
 		processor = null;
+		level = null;
 		PathProcessor.releaseControls();
 		
 		enabled = false;
