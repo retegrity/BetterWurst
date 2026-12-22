@@ -13,15 +13,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerData.Type;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.network.EventLoopGroupHolder;
+import net.minecraft.util.Util;
 import net.wurstclient.WurstClient;
 
 public class WurstServerPinger
 {
 	private static final AtomicInteger threadNumber = new AtomicInteger(0);
+	private static final int RESPONSE_TIMEOUT = 5000;
+	
 	private ServerData server;
-	private boolean done = false;
-	private boolean failed = false;
+	private volatile boolean done;
+	private volatile boolean working;
 	
 	public void ping(String ip)
 	{
@@ -46,21 +50,45 @@ public class WurstServerPinger
 		{
 			pinger.pingServer(server, () -> {}, () -> {}, EventLoopGroupHolder
 				.remote(WurstClient.MC.options.useNativeTransport()));
-			System.out.println("Ping successful: " + ip + ":" + port);
+			working = waitForResponse(pinger);
+			System.out.println("Ping " + (working ? "successful" : "failed")
+				+ ": " + ip + ":" + port);
 			
 		}catch(UnknownHostException e)
 		{
 			System.out.println("Unknown host: " + ip + ":" + port);
-			failed = true;
 			
 		}catch(Exception e2)
 		{
 			System.out.println("Ping failed: " + ip + ":" + port);
-			failed = true;
 		}
 		
 		pinger.removeAll();
 		done = true;
+	}
+	
+	/**
+	 * Being able to connect only means that something is using that port. It's
+	 * only a Minecraft server if it also responds to the ping.
+	 */
+	private boolean waitForResponse(ServerStatusPinger pinger)
+		throws InterruptedException
+	{
+		long timeout = Util.getMillis() + RESPONSE_TIMEOUT;
+		while(Util.getMillis() < timeout)
+		{
+			// notices when the server has closed the connection
+			pinger.tick();
+			
+			// the player count if the server responded, or empty if it failed
+			Component status = server.status;
+			if(status != null)
+				return !status.getString().isEmpty();
+			
+			Thread.sleep(50);
+		}
+		
+		return false;
 	}
 	
 	public boolean isStillPinging()
@@ -70,7 +98,7 @@ public class WurstServerPinger
 	
 	public boolean isWorking()
 	{
-		return !failed;
+		return working;
 	}
 	
 	public String getServerIP()

@@ -37,10 +37,13 @@ public class ServerFinderScreen extends Screen
 	private EditBox maxThreadsBox;
 	private Button searchButton;
 	
-	private ServerFinderState state;
-	private int maxThreads;
+	private ServerFinderState state = ServerFinderState.NOT_RUNNING;
 	private int checked;
 	private int working;
+	
+	// null if no search is running, so that old threads notice that they
+	// should stop, even if a new search has been started already
+	private volatile Thread searchThread;
 	
 	public ServerFinderScreen(JoinMultiplayerScreen prevScreen)
 	{
@@ -56,6 +59,10 @@ public class ServerFinderScreen extends Screen
 			.bounds(width / 2 - 100, height / 4 + 96 + 12, 200, 20).build());
 		searchButton.active = false;
 		
+		String ip = ipBox == null ? "" : ipBox.getValue();
+		String maxThreads =
+			maxThreadsBox == null ? "128" : maxThreadsBox.getValue();
+		
 		addRenderableWidget(Button
 			.builder(Component.literal("Tutorial"),
 				b -> Util.getPlatform().openUri(
@@ -69,58 +76,93 @@ public class ServerFinderScreen extends Screen
 		ipBox = new EditBox(font, width / 2 - 100, height / 4 + 34, 200, 20,
 			Component.empty());
 		ipBox.setMaxLength(200);
+		ipBox.setValue(ip);
 		addWidget(ipBox);
 		setFocused(ipBox);
 		
 		maxThreadsBox = new EditBox(font, width / 2 - 32, height / 4 + 58, 26,
 			12, Component.empty());
 		maxThreadsBox.setMaxLength(3);
-		maxThreadsBox.setValue("128");
+		maxThreadsBox.setValue(maxThreads);
 		addWidget(maxThreadsBox);
 		
-		state = ServerFinderState.NOT_RUNNING;
+		setState(state);
+	}
+	
+	private void setState(ServerFinderState state)
+	{
+		this.state = state;
+		ipBox.active = !state.isRunning();
+		maxThreadsBox.active = !state.isRunning();
+		searchButton.setMessage(
+			Component.literal(state.isRunning() ? "Cancel" : "Search"));
 	}
 	
 	private void searchOrCancel()
 	{
 		if(state.isRunning())
 		{
-			state = ServerFinderState.CANCELLED;
-			ipBox.active = true;
-			maxThreadsBox.active = true;
-			searchButton.setMessage(Component.literal("Search"));
+			searchThread = null;
+			setState(ServerFinderState.CANCELLED);
 			return;
 		}
 		
-		state = ServerFinderState.RESOLVING;
-		maxThreads = Integer.parseInt(maxThreadsBox.getValue());
-		ipBox.active = false;
-		maxThreadsBox.active = false;
-		searchButton.setMessage(Component.literal("Cancel"));
+		String ip = ipBox.getValue().split(":")[0].trim();
+		int maxThreads =
+			Math.max(1, Integer.parseInt(maxThreadsBox.getValue()));
+		
 		checked = 0;
 		working = 0;
+		setState(ServerFinderState.RESOLVING);
 		
-		new Thread(this::findServers, "Server Finder").start();
+		searchThread =
+			new Thread(() -> findServers(ip, maxThreads), "Server Finder");
+		searchThread.start();
 	}
 	
-	private void findServers()
+	/**
+	 * Runs the given action on the client thread, unless this search has been
+	 * cancelled by then.
+	 */
+	private void runInSearch(Runnable action)
+	{
+		Thread thread = Thread.currentThread();
+		minecraft.execute(() -> {
+			if(searchThread == thread)
+				action.run();
+		});
+	}
+	
+	private void finishSearch(ServerFinderState state)
+	{
+		runInSearch(() -> {
+			searchThread = null;
+			setState(state);
+		});
+	}
+	
+	private boolean isCancelled()
+	{
+		return searchThread != Thread.currentThread();
+	}
+	
+	private void findServers(String serverIP, int maxThreads)
 	{
 		try
 		{
-			InetAddress addr =
-				InetAddress.getByName(ipBox.getValue().split(":")[0].trim());
+			InetAddress addr = InetAddress.getByName(serverIP);
 			
 			int[] ipParts = new int[4];
 			for(int i = 0; i < 4; i++)
 				ipParts[i] = addr.getAddress()[i] & 0xff;
 			
-			state = ServerFinderState.SEARCHING;
+			runInSearch(() -> setState(ServerFinderState.SEARCHING));
 			ArrayList<WurstServerPinger> pingers = new ArrayList<>();
 			int[] changes = {0, 1, -1, 2, -2, 3, -3};
 			for(int change : changes)
 				for(int i2 = 0; i2 <= 255; i2++)
 				{
-					if(state == ServerFinderState.CANCELLED)
+					if(isCancelled())
 						return;
 					
 					int[] ipParts2 = ipParts.clone();
@@ -134,29 +176,31 @@ public class ServerFinderScreen extends Screen
 					pingers.add(pinger);
 					while(pingers.size() >= maxThreads)
 					{
-						if(state == ServerFinderState.CANCELLED)
+						if(isCancelled())
 							return;
 						
+						Thread.sleep(10);
 						updatePingers(pingers);
 					}
 				}
 			while(pingers.size() > 0)
 			{
-				if(state == ServerFinderState.CANCELLED)
+				if(isCancelled())
 					return;
 				
+				Thread.sleep(10);
 				updatePingers(pingers);
 			}
-			state = ServerFinderState.DONE;
+			finishSearch(ServerFinderState.DONE);
 			
 		}catch(UnknownHostException e)
 		{
-			state = ServerFinderState.UNKNOWN_HOST;
+			finishSearch(ServerFinderState.UNKNOWN_HOST);
 			
 		}catch(Exception e)
 		{
 			e.printStackTrace();
-			state = ServerFinderState.ERROR;
+			finishSearch(ServerFinderState.ERROR);
 		}
 	}
 	
@@ -168,14 +212,14 @@ public class ServerFinderScreen extends Screen
 			if(pinger.isStillPinging())
 				continue;
 			
-			checked++;
-			if(pinger.isWorking())
-			{
+			runInSearch(() -> {
+				checked++;
+				if(!pinger.isWorking())
+					return;
+				
 				working++;
-				String name = "Grief me #" + working;
-				String ip = pinger.getServerIP();
-				addServerToList(name, ip);
-			}
+				addServerToList("Grief me #" + working, pinger.getServerIP());
+			});
 			
 			pingers.remove(i);
 			i--;
@@ -257,7 +301,7 @@ public class ServerFinderScreen extends Screen
 	@Override
 	public void onClose()
 	{
-		state = ServerFinderState.CANCELLED;
+		searchThread = null;
 		minecraft.gui.setScreen(prevScreen);
 	}
 	
