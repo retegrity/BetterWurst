@@ -8,11 +8,11 @@
 package net.wurstclient.commands;
 
 import net.minecraft.client.multiplayer.ServerData;
+import net.wurstclient.command.CmdError;
 import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
 import net.wurstclient.util.ChatUtils;
-import net.wurstclient.util.LastServerRememberer;
 
 public final class IpCmd extends Command
 {
@@ -45,13 +45,16 @@ public final class IpCmd extends Command
 		}
 	}
 	
-	private String getIP()
+	private String getIP() throws CmdError
 	{
-		ServerData lastServer = LastServerRememberer.getLastServer();
-		if(lastServer == null || MC.hasSingleplayerServer())
+		if(MC.hasSingleplayerServer())
 			return "127.0.0.1:25565";
 		
-		String ip = lastServer.ip;
+		ServerData server = MC.getCurrentServer();
+		if(server == null)
+			throw new CmdError("This server's IP is unknown.");
+		
+		String ip = server.ip;
 		if(!ip.contains(":"))
 			ip += ":25565";
 		
