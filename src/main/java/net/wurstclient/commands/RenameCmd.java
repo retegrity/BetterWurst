@@ -9,12 +9,14 @@ package net.wurstclient.commands;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.wurstclient.command.CmdError;
 import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
 import net.wurstclient.util.ChatUtils;
+import net.wurstclient.util.InventoryUtils;
 
 public final class RenameCmd extends Command
 {
@@ -39,12 +41,14 @@ public final class RenameCmd extends Command
 			message += " " + args[i];
 		
 		message = message.replace("$", "\u00a7").replace("\u00a7\u00a7", "$");
-		ItemStack stack = MC.player.getInventory().getSelectedItem();
+		Inventory inventory = MC.player.getInventory();
+		ItemStack stack = inventory.getSelectedItem();
 		
-		if(stack == null)
+		if(stack.isEmpty())
 			throw new CmdError("There is no item in your hand.");
 		
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(message));
+		InventoryUtils.setCreativeStack(inventory.getSelectedSlot(), stack);
 		ChatUtils.message("Renamed item to \"\u00a7o" + message + "\u00a7r\".");
 	}
 }

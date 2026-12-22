@@ -9,6 +9,7 @@ package net.wurstclient.gametest.tests;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.wurstclient.gametest.SingleplayerTest;
 
@@ -31,9 +32,30 @@ public final class GiveCmdTest extends SingleplayerTest
 		assertOneItemInSlot(0, Items.DIAMOND);
 		context.takeScreenshot("give_command_result");
 		
+		// The server ignores stacks that are too big
+		clearInventory();
+		runWurstCommand("give diamond_sword 2");
+		assertNoItemInSlot(0);
+		runWurstCommand("give ender_pearl 17");
+		assertNoItemInSlot(0);
+		runWurstCommand("give ender_pearl 16");
+		context.waitTicks(5);
+		assertServerHasSameItem();
+		
 		// Clean up
 		clearInventory();
 		clearChat();
 		waitForHandSwing();
+	}
+	
+	private void assertServerHasSameItem()
+	{
+		ItemStack client =
+			context.computeOnClient(mc -> mc.player.getInventory().getItem(0));
+		ItemStack server = this.server.computeOnServer(
+			s -> connection.getServerPlayer().getInventory().getItem(0));
+		if(client.isEmpty() || !ItemStack.matches(client, server))
+			throw new RuntimeException(
+				"Client has " + client + ", but server has " + server);
 	}
 }
