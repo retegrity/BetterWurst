@@ -44,10 +44,14 @@ public final class TpCmd extends Command
 		if(disableFreecam.isChecked() && WURST.getHax().freecamHack.isEnabled())
 			WURST.getHax().freecamHack.setEnabled(false);
 		
-		// Simple teleport at low distances for better stability
-		if(player.distanceToSqr(Vec3.atBottomCenterOf(pos)) < 100)
+		Vec3 target = Vec3.atBottomCenterOf(pos);
+		
+		// Simple teleport at low distances for better stability. Also in
+		// singleplayer, because there is no speed limit there. The trick below
+		// needs it, since the server only moves the client if it's exceeded.
+		if(MC.hasSingleplayerServer() || player.distanceToSqr(target) < 100)
 		{
-			player.setPos(pos.getX(), pos.getY(), pos.getZ());
+			player.setPos(target);
 			return;
 		}
 		
@@ -56,8 +60,8 @@ public final class TpCmd extends Command
 		// Also, let me know if you find a way to bypass that check.
 		for(int i = 0; i < 4; i++)
 			sendPos(player.getX(), player.getY(), player.getZ(), true);
-		sendPos(pos.getX(), pos.getY(), pos.getZ(), true);
-		sendPos(pos.getX(), pos.getY(), pos.getZ(), false);
+		sendPos(target.x, target.y, target.z, true);
+		sendPos(target.x, target.y, target.z, false);
 	}
 	
 	private void sendPos(double x, double y, double z, boolean onGround)
