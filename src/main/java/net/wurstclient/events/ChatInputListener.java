@@ -23,12 +23,14 @@ public interface ChatInputListener extends Listener
 		extends CancellableEvent<ChatInputListener>
 	{
 		private Component component;
+		private final List<GuiMessage> messages;
 		private List<GuiMessage.Line> chatLines;
 		
-		public ChatInputEvent(Component component,
+		public ChatInputEvent(Component component, List<GuiMessage> messages,
 			List<GuiMessage.Line> visibleMessages)
 		{
 			this.component = component;
+			this.messages = messages;
 			chatLines = visibleMessages;
 		}
 		
@@ -42,6 +44,17 @@ public interface ChatInputListener extends Listener
 			this.component = component;
 		}
 		
+		/**
+		 * All messages in the chat, newest first.
+		 */
+		public List<GuiMessage> getMessages()
+		{
+			return messages;
+		}
+		
+		/**
+		 * The same messages, split into the lines that are shown on screen.
+		 */
 		public List<GuiMessage.Line> getChatLines()
 		{
 			return chatLines;

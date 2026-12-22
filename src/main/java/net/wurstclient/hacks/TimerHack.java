@@ -32,6 +32,12 @@ public final class TimerHack extends Hack
 	
 	public float getTimerSpeed()
 	{
-		return isEnabled() ? speed.getValueF() : 1;
+		if(!isEnabled())
+			return 1;
+			
+		// Typed values can be outside of the slider's range. Zero or less would
+		// stop the game's ticks, so you couldn't even open the chat to fix it.
+		// Very high values would break the tick counter until a restart.
+		return Math.clamp(speed.getValueF(), 0.1F, 1000);
 	}
 }

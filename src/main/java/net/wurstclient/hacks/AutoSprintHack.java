@@ -8,6 +8,8 @@
 package net.wurstclient.hacks;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.UseEffects;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.UpdateListener;
@@ -63,7 +65,22 @@ public final class AutoSprintHack extends Hack implements UpdateListener
 		if(player.input.getMoveVector().length() <= 1e-5F)
 			return;
 		
+		if(isSlowedByItem(player)
+			&& !WURST.getHax().noSlowdownHack.shouldKeepSprinting())
+			return;
+		
 		player.setSprinting(true);
+	}
+	
+	/**
+	 * Whether you're using an item that doesn't let you sprint in vanilla, like
+	 * food or a bow. Same as LocalPlayer.isSlowDueToUsingItem().
+	 */
+	private boolean isSlowedByItem(LocalPlayer player)
+	{
+		return player.isUsingItem() && !player.getUseItem()
+			.getOrDefault(DataComponents.USE_EFFECTS, UseEffects.DEFAULT)
+			.canSprint();
 	}
 	
 	public boolean shouldOmniSprint()

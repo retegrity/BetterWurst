@@ -7,23 +7,26 @@
  */
 package net.wurstclient.hacks;
 
-import java.util.List;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.gui.components.ComponentRenderUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
+import net.minecraft.network.chat.Component;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.ChatInputListener;
 import net.wurstclient.hack.Hack;
-import net.wurstclient.util.ChatUtils;
-import net.wurstclient.util.MathUtils;
 
 @SearchTags({"NoSpam", "ChatFilter", "anti spam", "no spam", "chat filter"})
 public final class AntiSpamHack extends Hack implements ChatInputListener
 {
+	private static final Pattern SPAM_COUNTER =
+		Pattern.compile(" \\[x(\\d{1,8})\\]");
+	
 	public AntiSpamHack()
 	{
 		super("AntiSpam");
@@ -45,96 +48,55 @@ public final class AntiSpamHack extends Hack implements ChatInputListener
 	@Override
 	public void onReceivedMessage(ChatInputEvent event)
 	{
-		List<GuiMessage.Line> chatLines = event.getChatLines();
-		if(chatLines.isEmpty())
-			return;
-		
-		int maxTextLength =
-			Mth.floor(ChatComponent.getWidth(MC.options.chatWidth().get())
-				/ MC.options.chatScale().get());
-		List<FormattedCharSequence> newLines = ComponentRenderUtils
-			.wrapComponents(event.getComponent(), maxTextLength, MC.font);
-		
+		String newText = getText(event.getComponent());
 		int spamCounter = 1;
-		int matchingLines = 0;
 		
-		for(int i = chatLines.size() - 1; i >= 0; i--)
+		// Compares whole messages instead of the lines on screen, since those
+		// are wrapped differently if the message has an icon.
+		Set<GuiMessage> repeated =
+			Collections.newSetFromMap(new IdentityHashMap<>());
+		for(GuiMessage message : event.getMessages())
 		{
-			String oldLine = ChatUtils.getAsString(chatLines.get(i));
+			int count = countRepeats(getText(message.content()), newText);
+			if(count == 0)
+				continue;
 			
-			if(matchingLines <= newLines.size() - 1)
-			{
-				String newLine =
-					ChatUtils.getAsString(newLines.get(matchingLines));
-				
-				if(matchingLines < newLines.size() - 1)
-				{
-					if(oldLine.equals(newLine))
-						matchingLines++;
-					else
-						matchingLines = 0;
-					
-					continue;
-				}
-				
-				if(!oldLine.startsWith(newLine))
-				{
-					matchingLines = 0;
-					continue;
-				}
-				
-				if(i > 0 && matchingLines == newLines.size() - 1)
-				{
-					String nextOldLine =
-						ChatUtils.getAsString(chatLines.get(i - 1));
-					
-					String twoLines = oldLine + nextOldLine;
-					String addedText = twoLines.substring(newLine.length());
-					
-					if(addedText.startsWith(" [x") && addedText.endsWith("]"))
-					{
-						String oldSpamCounter =
-							addedText.substring(3, addedText.length() - 1);
-						
-						if(MathUtils.isInteger(oldSpamCounter))
-						{
-							spamCounter += Integer.parseInt(oldSpamCounter);
-							matchingLines++;
-							continue;
-						}
-					}
-				}
-				
-				if(oldLine.length() == newLine.length())
-					spamCounter++;
-				else
-				{
-					String addedText = oldLine.substring(newLine.length());
-					if(!addedText.startsWith(" [x") || !addedText.endsWith("]"))
-					{
-						matchingLines = 0;
-						continue;
-					}
-					
-					String oldSpamCounter =
-						addedText.substring(3, addedText.length() - 1);
-					if(!MathUtils.isInteger(oldSpamCounter))
-					{
-						matchingLines = 0;
-						continue;
-					}
-					
-					spamCounter += Integer.parseInt(oldSpamCounter);
-				}
-			}
-			
-			for(int i2 = i + matchingLines; i2 >= i; i2--)
-				chatLines.remove(i2);
-			matchingLines = 0;
+			spamCounter += count;
+			repeated.add(message);
 		}
 		
-		if(spamCounter > 1)
-			event.setComponent(
-				event.getComponent().copy().append(" [x" + spamCounter + "]"));
+		if(repeated.isEmpty())
+			return;
+			
+		// Must be removed from both lists. Otherwise, they would come back when
+		// Minecraft rebuilds the lines, for example after resizing the window.
+		event.getMessages().removeIf(repeated::contains);
+		event.getChatLines().removeIf(line -> repeated.contains(line.parent()));
+		
+		event.setComponent(
+			event.getComponent().copy().append(" [x" + spamCounter + "]"));
+	}
+	
+	/**
+	 * Returns how many times the old message stands for the new one: 0 if it's
+	 * a different message, 1 if it's the same one, or the number in its spam
+	 * counter.
+	 */
+	private int countRepeats(String oldText, String newText)
+	{
+		if(!oldText.startsWith(newText))
+			return 0;
+		
+		String addedText = oldText.substring(newText.length());
+		if(addedText.isEmpty())
+			return 1;
+		
+		Matcher matcher = SPAM_COUNTER.matcher(addedText);
+		return matcher.matches() ? Integer.parseInt(matcher.group(1)) : 0;
+	}
+	
+	private String getText(Component component)
+	{
+		return ChatFormatting.stripFormatting(component.getString());
 	}
 }

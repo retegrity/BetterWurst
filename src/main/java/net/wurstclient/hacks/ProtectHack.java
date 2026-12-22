@@ -35,6 +35,7 @@ import net.wurstclient.settings.PauseAttackOnContainersSetting;
 import net.wurstclient.settings.filterlists.EntityFilterList;
 import net.wurstclient.settings.filters.*;
 import net.wurstclient.util.AttackUtils;
+import net.wurstclient.util.ChatUtils;
 import net.wurstclient.util.EntityUtils;
 
 @DontSaveState
@@ -119,6 +120,25 @@ public final class ProtectHack extends Hack
 	@Override
 	protected void onEnable()
 	{
+		// set friend
+		if(friend == null)
+		{
+			Stream<LivingEntity> stream =
+				EntityUtils.getAliveEntities(LivingEntity.class)
+					.filter(EntityUtils.IS_NOT_SELF);
+			friend = stream
+				.min(
+					Comparator.comparingDouble(EntityUtils::distanceToHitboxSq))
+				.orElse(null);
+			
+			if(friend == null)
+			{
+				ChatUtils.error("Could not find a valid entity.");
+				setEnabled(false);
+				return;
+			}
+		}
+		
 		WURST.getHax().followHack.setEnabled(false);
 		WURST.getHax().tunnellerHack.setEnabled(false);
 		
@@ -132,18 +152,6 @@ public final class ProtectHack extends Hack
 		WURST.getHax().multiAuraHack.setEnabled(false);
 		WURST.getHax().triggerBotHack.setEnabled(false);
 		WURST.getHax().tpAuraHack.setEnabled(false);
-		
-		// set friend
-		if(friend == null)
-		{
-			Stream<LivingEntity> stream =
-				EntityUtils.getAliveEntities(LivingEntity.class)
-					.filter(EntityUtils.IS_NOT_SELF);
-			friend = stream
-				.min(
-					Comparator.comparingDouble(EntityUtils::distanceToHitboxSq))
-				.orElse(null);
-		}
 		
 		pathFinder = new EntityPathFinder(friend, distanceF);
 		
