@@ -565,6 +565,8 @@ public final class TreeBotHack extends Hack
 	
 	private class TreeFinder extends TreeBotPathFinder
 	{
+		private static final int MAX_LOGS = 6;
+		
 		public TreeFinder()
 		{
 			super(BlockPos.containing(WurstClient.MC.player.position()));
@@ -601,25 +603,26 @@ public final class TreeBotHack extends Hack
 			if(TreeBotUtils.isLog(pos.below()))
 				return false;
 			
-			analyzeTree(pos);
-			
 			// ignore large trees (for now)
-			if(tree.getLogs().size() > 6)
+			ArrayList<BlockPos> logs = findLogs(pos);
+			if(logs.size() > MAX_LOGS)
 				return false;
 			
+			tree = new Tree(pos, logs);
 			return true;
 		}
 		
-		private void analyzeTree(BlockPos stump)
+		/**
+		 * Stops searching once there are too many logs, since the tree will be
+		 * ignored then.
+		 */
+		private ArrayList<BlockPos> findLogs(BlockPos stump)
 		{
 			ArrayList<BlockPos> logs = new ArrayList<>(Arrays.asList(stump));
 			ArrayDeque<BlockPos> queue = new ArrayDeque<>(Arrays.asList(stump));
 			
-			for(int i = 0; i < 1024; i++)
+			while(!queue.isEmpty() && logs.size() <= MAX_LOGS)
 			{
-				if(queue.isEmpty())
-					break;
-				
 				BlockPos current = queue.pollFirst();
 				
 				for(BlockPos next : getNeighbors(current))
@@ -632,7 +635,7 @@ public final class TreeBotHack extends Hack
 				}
 			}
 			
-			tree = new Tree(stump, logs);
+			return logs;
 		}
 		
 		@Override
