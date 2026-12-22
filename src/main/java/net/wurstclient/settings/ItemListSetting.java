@@ -107,11 +107,27 @@ public final class ItemListSetting extends Setting
 			}
 			
 			// otherwise, load the items in the JSON array
-			JsonUtils.getAsArray(json).getAllStrings().parallelStream()
-				.map(s -> BuiltInRegistries.ITEM.getValue(Identifier.parse(s)))
-				.filter(Objects::nonNull)
-				.map(i -> BuiltInRegistries.ITEM.getKey(i).toString())
-				.distinct().sorted().forEachOrdered(s -> itemNames.add(s));
+			for(String rawName : JsonUtils.getAsArray(json).getAllStrings())
+			{
+				Identifier id = Identifier.tryParse(rawName);
+				if(id == null)
+				{
+					System.out.println("Discarding ItemList entry \"" + rawName
+						+ "\" as it is not a valid identifier");
+					continue;
+				}
+				
+				String name = id.toString();
+				if(itemNames.contains(name))
+				{
+					System.out.println("Discarding ItemList entry \"" + rawName
+						+ "\" as \"" + name + "\" is already in the list");
+					continue;
+				}
+				
+				itemNames.add(name);
+			}
+			itemNames.sort(null);
 			
 		}catch(JsonException e)
 		{
