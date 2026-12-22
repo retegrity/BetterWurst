@@ -52,7 +52,7 @@ public final class ModifyCmd extends Command
 		Inventory inventory = player.getInventory();
 		int slot = inventory.getSelectedSlot();
 		ItemStack stack = inventory.getSelectedItem();
-		if(stack == null)
+		if(stack.isEmpty())
 			throw new CmdError("You must hold an item in your main hand.");
 		
 		switch(args[0].toLowerCase())

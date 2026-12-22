@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -20,6 +21,7 @@ import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
 import net.wurstclient.util.ChatUtils;
+import net.wurstclient.util.InventoryUtils;
 
 public final class EnchantCmd extends Command
 {
@@ -38,21 +40,23 @@ public final class EnchantCmd extends Command
 		if(args.length > 1)
 			throw new CmdSyntaxError();
 		
-		enchant(getHeldItem(), 127);
+		Inventory inventory = MC.player.getInventory();
+		int slot = getHeldItemSlot(inventory);
+		ItemStack stack = inventory.getItem(slot);
+		enchant(stack, 127);
+		InventoryUtils.setCreativeStack(slot, stack);
 		ChatUtils.message("Item enchanted.");
 	}
 	
-	private ItemStack getHeldItem() throws CmdError
+	private int getHeldItemSlot(Inventory inventory) throws CmdError
 	{
-		ItemStack stack = MC.player.getMainHandItem();
+		if(!inventory.getSelectedItem().isEmpty())
+			return inventory.getSelectedSlot();
 		
-		if(stack.isEmpty())
-			stack = MC.player.getOffhandItem();
+		if(!inventory.getItem(Inventory.SLOT_OFFHAND).isEmpty())
+			return Inventory.SLOT_OFFHAND;
 		
-		if(stack.isEmpty())
-			throw new CmdError("There is no item in your hand.");
-		
-		return stack;
+		throw new CmdError("There is no item in your hand.");
 	}
 	
 	private void enchant(ItemStack stack, int level)

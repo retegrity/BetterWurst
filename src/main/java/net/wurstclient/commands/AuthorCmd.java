@@ -8,6 +8,7 @@
 package net.wurstclient.commands;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -15,6 +16,7 @@ import net.wurstclient.command.CmdError;
 import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
+import net.wurstclient.util.InventoryUtils;
 
 public final class AuthorCmd extends Command
 {
@@ -33,7 +35,8 @@ public final class AuthorCmd extends Command
 		if(!MC.player.getAbilities().instabuild)
 			throw new CmdError("Creative mode only.");
 		
-		ItemStack heldStack = MC.player.getInventory().getSelectedItem();
+		Inventory inventory = MC.player.getInventory();
+		ItemStack heldStack = inventory.getSelectedItem();
 		if(!heldStack.is(Items.WRITTEN_BOOK))
 			throw new CmdError(
 				"You must hold a written book in your main hand.");
@@ -47,5 +50,6 @@ public final class AuthorCmd extends Command
 		WrittenBookContent newData = new WrittenBookContent(oldData.title(),
 			author, oldData.generation(), oldData.pages(), oldData.resolved());
 		heldStack.set(DataComponents.WRITTEN_BOOK_CONTENT, newData);
+		InventoryUtils.setCreativeStack(inventory.getSelectedSlot(), heldStack);
 	}
 }

@@ -166,6 +166,7 @@ public class WurstTest implements FabricClientGameTest
 		
 		// Test BetterWurst commands
 		new CopyItemCmdTest(context, spContext).run();
+		new CreativeItemCmdsTest(context, spContext).run();
 		new DamageCmdTest(context, spContext).run();
 		new GiveCmdTest(context, spContext).run();
 		new ModifyCmdTest(context, spContext).run();
