@@ -56,7 +56,11 @@ fabricApi.configureTests {
 }
 
 tasks.named("runClientGameTest") {
-	systemProperty "renderpearl.vulkan.allowcpudevice", "true"
+	// Only render on the CPU if there is no GPU, like in GitHub Actions.
+	// Otherwise the tests are a lot slower than they need to be.
+	if(System.getenv("CI")) {
+		systemProperty "renderpearl.vulkan.allowcpudevice", "true"
+	}
 }
 
 loom {
@@ -178,7 +182,9 @@ def prepareClientGameTestWithMods = tasks.register("prepareClientGameTestWithMod
 }
 
 tasks.named("runClientGameTestWithMods") {
-	systemProperty "renderpearl.vulkan.allowcpudevice", "true"
+	if(System.getenv("CI")) {
+		systemProperty "renderpearl.vulkan.allowcpudevice", "true"
+	}
 	onlyIf { hasCompatMods.get() }
 	dependsOn prepareClientGameTestWithMods
 }
