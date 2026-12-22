@@ -87,7 +87,8 @@ public final class KeybindProfilesScreen extends Screen
 			
 		}catch(IOException | JsonException e)
 		{
-			throw new RuntimeException(e);
+			// e.g. a name that isn't allowed as a file name
+			e.printStackTrace();
 		}
 	}
 	

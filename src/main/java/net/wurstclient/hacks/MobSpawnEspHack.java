@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.WurstRenderLayers;
+import net.wurstclient.events.LightUpdateListener;
 import net.wurstclient.events.PacketInputListener;
 import net.wurstclient.events.RenderListener;
 import net.wurstclient.events.UpdateListener;
@@ -91,6 +92,7 @@ public final class MobSpawnEspHack extends Hack
 	{
 		EVENTS.add(UpdateListener.class, this);
 		EVENTS.add(PacketInputListener.class, coordinator);
+		EVENTS.add(LightUpdateListener.class, coordinator);
 		EVENTS.add(RenderListener.class, this);
 		
 		cachedDayColor = dayColor.getColorI();
@@ -102,6 +104,7 @@ public final class MobSpawnEspHack extends Hack
 	{
 		EVENTS.remove(UpdateListener.class, this);
 		EVENTS.remove(PacketInputListener.class, coordinator);
+		EVENTS.remove(LightUpdateListener.class, coordinator);
 		EVENTS.remove(RenderListener.class, this);
 		
 		coordinator.reset();

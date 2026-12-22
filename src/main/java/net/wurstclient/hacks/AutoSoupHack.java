@@ -28,6 +28,7 @@ import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.HandleInputListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.mixinterface.IKeyMapping;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
 import net.wurstclient.util.InventoryUtils;
@@ -108,7 +109,7 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 				&& player.getUsedItemHand() == InteractionHand.MAIN_HAND
 				&& isSoup(player.getMainHandItem()))
 			{
-				MC.options.keyUse.setDown(true);
+				IKeyMapping.get(MC.options.keyUse).forceDown(true);
 				return;
 			}
 			
@@ -120,7 +121,7 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 			// PacketOrderI.
 			if(player.isUsingItem())
 			{
-				MC.options.keyUse.setDown(false);
+				IKeyMapping.get(MC.options.keyUse).forceDown(false);
 				MC.gameMode.releaseUsingItem(player);
 				lastActionTick = IMC.getTicks();
 				return;
@@ -133,7 +134,7 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 			// set slot and eat soup, which sends the slot first
 			player.getInventory().setSelectedSlot(soupInHotbar);
 			IMC.getGameMode().rightClickItem();
-			MC.options.keyUse.setDown(true);
+			IKeyMapping.get(MC.options.keyUse).forceDown(true);
 			lastActionTick = IMC.getTicks();
 			
 			// like a vanilla right-click, so vanilla doesn't send another
@@ -258,7 +259,7 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 			return;
 		
 		// stop eating, vanilla lets go of the soup this tick
-		MC.options.keyUse.setDown(false);
+		IKeyMapping.get(MC.options.keyUse).turnOff();
 		
 		// reset slot
 		MC.player.getInventory().setSelectedSlot(oldSlot);

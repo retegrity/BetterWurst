@@ -7,9 +7,13 @@
  */
 package net.wurstclient.commands;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.apache.commons.lang3.StringUtils;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.StringUtil;
 import net.wurstclient.command.CmdError;
 import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
@@ -95,26 +99,20 @@ public final class AnnoyCmd extends Command implements ChatInputListener
 	@Override
 	public void onReceivedMessage(ChatInputEvent event)
 	{
-		String message = event.getComponent().getString();
+		String message =
+			StringUtil.stripColor(event.getComponent().getString());
 		if(message.startsWith(ChatUtils.WURST_PREFIX))
 			return;
 		
-		String prefix1 = target + ">";
-		if(message.contains("<" + prefix1) || message.contains(prefix1))
-		{
-			repeat(message, prefix1);
-			return;
-		}
-		
-		String prefix2 = target + ":";
-		if(message.contains("] " + prefix2) || message.contains("]" + prefix2))
-			repeat(message, prefix2);
+		// don't match longer names that end with the target's name
+		Matcher matcher = Pattern.compile("(?<!\\w)" + Pattern.quote(target)
+			+ ">|(?<=\\] ?)" + Pattern.quote(target) + ":").matcher(message);
+		if(matcher.find())
+			repeat(message.substring(matcher.end()).trim());
 	}
 	
-	private void repeat(String message, String prefix)
+	private void repeat(String repeated)
 	{
-		int beginIndex = message.indexOf(prefix) + prefix.length();
-		String repeated = message.substring(beginIndex).trim();
 		repeated = StringUtils.normalizeSpace(repeated);
 		
 		if(rcMode.isChecked() && repeated.startsWith("."))

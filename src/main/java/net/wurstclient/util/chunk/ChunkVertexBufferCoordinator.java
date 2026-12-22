@@ -22,11 +22,13 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.wurstclient.events.LightUpdateListener;
 import net.wurstclient.settings.ChunkAreaSetting;
 import net.wurstclient.util.EasyVertexBuffer;
 import net.wurstclient.util.chunk.ChunkSearcher.Result;
 
 public final class ChunkVertexBufferCoordinator extends AbstractChunkCoordinator
+	implements LightUpdateListener
 {
 	private final HashMap<ChunkPos, EasyVertexBuffer> buffers = new HashMap<>();
 	private final Renderer renderer;
@@ -52,7 +54,17 @@ public final class ChunkVertexBufferCoordinator extends AbstractChunkCoordinator
 		
 		for(int x = center.x() - 1; x <= center.x() + 1; x++)
 			for(int z = center.z() - 1; z <= center.z() + 1; z++)
-				chunksToUpdate.add(new ChunkPos(x, z));
+				enqueueChunkUpdate(new ChunkPos(x, z));
+	}
+	
+	/**
+	 * The light changes after the blocks, so chunks have to be searched again
+	 * if the query or the renderer depends on it.
+	 */
+	@Override
+	public void onLightUpdate(ChunkPos chunkPos)
+	{
+		chunksToUpdate.add(chunkPos);
 	}
 	
 	@Override

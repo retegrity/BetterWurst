@@ -8,6 +8,7 @@
 package net.wurstclient.hacks;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
@@ -17,6 +18,8 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
@@ -145,6 +148,33 @@ public final class AutoLeaveHack extends Hack implements UpdateListener
 			WURST.getHax().autoReconnectHack.setEnabled(false);
 	}
 	
+	/**
+	 * The server ignores this attack while you are holding a spear, so if you
+	 * are, this switches to something else first.
+	 */
+	private static void hurtSelf()
+	{
+		Inventory inventory = MC.player.getInventory();
+		if(isSpear(inventory.getSelectedItem()))
+		{
+			int slot = InventoryUtils.indexOf(stack -> !isSpear(stack), 9);
+			if(slot != -1)
+			{
+				inventory.setSelectedSlot(slot);
+				MC.getConnection()
+					.send(new ServerboundSetCarriedItemPacket(slot));
+			}
+		}
+		
+		MC.getConnection().send(new ServerboundAttackPacket(MC.player.getId()));
+	}
+	
+	private static boolean isSpear(ItemStack stack)
+	{
+		return stack.has(DataComponents.PIERCING_WEAPON)
+			|| stack.has(DataComponents.ATTACK_RANGE);
+	}
+	
 	public static enum Mode
 	{
 		QUIT("Quit",
@@ -152,9 +182,7 @@ public final class AutoLeaveHack extends Hack implements UpdateListener
 		
 		CHARS("Chars", () -> MC.getConnection().sendChat("\u00a7")),
 		
-		SELFHURT("SelfHurt",
-			() -> MC.getConnection()
-				.send(new ServerboundAttackPacket(MC.player.getId()))),
+		SELFHURT("SelfHurt", AutoLeaveHack::hurtSelf),
 		
 		// the server expects the ID it sent, which is a timestamp
 		KEEPALIVE("KeepAlive",

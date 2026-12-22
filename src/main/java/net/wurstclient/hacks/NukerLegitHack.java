@@ -184,7 +184,7 @@ public final class NukerLegitHack extends Hack
 		if(im.continueDestroyBlock(pos, side))
 		{
 			attackSwing.swing();
-			MC.options.keyAttack.setDown(true);
+			IKeyMapping.get(MC.options.keyAttack).forceDown(true);
 		}
 		
 		return true;

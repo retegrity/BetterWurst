@@ -239,7 +239,10 @@ public final class ExcavatorHack extends Hack
 	
 	public void enableWithArea(BlockPos pos1, BlockPos pos2)
 	{
+		// forget the old area if it's already running
+		setEnabled(false);
 		setEnabled(true);
+		
 		Step.START_POS.pos = pos1;
 		Step.END_POS.pos = pos2;
 		step = Step.SCAN_AREA;

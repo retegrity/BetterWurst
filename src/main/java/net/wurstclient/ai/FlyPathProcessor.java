@@ -14,6 +14,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.wurstclient.mixinterface.IKeyMapping;
 import net.wurstclient.util.RotationUtils;
 
 public class FlyPathProcessor extends PathProcessor
@@ -125,7 +126,7 @@ public class FlyPathProcessor extends PathProcessor
 			
 			if(MC.player.horizontalCollision)
 				if(posVec.y > nextBox.maxY)
-					MC.options.keyShift.setDown(true);
+					IKeyMapping.get(MC.options.keyShift).forceDown(true);
 				else if(posVec.y < nextBox.minY)
 					MC.options.keyJump.setDown(true);
 				
@@ -142,11 +143,11 @@ public class FlyPathProcessor extends PathProcessor
 			if(posVec.y < nextBox.minY)
 				MC.options.keyJump.setDown(true);
 			else
-				MC.options.keyShift.setDown(true);
+				IKeyMapping.get(MC.options.keyShift).forceDown(true);
 			
 			if(MC.player.verticalCollision)
 			{
-				MC.options.keyShift.setDown(false);
+				IKeyMapping.get(MC.options.keyShift).forceDown(false);
 				MC.options.keyUp.setDown(true);
 			}
 		}

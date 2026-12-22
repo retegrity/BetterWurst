@@ -79,6 +79,9 @@ public final class ModifyCmd extends Command
 			throw new CmdSyntaxError();
 		
 		DataComponentType<?> type = parseComponentType(args[1]);
+		if(type.codec() == null)
+			throw new CmdError(
+				"Component type \"" + args[1] + "\" can't be modified.");
 		
 		String valueString =
 			String.join(" ", Arrays.copyOfRange(args, 2, args.length))
@@ -87,8 +90,11 @@ public final class ModifyCmd extends Command
 		DataResult<?> valueResult =
 			type.codec().parse(MC.player.registryAccess()
 				.createSerializationContext(JsonOps.INSTANCE), valueJson);
-		Object value = valueResult.resultOrPartial().orElse(null);
+		if(valueResult.isError())
+			throw new CmdError(
+				"Invalid value: " + valueResult.error().get().message());
 		
+		Object value = valueResult.result().get();
 		DataComponentMap.Builder builder = DataComponentMap.builder();
 		builder.setUnchecked(type, value);
 		stack.applyComponents(builder.build());

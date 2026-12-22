@@ -26,7 +26,10 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.CommonColors;
 
 public class CleanUpScreen extends Screen
@@ -40,6 +43,8 @@ public class CleanUpScreen extends Screen
 	private boolean cleanupRename = false;
 	private boolean cleanupUnknown = true;
 	private boolean cleanupGriefMe;
+	
+	private Boolean dnsWorking;
 	
 	public CleanUpScreen(JoinMultiplayerScreen prevScreen)
 	{
@@ -117,6 +122,8 @@ public class CleanUpScreen extends Screen
 	
 	private void cleanUp()
 	{
+		dnsWorking = null;
+		
 		for(int i = prevScreen.getServers().size() - 1; i >= 0; i--)
 		{
 			ServerData server = prevScreen.getServers().get(i);
@@ -158,13 +165,27 @@ public class CleanUpScreen extends Screen
 	
 	private boolean isUnknownHost(ServerData server)
 	{
-		if(server.motd == null)
-			return false;
+		// Minecraft shows the same error for servers that are just offline,
+		// so this has to look up the address again
+		return isFailedPing(server) && !canResolve(server.ip) && isDnsWorking();
+	}
+	
+	private boolean canResolve(String ip)
+	{
+		return ServerNameResolver.DEFAULT
+			.resolveAddress(ServerAddress.parseString(ip)).isPresent();
+	}
+	
+	/**
+	 * Without this, being offline would make all servers look like they don't
+	 * exist.
+	 */
+	private boolean isDnsWorking()
+	{
+		if(dnsWorking == null)
+			dnsWorking = canResolve("sessionserver.mojang.com");
 		
-		if(server.motd.getString() == null)
-			return false;
-		
-		return server.motd.getString().equals("\u00a74Can\'t resolve hostname");
+		return dnsWorking;
 	}
 	
 	private boolean isSameProtocol(ServerData server)
@@ -175,7 +196,12 @@ public class CleanUpScreen extends Screen
 	
 	private boolean isFailedPing(ServerData server)
 	{
-		return server.ping != -2L && server.ping < 0L;
+		if(server.state() == ServerData.State.UNREACHABLE)
+			return true;
+		
+		return server.motd != null
+			&& server.motd.getContents() instanceof TranslatableContents text
+			&& text.getKey().equals("multiplayer.status.cannot_connect");
 	}
 	
 	private boolean isGriefMeServer(ServerData server)
@@ -195,7 +221,8 @@ public class CleanUpScreen extends Screen
 	@Override
 	public boolean keyPressed(KeyEvent context)
 	{
-		if(context.key() == InputConstants.KEY_RETURN)
+		// if a button is focused, Enter presses that one instead
+		if(context.key() == InputConstants.KEY_RETURN && getFocused() == null)
 			cleanUpButton.onPress(context);
 		
 		return super.keyPressed(context);

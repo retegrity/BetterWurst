@@ -35,11 +35,13 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.wurstclient.Category;
 import net.wurstclient.WurstRenderLayers;
+import net.wurstclient.ai.PathProcessor;
 import net.wurstclient.events.RenderListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.DontSaveState;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.hack.HackList;
+import net.wurstclient.mixinterface.IKeyMapping;
 import net.wurstclient.settings.AttackSwingSetting.AttackSwing;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.EnumSetting;
@@ -149,6 +151,9 @@ public final class TunnellerHack extends Hack
 			vertexBuffers[i].close();
 			vertexBuffers[i] = null;
 		}
+		
+		// otherwise, you would keep walking or sneaking
+		PathProcessor.releaseControls();
 	}
 	
 	@Override
@@ -168,7 +173,7 @@ public final class TunnellerHack extends Hack
 		KeyMapping[] bindings = {gs.keyUp, gs.keyDown, gs.keyLeft, gs.keyRight,
 			gs.keyJump, gs.keyShift};
 		for(KeyMapping binding : bindings)
-			binding.setDown(false);
+			IKeyMapping.get(binding).forceDown(false);
 		
 		for(Task task : tasks)
 		{
@@ -455,7 +460,7 @@ public final class TunnellerHack extends Hack
 		@Override
 		public void run()
 		{
-			MC.options.keyShift.setDown(true);
+			IKeyMapping.get(MC.options.keyShift).forceDown(true);
 			Vec3 velocity = MC.player.getDeltaMovement();
 			MC.player.setDeltaMovement(0, velocity.y, 0);
 			
@@ -700,7 +705,7 @@ public final class TunnellerHack extends Hack
 				return;
 			}
 			
-			MC.options.keyShift.setDown(true);
+			IKeyMapping.get(MC.options.keyShift).forceDown(true);
 			placeBlockSimple(nextTorch);
 		}
 		

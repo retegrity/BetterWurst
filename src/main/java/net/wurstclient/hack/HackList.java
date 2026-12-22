@@ -24,6 +24,7 @@ import net.wurstclient.WurstClient;
 import net.wurstclient.event.EventManager;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hacks.*;
+import net.wurstclient.util.FileUtils;
 import net.wurstclient.util.json.JsonException;
 
 public final class HackList implements UpdateListener
@@ -315,11 +316,13 @@ public final class HackList implements UpdateListener
 	
 	public void loadProfile(String fileName) throws IOException, JsonException
 	{
-		enabledHacksFile.loadProfile(this, profilesFolder.resolve(fileName));
+		enabledHacksFile.loadProfile(this,
+			FileUtils.resolve(profilesFolder, fileName));
 	}
 	
 	public void saveProfile(String fileName) throws IOException, JsonException
 	{
-		enabledHacksFile.saveProfile(this, profilesFolder.resolve(fileName));
+		enabledHacksFile.saveProfile(this,
+			FileUtils.resolve(profilesFolder, fileName));
 	}
 }

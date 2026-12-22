@@ -105,7 +105,7 @@ public final class AutoMineHack extends Hack
 		if(im.continueDestroyBlock(pos, side))
 		{
 			AttackSwing.CLIENT.swing();
-			MC.options.keyAttack.setDown(true);
+			IKeyMapping.get(MC.options.keyAttack).forceDown(true);
 		}
 	}
 	

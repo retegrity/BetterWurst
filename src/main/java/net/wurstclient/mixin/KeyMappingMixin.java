@@ -17,6 +17,7 @@ import com.mojang.blaze3d.platform.Window;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ToggleKeyMapping;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.wurstclient.WurstClient;
@@ -29,6 +30,14 @@ public abstract class KeyMappingMixin implements IKeyMapping
 {
 	@Shadow
 	private InputConstants.Key key;
+	@Shadow
+	private boolean isDown;
+	
+	// only used for keys that are set to "Toggle"
+	@Unique
+	private boolean forced;
+	@Unique
+	private boolean downBeforeForced;
 	
 	@Override
 	@Unique
@@ -48,6 +57,10 @@ public abstract class KeyMappingMixin implements IKeyMapping
 	@Deprecated // use IKeyMapping.resetDownState() instead
 	public void wurst_resetDownState()
 	{
+		wurst_endForceDown();
+		if(isToggleMode())
+			return;
+			
 		// Keys don't work while a screen is open (chat, inventory, etc.),
 		// unless InvWalk allows them. Otherwise, hacks releasing a key would
 		// make you sneak or jump while e.g. typing in chat.
@@ -55,6 +68,54 @@ public abstract class KeyMappingMixin implements IKeyMapping
 		boolean usable = hax == null
 			|| hax.invWalkHack.canPressKey((KeyMapping)(Object)this);
 		setDown(usable && wurst_isActuallyDown());
+	}
+	
+	@Override
+	@Unique
+	@Deprecated // use IKeyMapping.forceDown() instead
+	public void wurst_forceDown(boolean down)
+	{
+		if(!isToggleMode())
+		{
+			setDown(down);
+			return;
+		}
+		
+		if(!forced)
+		{
+			forced = true;
+			downBeforeForced = isDown;
+		}
+		
+		isDown = down;
+	}
+	
+	@Override
+	@Unique
+	@Deprecated // use IKeyMapping.turnOff() instead
+	public void wurst_turnOff()
+	{
+		forced = false;
+		isDown = false;
+	}
+	
+	@Override
+	@Unique
+	@Deprecated // use IKeyMapping.endForceDown() instead
+	public void wurst_endForceDown()
+	{
+		if(!forced)
+			return;
+		
+		forced = false;
+		isDown = downBeforeForced;
+	}
+	
+	@Unique
+	private boolean isToggleMode()
+	{
+		return (Object)this instanceof ToggleKeyMapping toggleKey
+			&& toggleKey.needsToggle.getAsBoolean();
 	}
 	
 	@Override

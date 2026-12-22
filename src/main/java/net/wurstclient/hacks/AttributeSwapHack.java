@@ -78,6 +78,7 @@ public final class AttributeSwapHack extends Hack
 	private int backTimer;
 	private boolean awaitingBack;
 	private int originalSlot;
+	private int swappedSlot;
 	
 	public AttributeSwapHack()
 	{
@@ -194,6 +195,7 @@ public final class AttributeSwapHack extends Hack
 			return;
 		
 		originalSlot = current;
+		swappedSlot = slotIndex;
 		MC.player.getInventory().setSelectedSlot(slotIndex);
 		
 		if(swapBack.isChecked())
@@ -205,7 +207,9 @@ public final class AttributeSwapHack extends Hack
 	
 	private void doSwapBack()
 	{
-		if(originalSlot >= 0 && originalSlot <= 8)
+		// don't swap back if you have switched to something else yourself
+		if(originalSlot >= 0 && originalSlot <= 8
+			&& MC.player.getInventory().getSelectedSlot() == swappedSlot)
 			MC.player.getInventory().setSelectedSlot(originalSlot);
 		
 		originalSlot = -1;

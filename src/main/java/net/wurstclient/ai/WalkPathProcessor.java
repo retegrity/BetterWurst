@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.WurstClient;
+import net.wurstclient.mixinterface.IKeyMapping;
 import net.wurstclient.util.BlockUtils;
 import net.wurstclient.util.RotationUtils;
 
@@ -87,7 +88,7 @@ public class WalkPathProcessor extends PathProcessor
 				&& (WurstClient.MC.player.isInWater()
 					|| WurstClient.MC.player.isInLava()
 					|| WURST.getHax().jesusHack.isOverLiquid()))
-				MC.options.keyShift.setDown(true);
+				IKeyMapping.get(MC.options.keyShift).forceDown(true);
 		}
 		
 		// horizontal movement
