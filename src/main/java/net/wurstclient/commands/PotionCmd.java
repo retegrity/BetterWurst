@@ -17,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.alchemy.Potion;
@@ -26,6 +27,7 @@ import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
 import net.wurstclient.util.ChatUtils;
+import net.wurstclient.util.InventoryUtils;
 import net.wurstclient.util.MathUtils;
 
 public final class PotionCmd extends Command
@@ -47,14 +49,16 @@ public final class PotionCmd extends Command
 		if(!MC.player.getAbilities().instabuild)
 			throw new CmdError("Creative mode only.");
 		
-		ItemStack stack = MC.player.getInventory().getSelectedItem();
+		Inventory inventory = MC.player.getInventory();
+		int slot = inventory.getSelectedSlot();
+		ItemStack stack = inventory.getSelectedItem();
 		if(!(stack.getItem() instanceof PotionItem))
 			throw new CmdError("You must hold a potion in your main hand.");
 		
 		// remove
 		if(args[0].equalsIgnoreCase("remove"))
 		{
-			remove(stack, args);
+			remove(slot, stack, args);
 			return;
 		}
 		
@@ -95,10 +99,12 @@ public final class PotionCmd extends Command
 		
 		stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion,
 			oldContents.customColor(), effects, oldContents.customName()));
+		InventoryUtils.setCreativeStack(slot, stack);
 		ChatUtils.message("Potion modified.");
 	}
 	
-	private void remove(ItemStack stack, String[] args) throws CmdSyntaxError
+	private void remove(int slot, ItemStack stack, String[] args)
+		throws CmdSyntaxError
 	{
 		if(args.length != 2)
 			throw new CmdSyntaxError();
@@ -124,6 +130,7 @@ public final class PotionCmd extends Command
 			? Optional.empty() : oldContents.potion();
 		stack.set(DataComponents.POTION_CONTENTS, new PotionContents(newPotion,
 			oldContents.customColor(), newEffects, oldContents.customName()));
+		InventoryUtils.setCreativeStack(slot, stack);
 		
 		ChatUtils.message("Effect removed.");
 	}

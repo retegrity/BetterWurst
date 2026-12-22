@@ -60,8 +60,11 @@ public final class GiveCmd extends Command
 			if(amount < 1)
 				throw new CmdError("Amount cannot be less than 1.");
 			
-			if(amount > 64)
-				throw new CmdError("Amount cannot be more than 64.");
+			// the server ignores stacks that are too big
+			int maxAmount = item.getDefaultMaxStackSize();
+			if(amount > maxAmount)
+				throw new CmdError("Amount cannot be more than " + maxAmount
+					+ " for this item.");
 		}
 		
 		// nbt data
