@@ -149,7 +149,7 @@ public final class PortalEspHack extends Hack implements UpdateListener,
 		for(PortalEspBlockGroup group : groups)
 		{
 			if(!group.isEnabled())
-				return;
+				continue;
 			
 			List<AABB> boxes = group.getBoxes();
 			int quadsColor = group.getColorI(0x40);
@@ -166,7 +166,7 @@ public final class PortalEspHack extends Hack implements UpdateListener,
 		for(PortalEspBlockGroup group : groups)
 		{
 			if(!group.isEnabled())
-				return;
+				continue;
 			
 			List<AABB> boxes = group.getBoxes();
 			List<Vec3> ends = boxes.stream().map(AABB::getCenter).toList();
