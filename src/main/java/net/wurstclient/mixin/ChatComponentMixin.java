@@ -35,6 +35,9 @@ public class ChatComponentMixin
 {
 	@Shadow
 	@Final
+	private List<GuiMessage> allMessages;
+	@Shadow
+	@Final
 	private List<GuiMessage.Line> trimmedMessages;
 	
 	@Inject(
@@ -48,7 +51,7 @@ public class ChatComponentMixin
 		@Local(argsOnly = true) LocalRef<GuiMessageTag> indicator)
 	{
 		ChatInputEvent event =
-			new ChatInputEvent(message.get(), trimmedMessages);
+			new ChatInputEvent(message.get(), allMessages, trimmedMessages);
 		
 		EventManager.fire(event);
 		if(event.isCancelled())
