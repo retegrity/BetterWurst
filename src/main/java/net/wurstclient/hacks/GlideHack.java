@@ -41,6 +41,8 @@ public final class GlideHack extends Hack
 	private final CheckboxSetting pauseOnSneak =
 		new CheckboxSetting("Pause when sneaking", true);
 	
+	private boolean gliding;
+	
 	public GlideHack()
 	{
 		super("Glide");
@@ -76,28 +78,37 @@ public final class GlideHack extends Hack
 	{
 		EVENTS.remove(UpdateListener.class, this);
 		EVENTS.remove(FlyingSpeedListener.class, this);
+		gliding = false;
 	}
 	
 	@Override
 	public void onUpdate()
 	{
 		LocalPlayer player = MC.player;
-		
-		if(pauseOnSneak.isChecked() && player.isShiftKeyDown())
+		gliding = shouldGlide(player);
+		if(!gliding)
 			return;
 		
 		Vec3 v = player.getDeltaMovement();
+		player.setDeltaMovement(v.x, Math.max(v.y, -fallSpeed.getValue()), v.z);
+	}
+	
+	private boolean shouldGlide(LocalPlayer player)
+	{
+		if(pauseOnSneak.isChecked() && player.isShiftKeyDown())
+			return false;
 		
 		if(player.onGround() || player.isInWater() || player.isInLava()
-			|| player.onClimbable() || v.y >= 0)
-			return;
+			|| player.onClimbable() || player.getAbilities().flying
+			|| player.getDeltaMovement().y >= 0)
+			return false;
 		
 		if(minHeight.getValue() > 0)
 		{
 			AABB box = player.getBoundingBox();
 			box = box.minmax(box.move(0, -minHeight.getValue(), 0));
 			if(!MC.level.noCollision(box))
-				return;
+				return false;
 			
 			BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
 			BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
@@ -107,15 +118,16 @@ public final class GlideHack extends Hack
 			// manual collision check, since liquids don't have bounding boxes
 			if(stream.map(BlockUtils::getBlock)
 				.anyMatch(LiquidBlock.class::isInstance))
-				return;
+				return false;
 		}
 		
-		player.setDeltaMovement(v.x, Math.max(v.y, -fallSpeed.getValue()), v.z);
+		return true;
 	}
 	
 	@Override
 	public void onGetFlyingSpeed(FlyingSpeedEvent event)
 	{
-		event.setSpeed(event.getDefaultSpeed() * moveSpeed.getValueF());
+		if(gliding)
+			event.setSpeed(event.getDefaultSpeed() * moveSpeed.getValueF());
 	}
 }

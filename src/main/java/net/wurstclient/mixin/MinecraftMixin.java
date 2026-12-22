@@ -263,8 +263,12 @@ public abstract class MinecraftMixin
 	private void onGetProfileKeyPairManager(
 		CallbackInfoReturnable<ProfileKeyPairManager> cir)
 	{
+		// Must return here, or the alt's keys would replace the empty ones.
 		if(WurstClient.INSTANCE.getOtfs().noChatReportsOtf.isActive())
+		{
 			cir.setReturnValue(ProfileKeyPairManager.EMPTY_KEY_MANAGER);
+			return;
+		}
 		
 		if(wurstProfileKeys == null)
 			return;
