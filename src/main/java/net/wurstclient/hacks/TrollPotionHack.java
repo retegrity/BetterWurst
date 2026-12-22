@@ -102,7 +102,8 @@ public final class TrollPotionHack extends Hack
 			ItemStack stack = new ItemStack(item);
 			
 			ArrayList<MobEffectInstance> effects = new ArrayList<>();
-			for(int i = 1; i <= 23; i++)
+			// from Speed to Saturation
+			for(int i = 0; i <= 22; i++)
 			{
 				MobEffect effect =
 					BuiltInRegistries.MOB_EFFECT.get(i).get().value();

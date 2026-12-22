@@ -67,7 +67,7 @@ public abstract class PathProcessor
 	{
 		// disable keys
 		for(KeyMapping key : CONTROLS)
-			key.setDown(false);
+			IKeyMapping.get(key).forceDown(false);
 		
 		// disable sprinting
 		MC.player.setSprinting(false);

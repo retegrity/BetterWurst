@@ -40,6 +40,7 @@ import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.HandleInputListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.mixinterface.IKeyMapping;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
@@ -147,7 +148,7 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 		// hand with the key that is still held.
 		if(eatingOffhand && !player.isUsingItem())
 		{
-			MC.options.keyUse.setDown(false);
+			IKeyMapping.get(MC.options.keyUse).turnOff();
 			eatingOffhand = false;
 		}
 		
@@ -222,7 +223,7 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 		// eating
 		if(player.isUsingItem() && player.getUseItem().has(DataComponents.FOOD))
 		{
-			MC.options.keyUse.setDown(true);
+			IKeyMapping.get(MC.options.keyUse).forceDown(true);
 			return;
 		}
 		
@@ -233,7 +234,7 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 		// right after that in the same tick would flag Grim's PacketOrderI.
 		if(player.isUsingItem())
 		{
-			MC.options.keyUse.setDown(false);
+			IKeyMapping.get(MC.options.keyUse).forceDown(false);
 			MC.gameMode.releaseUsingItem(player);
 			lastActionTick = IMC.getTicks();
 			return;
@@ -253,7 +254,7 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 		// select and eat food, which sends the slot first
 		inventory.setSelectedSlot(foodSlot);
 		IMC.getGameMode().rightClickItem();
-		MC.options.keyUse.setDown(true);
+		IKeyMapping.get(MC.options.keyUse).forceDown(true);
 		
 		// like a vanilla right-click, so vanilla doesn't send another one
 		// this tick if the food can't be eaten
@@ -272,7 +273,7 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 		
 		// the game stops eating when the use key isn't held
 		eatingOffhand = player.isUsingItem();
-		MC.options.keyUse.setDown(eatingOffhand);
+		IKeyMapping.get(MC.options.keyUse).forceDown(eatingOffhand);
 	}
 	
 	/**
@@ -370,7 +371,7 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 	
 	private void stopEating()
 	{
-		MC.options.keyUse.setDown(false);
+		IKeyMapping.get(MC.options.keyUse).turnOff();
 		eatingOffhand = false;
 		MC.player.getInventory().setSelectedSlot(oldSlot);
 		oldSlot = -1;

@@ -11,6 +11,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.util.StringUtil;
 import net.wurstclient.altmanager.AltManager;
 import net.wurstclient.altmanager.CrackedAlt;
+import net.wurstclient.command.CmdError;
 import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
@@ -32,7 +33,7 @@ public final class AddAltCmd extends Command
 		
 		String name = args[0];
 		
-		switch(name)
+		switch(name.toLowerCase())
 		{
 			case "all":
 			addAll();
@@ -44,10 +45,13 @@ public final class AddAltCmd extends Command
 		}
 	}
 	
-	private void add(String name)
+	private void add(String name) throws CmdException
 	{
 		if(name.equalsIgnoreCase("Alexander01998"))
 			return;
+		
+		if(WURST.getAltManager().contains(name))
+			throw new CmdError("\"" + name + "\" is already in your alt list.");
 		
 		WURST.getAltManager().add(new CrackedAlt(name));
 		ChatUtils.message("Added 1 alt.");

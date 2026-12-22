@@ -23,6 +23,7 @@ import net.wurstclient.Feature;
 import net.wurstclient.SearchTags;
 import net.wurstclient.TooManyHaxFile;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.util.FileUtils;
 import net.wurstclient.util.json.JsonException;
 
 @SearchTags({"too many hax", "TooManyHacks", "too many hacks", "YesCheat+",
@@ -92,13 +93,13 @@ public final class TooManyHaxHack extends Hack
 	
 	public void loadProfile(String fileName) throws IOException, JsonException
 	{
-		file.loadProfile(profilesFolder.resolve(fileName));
+		file.loadProfile(FileUtils.resolve(profilesFolder, fileName));
 		disableBlockedHacks();
 	}
 	
 	public void saveProfile(String fileName) throws IOException, JsonException
 	{
-		file.saveProfile(profilesFolder.resolve(fileName));
+		file.saveProfile(FileUtils.resolve(profilesFolder, fileName));
 	}
 	
 	public boolean isBlocked(Feature feature)
@@ -121,6 +122,9 @@ public final class TooManyHaxHack extends Hack
 			blockedFeatures.remove(feature);
 		
 		file.save();
+		
+		if(isEnabled())
+			disableBlockedHacks();
 	}
 	
 	public void blockAll()
@@ -144,6 +148,9 @@ public final class TooManyHaxHack extends Hack
 			.sort(Comparator.comparing(f -> f.getName().toLowerCase()));
 		
 		file.save();
+		
+		if(isEnabled())
+			disableBlockedHacks();
 	}
 	
 	public void unblockAll()

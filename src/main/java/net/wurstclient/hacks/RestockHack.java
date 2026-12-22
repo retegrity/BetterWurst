@@ -115,7 +115,8 @@ public final class RestockHack extends Hack implements UpdateListener
 				if(!MC.player.inventoryMenu.getCarried().isEmpty())
 					gm.windowClick_PICKUP(pickupIndex);
 				
-				if(hotbarStack.getCount() >= hotbarStack.getMaxStackSize())
+				ItemStack newStack = inv.getItem(hotbarSlot);
+				if(newStack.getCount() >= newStack.getMaxStackSize())
 					break;
 			}
 			
@@ -136,8 +137,8 @@ public final class RestockHack extends Hack implements UpdateListener
 				ItemStack stack = inv.getItem(i);
 				if(stack.isEmpty() || !stack.isDamageableItem())
 				{
-					IMC.getGameMode().windowClick_SWAP(i,
-						InventoryUtils.toNetworkSlot(hotbarSlot));
+					gm.windowClick_SWAP(InventoryUtils.toNetworkSlot(i),
+						hotbarSlot);
 					break;
 				}
 			}

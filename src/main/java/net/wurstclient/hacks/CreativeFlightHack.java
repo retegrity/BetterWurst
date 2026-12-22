@@ -9,10 +9,12 @@ package net.wurstclient.hacks;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
+import net.wurstclient.events.PacketInputListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.mixinterface.IKeyMapping;
@@ -21,7 +23,8 @@ import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
 
 @SearchTags({"creative flight", "CreativeFly", "creative fly"})
-public final class CreativeFlightHack extends Hack implements UpdateListener
+public final class CreativeFlightHack extends Hack
+	implements UpdateListener, PacketInputListener
 {
 	private final CheckboxSetting antiKick = new CheckboxSetting("Anti-Kick",
 		"Makes you fall a little bit every now and then to prevent you from getting kicked.",
@@ -42,6 +45,10 @@ public final class CreativeFlightHack extends Hack implements UpdateListener
 	
 	private int tickCounter = 0;
 	
+	// Whether the server lets you fly without this hack, e.g. in Creative or
+	// Spectator Mode or with a /fly command. Set by the network thread.
+	private volatile boolean allowedToFly;
+	
 	public CreativeFlightHack()
 	{
 		super("CreativeFlight");
@@ -59,20 +66,25 @@ public final class CreativeFlightHack extends Hack implements UpdateListener
 		WURST.getHax().jetpackHack.setEnabled(false);
 		WURST.getHax().flightHack.setEnabled(false);
 		
+		allowedToFly = MC.player != null && MC.player.getAbilities().mayfly;
+		
 		EVENTS.add(UpdateListener.class, this);
+		EVENTS.add(PacketInputListener.class, this);
 	}
 	
 	@Override
 	protected void onDisable()
 	{
 		EVENTS.remove(UpdateListener.class, this);
+		EVENTS.remove(PacketInputListener.class, this);
 		
 		LocalPlayer player = MC.player;
 		Abilities abilities = player.getAbilities();
 		
-		boolean creative = player.getAbilities().instabuild;
-		abilities.flying = creative && !player.onGround();
-		abilities.mayfly = creative;
+		// spectators are always flying, or they would fall into the void
+		abilities.flying =
+			allowedToFly && (player.isSpectator() || !player.onGround());
+		abilities.mayfly = allowedToFly;
 		
 		restoreKeyPresses();
 	}
@@ -85,6 +97,13 @@ public final class CreativeFlightHack extends Hack implements UpdateListener
 		
 		if(antiKick.isChecked() && abilities.flying)
 			doAntiKick();
+	}
+	
+	@Override
+	public void onReceivedPacket(PacketInputEvent event)
+	{
+		if(event.getPacket() instanceof ClientboundPlayerAbilitiesPacket packet)
+			allowedToFly = packet.canFly();
 	}
 	
 	private void doAntiKick()
@@ -114,7 +133,7 @@ public final class CreativeFlightHack extends Hack implements UpdateListener
 	
 	private void setMotionY(double motionY)
 	{
-		MC.options.keyShift.setDown(false);
+		IKeyMapping.get(MC.options.keyShift).forceDown(false);
 		MC.options.keyJump.setDown(false);
 		
 		Vec3 velocity = MC.player.getDeltaMovement();

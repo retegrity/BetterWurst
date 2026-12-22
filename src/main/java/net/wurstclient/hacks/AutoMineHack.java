@@ -106,7 +106,7 @@ public final class AutoMineHack extends Hack
 		{
 			MC.level.addBreakingBlockEffect(pos, side);
 			MC.player.swing(InteractionHand.MAIN_HAND);
-			MC.options.keyAttack.setDown(true);
+			IKeyMapping.get(MC.options.keyAttack).forceDown(true);
 		}
 	}
 	

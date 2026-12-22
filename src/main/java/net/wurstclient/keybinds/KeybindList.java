@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import net.wurstclient.WurstClient;
+import net.wurstclient.util.FileUtils;
 import net.wurstclient.util.json.JsonException;
 
 public final class KeybindList
@@ -106,12 +107,14 @@ public final class KeybindList
 	
 	public void loadProfile(String fileName) throws IOException, JsonException
 	{
-		keybindsFile.loadProfile(this, profilesFolder.resolve(fileName));
+		keybindsFile.loadProfile(this,
+			FileUtils.resolve(profilesFolder, fileName));
 	}
 	
 	public void saveProfile(String fileName) throws IOException, JsonException
 	{
-		keybindsFile.saveProfile(this, profilesFolder.resolve(fileName));
+		keybindsFile.saveProfile(this,
+			FileUtils.resolve(profilesFolder, fileName));
 	}
 	
 	private static Set<Keybind> createDefaultKeybinds()

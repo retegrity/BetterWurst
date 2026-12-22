@@ -21,8 +21,37 @@ public interface IKeyMapping
 	}
 	
 	/**
+	 * Holds or releases this key, even if it's set to "Toggle" in the
+	 * controls, until {@link #resetDownState()} is called. In contrast,
+	 * {@link #setDown(boolean)} would toggle the key when called with
+	 * {@code true} and do nothing when called with {@code false}.
+	 */
+	public default void forceDown(boolean down)
+	{
+		wurst_forceDown(down);
+	}
+	
+	/**
+	 * Releases this key, even if it's set to "Toggle", and leaves it that way
+	 * until the user presses it again.
+	 */
+	public default void turnOff()
+	{
+		wurst_turnOff();
+	}
+	
+	/**
+	 * Undoes {@link #forceDown(boolean)} for keys that are set to "Toggle".
+	 */
+	public default void endForceDown()
+	{
+		wurst_endForceDown();
+	}
+	
+	/**
 	 * Resets the pressed state to whether or not the user is actually pressing
-	 * this key on their keyboard or mouse.
+	 * this key on their keyboard or mouse. If the key is set to "Toggle", this
+	 * resets it to what the user has toggled it to instead.
 	 */
 	public default void resetDownState()
 	{
@@ -62,6 +91,24 @@ public interface IKeyMapping
 	 */
 	@Deprecated
 	public boolean wurst_isActuallyDown();
+	
+	/**
+	 * @deprecated Use {@link #forceDown(boolean)} instead.
+	 */
+	@Deprecated
+	public void wurst_forceDown(boolean down);
+	
+	/**
+	 * @deprecated Use {@link #turnOff()} instead.
+	 */
+	@Deprecated
+	public void wurst_turnOff();
+	
+	/**
+	 * @deprecated Use {@link #endForceDown()} instead.
+	 */
+	@Deprecated
+	public void wurst_endForceDown();
 	
 	/**
 	 * @deprecated Use {@link #resetDownState()} instead.

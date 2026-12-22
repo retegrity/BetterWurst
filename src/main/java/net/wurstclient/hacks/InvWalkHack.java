@@ -15,8 +15,10 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
@@ -64,6 +66,8 @@ public final class InvWalkHack extends Hack
 	private boolean sendingHeld;
 	private boolean restoreKeys;
 	
+	private boolean wasInAllowedScreen;
+	
 	public InvWalkHack()
 	{
 		super("InvWalk");
@@ -89,15 +93,15 @@ public final class InvWalkHack extends Hack
 		EVENTS.remove(UpdateListener.class, this);
 		EVENTS.remove(PacketOutputListener.class, this);
 		sendHeldPackets();
-		if(restoreKeys)
+		if(restoreKeys || wasInAllowedScreen)
 			restoreMovementKeys();
+		restoreKeys = false;
+		wasInAllowedScreen = false;
 	}
 	
 	@Override
 	public void onUpdate()
 	{
-		updateKeys();
-		
 		// Grim mode: the last tick's input packet told the server that you
 		// stopped, so send the held clicks now, before this tick's input and
 		// movement packets. Sending them after last tick's movement packet
@@ -110,12 +114,14 @@ public final class InvWalkHack extends Hack
 			restoreKeys = false;
 		}
 		
+		updateKeys();
+		
 		// stop moving for this tick, so that this tick's input packet tells
 		// the server that you aren't pressing any keys
 		if(!heldPackets.isEmpty())
 		{
 			for(KeyMapping key : getMovementKeys())
-				key.setDown(false);
+				IKeyMapping.get(key).forceDown(false);
 			MC.player.setSprinting(false);
 			restoreKeys = true;
 		}
@@ -191,12 +197,17 @@ public final class InvWalkHack extends Hack
 	private void updateKeys()
 	{
 		Screen screen = MC.screen;
-		if(screen == null)
+		if(screen == null || !isAllowedScreen(screen))
+		{
+			// e.g. when you start typing in the recipe book's search bar
+			if(wasInAllowedScreen)
+				restoreMovementKeys();
+			
+			wasInAllowedScreen = false;
 			return;
+		}
 		
-		if(!isAllowedScreen(screen))
-			return;
-		
+		wasInAllowedScreen = true;
 		ArrayList<KeyMapping> keys =
 			new ArrayList<>(Arrays.asList(MC.options.keyUp, MC.options.keyDown,
 				MC.options.keyLeft, MC.options.keyRight));
@@ -209,9 +220,12 @@ public final class InvWalkHack extends Hack
 		
 		if(allowJump.isChecked())
 			keys.add(MC.options.keyJump);
-		
+			
+		// Keys that are set to "Toggle" work like normal keys here, since
+		// Minecraft doesn't let you toggle them while a screen is open.
 		for(KeyMapping key : keys)
-			IKeyMapping.get(key).resetDownState();
+			IKeyMapping.get(key)
+				.forceDown(IKeyMapping.get(key).isActuallyDown());
 	}
 	
 	/**
@@ -242,6 +256,9 @@ public final class InvWalkHack extends Hack
 	
 	private boolean isAllowedScreen(Screen screen)
 	{
+		if(isTypingInRecipeBook(screen))
+			return false;
+		
 		if((screen instanceof InventoryScreen
 			|| screen instanceof CreativeModeInventoryScreen)
 			&& !isCreativeSearchBarOpen(screen))
@@ -264,6 +281,17 @@ public final class InvWalkHack extends Hack
 		
 		return CreativeModeInventoryScreen.selectedTab == CreativeModeTabs
 			.searchTab();
+	}
+	
+	private boolean isTypingInRecipeBook(Screen screen)
+	{
+		if(!(screen instanceof AbstractRecipeBookScreen<?> recipeBookScreen))
+			return false;
+		
+		RecipeBookComponent<?> recipeBook =
+			recipeBookScreen.recipeBookComponent;
+		return recipeBook.isVisible() && recipeBook.searchBox != null
+			&& recipeBook.searchBox.isFocused();
 	}
 	
 	private boolean hasTextBox(Screen screen)

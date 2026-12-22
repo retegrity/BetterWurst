@@ -280,7 +280,7 @@ public final class AutoTotemHack extends Hack implements UpdateListener
 	private void releaseMovementKeys()
 	{
 		for(KeyMapping key : getMovementKeys())
-			key.setDown(false);
+			IKeyMapping.get(key).forceDown(false);
 		
 		MC.player.setSprinting(false);
 	}

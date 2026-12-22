@@ -24,6 +24,7 @@ import net.wurstclient.events.RenderListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.DontSaveState;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.mixinterface.IKeyMapping;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
@@ -65,6 +66,7 @@ public final class AntiAfkHack extends Hack
 	private RandomPathFinder pathFinder;
 	private PathProcessor processor;
 	private boolean creativeFlying;
+	private boolean swimmingUp;
 	
 	public AntiAfkHack()
 	{
@@ -96,6 +98,7 @@ public final class AntiAfkHack extends Hack
 		pathFinder =
 			new RandomPathFinder(randomize(start, aiRange.getValueI(), true));
 		creativeFlying = MC.player.getAbilities().flying;
+		swimmingUp = false;
 		
 		WURST.getHax().autoFishHack.setEnabled(false);
 		
@@ -132,7 +135,15 @@ public final class AntiAfkHack extends Hack
 				&& !WURST.getHax().jesusHack.isEnabled())
 			{
 				MC.options.keyJump.setDown(true);
+				swimmingUp = true;
 				return;
+			}
+			
+			// otherwise, you would keep jumping while waiting for the timer
+			if(swimmingUp)
+			{
+				IKeyMapping.get(MC.options.keyJump).resetDownState();
+				swimmingUp = false;
 			}
 			
 			// update timer

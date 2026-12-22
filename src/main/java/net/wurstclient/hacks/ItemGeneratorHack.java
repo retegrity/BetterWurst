@@ -66,24 +66,32 @@ public final class ItemGeneratorHack extends Hack implements UpdateListener
 		{
 			ChatUtils.error("Creative mode only.");
 			setEnabled(false);
+			return;
 		}
 		
-		int stacks = speed.getValueI();
-		for(int slot = 9; slot < 9 + stacks; slot++)
+		// typed-in values can be outside of the slider's range
+		int stacks = Math.min(speed.getValueI(), 36);
+		for(int i = 0; i < stacks; i++)
 		{
-			// Not sure if it's possible to get an empty optional here,
-			// but if so it will just retry.
-			Optional<Holder.Reference<Item>> optional = Optional.empty();
-			while(optional.isEmpty())
-				optional = BuiltInRegistries.ITEM.getRandom(random);
-			
-			Item item = optional.get().value();
-			ItemStack stack = new ItemStack(item, stackSize.getValueI());
-			
-			InventoryUtils.setCreativeStack(slot, stack);
+			// only the main inventory, to keep your hotbar and armor
+			int slot = 9 + i % 27;
+			InventoryUtils.setCreativeStack(slot, createRandomStack());
+			IMC.getGameMode().windowClick_THROW(slot);
 		}
+	}
+	
+	private ItemStack createRandomStack()
+	{
+		// Not sure if it's possible to get an empty optional here,
+		// but if so it will just retry.
+		Optional<Holder.Reference<Item>> optional = Optional.empty();
+		while(optional.isEmpty())
+			optional = BuiltInRegistries.ITEM.getRandom(random);
 		
-		for(int i = 9; i < 9 + stacks; i++)
-			IMC.getGameMode().windowClick_THROW(i);
+		// the server ignores stacks that are larger than allowed
+		Item item = optional.get().value();
+		int count =
+			Math.clamp(stackSize.getValueI(), 1, item.getDefaultMaxStackSize());
+		return new ItemStack(item, count);
 	}
 }

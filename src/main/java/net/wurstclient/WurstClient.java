@@ -40,6 +40,7 @@ import net.wurstclient.other_feature.OtfList;
 import net.wurstclient.other_feature.OtherFeature;
 import net.wurstclient.settings.SettingsFile;
 import net.wurstclient.update.WurstUpdater;
+import net.wurstclient.util.FileUtils;
 import net.wurstclient.util.json.JsonException;
 
 public enum WurstClient
@@ -200,13 +201,15 @@ public enum WurstClient
 	public void loadSettingsProfile(String fileName)
 		throws IOException, JsonException
 	{
-		settingsFile.loadProfile(settingsProfileFolder.resolve(fileName));
+		settingsFile
+			.loadProfile(FileUtils.resolve(settingsProfileFolder, fileName));
 	}
 	
 	public void saveSettingsProfile(String fileName)
 		throws IOException, JsonException
 	{
-		settingsFile.saveProfile(settingsProfileFolder.resolve(fileName));
+		settingsFile
+			.saveProfile(FileUtils.resolve(settingsProfileFolder, fileName));
 	}
 	
 	public HackList getHax()

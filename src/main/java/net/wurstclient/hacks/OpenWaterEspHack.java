@@ -58,7 +58,7 @@ public final class OpenWaterEspHack extends Hack implements RenderListener
 		if(bobber == null)
 			return;
 		
-		AABB box = new AABB(-2, -1, -2, 3, 2, 3).move(bobber.blockPosition());
+		AABB box = new AABB(-2, -1, -2, 3, 3, 3).move(bobber.blockPosition());
 		boolean inOpenWater = isInOpenWater(bobber);
 		int color = inOpenWater ? 0x8000FF00 : 0x80FF0000;
 		

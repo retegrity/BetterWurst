@@ -32,6 +32,7 @@ import net.wurstclient.altmanager.BrowserLoginManager;
 import net.wurstclient.altmanager.LoginException;
 import net.wurstclient.altmanager.NameGenerator;
 import net.wurstclient.altmanager.SkinStealer;
+import net.wurstclient.util.FileUtils;
 
 /**
  * Base class for the two-tab alt screens ({@link AddAltScreen} and
@@ -456,10 +457,10 @@ public abstract class AltLoginScreen extends Screen
 			return message;
 		
 		createSkinFolder();
-		Path path = skinFolder.resolve(name + ".png");
 		
 		try
 		{
+			Path path = FileUtils.resolve(skinFolder, name + ".png");
 			URL url = SkinStealer.getSkinUrl(name);
 			
 			try(InputStream in = url.openStream())

@@ -60,7 +60,7 @@ public final class ChunkSearcherCoordinator extends AbstractChunkCoordinator
 		// whole chunks are searched again
 		ChunkPos chunkPos = ChunkUtils.getAffectedChunk(packet);
 		if(chunkPos != null)
-			chunksToUpdate.add(chunkPos);
+			enqueueChunkUpdate(chunkPos);
 	}
 	
 	public Stream<Result> getMatches()
