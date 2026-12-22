@@ -121,6 +121,9 @@ public final class TooManyHaxHack extends Hack
 			blockedFeatures.remove(feature);
 		
 		file.save();
+		
+		if(isEnabled())
+			disableBlockedHacks();
 	}
 	
 	public void blockAll()
@@ -144,6 +147,9 @@ public final class TooManyHaxHack extends Hack
 			.sort(Comparator.comparing(f -> f.getName().toLowerCase()));
 		
 		file.save();
+		
+		if(isEnabled())
+			disableBlockedHacks();
 	}
 	
 	public void unblockAll()
