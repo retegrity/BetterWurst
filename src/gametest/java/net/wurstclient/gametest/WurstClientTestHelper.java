@@ -10,6 +10,7 @@ package net.wurstclient.gametest;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URLConnection;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -17,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.UUID;
 
@@ -228,16 +230,34 @@ public enum WurstClientTestHelper
 		return downloadImage(templateUrl);
 	}
 	
+	/**
+	 * Downloads an image and tries again if it doesn't work, up to 3 times.
+	 * Without the timeouts, the tests would freeze forever if the connection
+	 * dies during the download.
+	 */
 	public static NativeImage downloadImage(String url)
 	{
-		try(InputStream inputStream = URI.create(url).toURL().openStream())
-		{
-			return NativeImage.read(inputStream);
-			
-		}catch(IOException e)
-		{
-			throw new RuntimeException(e);
-		}
+		for(int attempt = 1;; attempt++)
+			try
+			{
+				URLConnection connection =
+					URI.create(url).toURL().openConnection();
+				connection.setConnectTimeout(10000);
+				connection.setReadTimeout(10000);
+				
+				try(InputStream inputStream = connection.getInputStream())
+				{
+					return NativeImage.read(inputStream);
+				}
+				
+			}catch(IOException e)
+			{
+				if(attempt >= 3)
+					throw new RuntimeException("Couldn't download " + url, e);
+				
+				WurstTest.LOGGER.warn("Couldn't download {}, trying again", url,
+					e);
+			}
 	}
 	
 	public static void hideSplashTexts(ClientGameTestContext context)
@@ -332,6 +352,7 @@ public enum WurstClientTestHelper
 				.header("Authorization", "Client-ID " + imgurClientId)
 				.header("Content-Type",
 					"multipart/form-data; boundary=" + boundary)
+				.timeout(Duration.ofSeconds(30))
 				.POST(HttpRequest.BodyPublishers.ofString(data)).build();
 			
 			HttpResponse<String> response =
