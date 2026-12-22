@@ -65,6 +65,8 @@ public final class NoWeatherHack extends Hack
 	
 	public MoonPhase getChangedMoonPhase()
 	{
-		return MoonPhase.values()[moonPhase.getValueI()];
+		// typed-in values can be outside of the slider's range
+		MoonPhase[] phases = MoonPhase.values();
+		return phases[Math.floorMod(moonPhase.getValueI(), phases.length)];
 	}
 }
