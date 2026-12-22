@@ -324,7 +324,7 @@ public final class AutoLibrarianHack extends Hack
 		
 		// sneak-place to avoid activating trapdoors/chests/etc.
 		IKeyMapping sneakKey = IKeyMapping.get(MC.options.keyShift);
-		sneakKey.setDown(true);
+		sneakKey.forceDown(true);
 		if(!MC.player.isShiftKeyDown())
 			return;
 		

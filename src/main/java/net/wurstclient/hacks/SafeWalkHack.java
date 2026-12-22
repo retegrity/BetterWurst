@@ -83,7 +83,7 @@ public final class SafeWalkHack extends Hack
 		IKeyMapping sneakKey = IKeyMapping.get(MC.options.keyShift);
 		
 		if(sneaking)
-			sneakKey.setDown(true);
+			sneakKey.forceDown(true);
 		else
 			sneakKey.resetDownState();
 		

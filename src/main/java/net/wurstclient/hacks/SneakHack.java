@@ -108,7 +108,7 @@ public final class SneakHack extends Hack
 			if(offWhileFlying.isChecked() && isFlying())
 				sneakKey.resetDownState();
 			else
-				sneakKey.setDown(true);
+				sneakKey.forceDown(true);
 			break;
 			
 			case PACKET:

@@ -15,6 +15,7 @@ import net.wurstclient.events.LeftClickListener;
 import net.wurstclient.events.PlayerAttacksEntityListener;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
+import net.wurstclient.mixinterface.IKeyMapping;
 
 @SearchTags({"block hit", "AutoBlock", "auto block", "sword block"})
 public final class BlockHitHack extends Hack
@@ -52,7 +53,7 @@ public final class BlockHitHack extends Hack
 		
 		// don't leave the use key stuck down
 		if(running)
-			MC.options.keyUse.setDown(false);
+			IKeyMapping.get(MC.options.keyUse).turnOff();
 		timer = 0;
 		running = false;
 		releaseTicks = 0;
@@ -110,16 +111,16 @@ public final class BlockHitHack extends Hack
 		switch(timer)
 		{
 			case 0:
-			MC.options.keyUse.setDown(false);
+			IKeyMapping.get(MC.options.keyUse).forceDown(false);
 			break;
 			
 			case 1:
 			case 2:
-			MC.options.keyUse.setDown(true);
+			IKeyMapping.get(MC.options.keyUse).forceDown(true);
 			break;
 			
 			case 3:
-			MC.options.keyUse.setDown(false);
+			IKeyMapping.get(MC.options.keyUse).turnOff();
 			timer = -1;
 			running = false;
 			releaseTicks = 1;

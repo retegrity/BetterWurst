@@ -18,6 +18,7 @@ accessible	method	net/minecraft/world/entity/player/Player	canGlide	()Z
 accessible	method	net/minecraft/world/entity/projectile/FishingHook	calculateOpenWater	(Lnet/minecraft/core/BlockPos;)Z
 accessible	field	com/mojang/blaze3d/platform/MonitorManager	monitors	Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;
 accessible	field	net/minecraft/client/Minecraft	rightClickDelay	I
+accessible	field	net/minecraft/client/ToggleKeyMapping	needsToggle	Ljava/util/function/BooleanSupplier;
 accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	guiRenderState	Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
 accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	scissorStack	Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;
 accessible	field	net/minecraft/client/gui/components/ChatComponent	trimmedMessages	Ljava/util/List;

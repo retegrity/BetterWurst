@@ -133,7 +133,7 @@ public final class CreativeFlightHack extends Hack
 	
 	private void setMotionY(double motionY)
 	{
-		MC.options.keyShift.setDown(false);
+		IKeyMapping.get(MC.options.keyShift).forceDown(false);
 		MC.options.keyJump.setDown(false);
 		
 		Vec3 velocity = MC.player.getDeltaMovement();

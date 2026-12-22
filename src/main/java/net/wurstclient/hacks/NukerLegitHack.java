@@ -186,7 +186,7 @@ public final class NukerLegitHack extends Hack
 		{
 			MC.level.addBreakingBlockEffect(pos, side);
 			swingHand.swing(InteractionHand.MAIN_HAND);
-			MC.options.keyAttack.setDown(true);
+			IKeyMapping.get(MC.options.keyAttack).forceDown(true);
 		}
 		
 		return true;

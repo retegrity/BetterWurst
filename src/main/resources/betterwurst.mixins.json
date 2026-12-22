@@ -54,6 +54,7 @@
     "SplashRendererMixin",
     "LogoRendererMixin",
     "TitleScreenMixin",
+    "ToggleKeyMappingMixin",
     "anticactus.CactusBlockMixin",
     "antientitypush.EntityMixin",
     "antiknockback.ClientPacketListenerMixin",

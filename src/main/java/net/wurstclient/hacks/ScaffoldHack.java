@@ -269,7 +269,7 @@ public final class ScaffoldHack extends Hack implements UpdateListener
 			releaseSneak();
 		else if(eagle.isChecked() && player.onGround() && !towering && !telly)
 		{
-			MC.options.keyShift.setDown(true);
+			IKeyMapping.get(MC.options.keyShift).forceDown(true);
 			holdingSneak = true;
 		}
 		
@@ -628,7 +628,7 @@ public final class ScaffoldHack extends Hack implements UpdateListener
 		{
 			case OFF ->
 			{
-				MC.options.keySprint.setDown(false);
+				IKeyMapping.get(MC.options.keySprint).forceDown(false);
 				holdingSprint = true;
 				player.setSprinting(false);
 			}

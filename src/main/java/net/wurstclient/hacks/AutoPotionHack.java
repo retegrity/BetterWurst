@@ -272,7 +272,7 @@ public final class AutoPotionHack extends Hack implements HandleInputListener
 	private void pauseMovement()
 	{
 		for(KeyMapping key : getMovementKeys())
-			key.setDown(false);
+			IKeyMapping.get(key).forceDown(false);
 		
 		MC.player.setSprinting(false);
 		movementPaused = true;
@@ -303,7 +303,7 @@ public final class AutoPotionHack extends Hack implements HandleInputListener
 	{
 		for(KeyMapping key : getActionKeys())
 		{
-			key.setDown(false);
+			IKeyMapping.get(key).forceDown(false);
 			while(key.consumeClick())
 			{}
 		}
