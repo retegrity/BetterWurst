@@ -14,6 +14,10 @@ import net.wurstclient.events.UpdateListener;
 
 public final class DropCmd extends Command implements UpdateListener
 {
+	// 9-35: main inventory, 36-44: hotbar, 45: offhand
+	private static final int FIRST_SLOT = 9;
+	private static final int LAST_SLOT = 45;
+	
 	private int slowModeTimer;
 	private int slowModeSlotCounter;
 	
@@ -41,13 +45,13 @@ public final class DropCmd extends Command implements UpdateListener
 			throw new CmdSyntaxError();
 		
 		slowModeTimer = 5;
-		slowModeSlotCounter = 9;
+		slowModeSlotCounter = FIRST_SLOT;
 		EVENTS.add(UpdateListener.class, this);
 	}
 	
 	private void dropAllItems()
 	{
-		for(int i = 9; i < 45; i++)
+		for(int i = FIRST_SLOT; i <= LAST_SLOT; i++)
 			IMC.getGameMode().windowClick_THROW(i);
 	}
 	
@@ -59,27 +63,22 @@ public final class DropCmd extends Command implements UpdateListener
 			return;
 		
 		skipEmptySlots();
+		if(slowModeSlotCounter > LAST_SLOT)
+		{
+			EVENTS.remove(UpdateListener.class, this);
+			return;
+		}
+		
 		IMC.getGameMode().windowClick_THROW(slowModeSlotCounter);
 		
 		slowModeSlotCounter++;
 		slowModeTimer = 5;
-		
-		if(slowModeSlotCounter >= 45)
-			EVENTS.remove(UpdateListener.class, this);
 	}
 	
 	private void skipEmptySlots()
 	{
-		while(slowModeSlotCounter < 45)
-		{
-			int adjustedSlot = slowModeSlotCounter;
-			if(adjustedSlot >= 36)
-				adjustedSlot -= 36;
-			
-			if(!MC.player.getInventory().getItem(adjustedSlot).isEmpty())
-				break;
-			
+		while(slowModeSlotCounter <= LAST_SLOT
+			&& !MC.player.inventoryMenu.getSlot(slowModeSlotCounter).hasItem())
 			slowModeSlotCounter++;
-		}
 	}
 }
