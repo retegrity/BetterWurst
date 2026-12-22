@@ -86,7 +86,7 @@ public final class TpCmd extends Command
 	{
 		LivingEntity entity = EntityUtils.getAliveEntities(LivingEntity.class)
 			.filter(EntityUtils.IS_NOT_SELF)
-			.filter(e -> name.equalsIgnoreCase(e.getDisplayName().getString()))
+			.filter(e -> name.equalsIgnoreCase(e.getName().getString()))
 			.min(Comparator.comparingDouble(EntityUtils::distanceToHitboxSq))
 			.orElse(null);
 		
