@@ -24,7 +24,9 @@ import net.wurstclient.util.json.JsonUtils;
 
 public class FriendsList
 {
-	private final TreeSet<String> friends = new TreeSet<>();
+	// names aren't case-sensitive in Minecraft
+	private final TreeSet<String> friends =
+		new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 	private Path path;
 	
 	public FriendsList(Path path)
