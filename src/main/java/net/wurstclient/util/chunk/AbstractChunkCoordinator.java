@@ -8,12 +8,10 @@
 package net.wurstclient.util.chunk;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BiPredicate;
 
@@ -34,8 +32,12 @@ public abstract class AbstractChunkCoordinator implements PacketInputListener
 	protected final ChunkAreaSetting area;
 	private BiPredicate<BlockPos, BlockState> query;
 	
-	protected final Set<ChunkPos> chunksToUpdate =
-		Collections.synchronizedSet(new HashSet<>());
+	// client thread only
+	protected final HashSet<ChunkPos> chunksToUpdate = new HashSet<>();
+	
+	// filled by the network thread, moved to chunksToUpdate a frame later
+	private final ConcurrentLinkedQueue<ChunkPos> receivedChunks =
+		new ConcurrentLinkedQueue<>();
 	
 	// filled by the network thread, applied on the client thread
 	private final ConcurrentLinkedQueue<PendingBlockUpdates> blockUpdates =
@@ -61,7 +63,9 @@ public abstract class AbstractChunkCoordinator implements PacketInputListener
 	public boolean update()
 	{
 		DimensionType dimension = WurstClient.MC.level.dimensionType();
-		HashSet<ChunkPos> chunkUpdates = clearChunksToUpdate();
+		HashSet<ChunkPos> chunkUpdates = new HashSet<>(chunksToUpdate);
+		chunksToUpdate.clear();
+		scheduleReceivedChunks();
 		boolean searchersChanged = false;
 		
 		// remove outdated ChunkSearchers
@@ -127,6 +131,33 @@ public abstract class AbstractChunkCoordinator implements PacketInputListener
 	}
 	
 	/**
+	 * Queues the chunk at the given position to be searched again. Safe to
+	 * call from the network thread.
+	 */
+	protected void enqueueChunkUpdate(ChunkPos chunkPos)
+	{
+		receivedChunks.add(chunkPos);
+	}
+	
+	/**
+	 * Packet events happen on the network thread, just before the packet is
+	 * handled on the client thread. Searching the chunk right away could still
+	 * find the old blocks, so this waits for the next frame, which starts by
+	 * handling the packets.
+	 */
+	private void scheduleReceivedChunks()
+	{
+		if(receivedChunks.isEmpty())
+			return;
+		
+		ArrayList<ChunkPos> chunks = new ArrayList<>();
+		for(ChunkPos pos; (pos = receivedChunks.poll()) != null;)
+			chunks.add(pos);
+		
+		WurstClient.MC.schedule(() -> chunksToUpdate.addAll(chunks));
+	}
+	
+	/**
 	 * Queues block updates for the chunk at the given position. Safe to call
 	 * from the network thread.
 	 */
@@ -156,6 +187,7 @@ public abstract class AbstractChunkCoordinator implements PacketInputListener
 		searchers.values().forEach(ChunkSearcher::cancel);
 		searchers.clear();
 		chunksToUpdate.clear();
+		receivedChunks.clear();
 		blockUpdates.clear();
 		matchesVersion++;
 	}
@@ -177,16 +209,6 @@ public abstract class AbstractChunkCoordinator implements PacketInputListener
 	public void setTargetBlock(Block block)
 	{
 		setQuery((pos, state) -> block == state.getBlock());
-	}
-	
-	protected HashSet<ChunkPos> clearChunksToUpdate()
-	{
-		synchronized(chunksToUpdate)
-		{
-			HashSet<ChunkPos> chunks = new HashSet<>(chunksToUpdate);
-			chunksToUpdate.clear();
-			return chunks;
-		}
 	}
 	
 	private record PendingBlockUpdates(ChunkPos chunkPos,

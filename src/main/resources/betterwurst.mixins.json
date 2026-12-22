@@ -94,6 +94,8 @@
     "nametags.MobRendererMixin",
     "nametags.SubmitNodeCollectionMixin",
     "newchunks.ClientPacketListenerMixin",
+    "mobspawnesp.ClientChunkCacheMixin",
+    "mobspawnesp.ClientPacketListenerMixin",
     "nomoddetection.AbstractSignEditScreenMixin",
     "nomoddetection.AnvilScreenMixin",
     "nomoddetection.HttpUtilMixin",
