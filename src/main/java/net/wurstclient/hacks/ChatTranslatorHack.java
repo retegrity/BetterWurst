@@ -7,6 +7,13 @@
  */
 package net.wurstclient.hacks;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.util.StringUtil;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.ChatInputListener;
@@ -109,9 +116,10 @@ public final class ChatTranslatorHack extends Hack
 		String translated = GoogleTranslate.translate(message,
 			fromLang.getValue(), toLang.getValue());
 		
+		// chat isn't thread-safe
 		if(translated != null)
-			MC.gui.hud.getChat()
-				.addClientSystemMessage(toLang.prefixText(translated));
+			MC.execute(() -> MC.gui.hud.getChat()
+				.addClientSystemMessage(toLang.prefixText(translated)));
 	}
 	
 	@Override
@@ -141,9 +149,43 @@ public final class ChatTranslatorHack extends Hack
 		String translated = GoogleTranslate.translate(message,
 			fromLang.getValue(), toLang.getValue());
 		
-		if(translated == null)
-			translated = message;
+		List<String> parts =
+			splitMessage(translated != null ? translated : message);
 		
-		MC.getConnection().sendChat(translated);
+		MC.execute(() -> {
+			if(MC.getConnection() != null)
+				parts.forEach(MC.getConnection()::sendChat);
+		});
+	}
+	
+	/**
+	 * Translations can be longer than the original message. Sending one that's
+	 * over the limit would disconnect you, so it's split into multiple
+	 * messages, between words if possible.
+	 */
+	private static List<String> splitMessage(String message)
+	{
+		int maxLength = SharedConstants.MAX_CHAT_LENGTH;
+		ArrayList<String> parts = new ArrayList<>();
+		
+		// illegal characters would also disconnect you
+		String rest =
+			StringUtil.filterText(StringUtils.normalizeSpace(message));
+		
+		while(rest.length() > maxLength)
+		{
+			int end = rest.lastIndexOf(' ', maxLength);
+			if(end <= 0)
+				end = Character.isLowSurrogate(rest.charAt(maxLength))
+					? maxLength - 1 : maxLength;
+			
+			parts.add(rest.substring(0, end));
+			rest = rest.substring(end).trim();
+		}
+		
+		if(!rest.isEmpty())
+			parts.add(rest);
+		
+		return parts;
 	}
 }
