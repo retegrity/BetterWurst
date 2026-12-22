@@ -28,9 +28,11 @@ accessible	field	net/minecraft/client/gui/screens/Screen	renderables	Ljava/util/
 mutable	field	net/minecraft/client/gui/screens/Screen	title	Lnet/minecraft/network/chat/Component;
 accessible	field	net/minecraft/client/gui/screens/TitleScreen	fading	Z
 accessible	field	net/minecraft/client/gui/screens/achievement/StatsScreen	isLoading	Z
+accessible	field	net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen	recipeBookComponent	Lnet/minecraft/client/gui/screens/recipebook/RecipeBookComponent;
 accessible	field	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen	selectedTab	Lnet/minecraft/world/item/CreativeModeTab;
 accessible	field	net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen	serverSelectionList	Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList;
 accessible	field	net/minecraft/client/gui/screens/options/controls/KeyBindsList$KeyEntry	name	Lnet/minecraft/network/chat/Component;
+accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	searchBox	Lnet/minecraft/client/gui/components/EditBox;
 accessible	field	net/minecraft/client/multiplayer/ClientPacketListener	chatSession	Lnet/minecraft/network/chat/LocalChatSession;
 accessible	field	net/minecraft/client/multiplayer/ClientPacketListener	signedMessageEncoder	Lnet/minecraft/network/chat/SignedMessageChain$Encoder;
 accessible	field	net/minecraft/client/multiplayer/MultiPlayerGameMode	destroyDelay	I
