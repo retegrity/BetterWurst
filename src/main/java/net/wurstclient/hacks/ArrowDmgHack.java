@@ -79,6 +79,11 @@ public final class ArrowDmgHack extends Hack implements StopUsingItemListener
 			sendPos(x, y, z, true);
 		sendPos(x - lookVec.x, y, z - lookVec.z, true);
 		sendPos(x, y, z, false);
+		
+		// otherwise, the server would think that you keep sprinting
+		if(!player.isSprinting())
+			netHandler.send(new ServerboundPlayerCommandPacket(player,
+				Action.STOP_SPRINTING));
 	}
 	
 	private void sendPos(double x, double y, double z, boolean onGround)
