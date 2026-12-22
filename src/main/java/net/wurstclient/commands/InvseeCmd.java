@@ -10,8 +10,11 @@ package net.wurstclient.commands;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.wurstclient.command.CmdException;
 import net.wurstclient.command.CmdSyntaxError;
 import net.wurstclient.command.Command;
@@ -62,7 +65,7 @@ public final class InvseeCmd extends Command implements RenderListener
 				continue;
 			
 			ChatUtils.message("Showing inventory of " + otherPlayerName + ".");
-			MC.gui.setScreen(new InventoryScreen(player));
+			MC.gui.setScreen(new InvseeScreen(player));
 			found = true;
 			break;
 		}
@@ -72,5 +75,43 @@ public final class InvseeCmd extends Command implements RenderListener
 		
 		targetName = null;
 		EVENTS.remove(RenderListener.class, this);
+	}
+	
+	/**
+	 * Only for looking at the other player's items. Minecraft would send any
+	 * clicks to the server as if they were in your own inventory.
+	 */
+	private static final class InvseeScreen extends InventoryScreen
+	{
+		public InvseeScreen(RemotePlayer player)
+		{
+			super(player);
+		}
+		
+		// also used by the drop key and the hotbar keys
+		@Override
+		public void slotClicked(Slot slot, int slotId, int buttonNum,
+			ContainerInput containerInput)
+		{}
+		
+		// includes the recipe book
+		@Override
+		public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
+		{
+			return true;
+		}
+		
+		@Override
+		public boolean mouseReleased(MouseButtonEvent event)
+		{
+			return true;
+		}
+		
+		@Override
+		public boolean mouseDragged(MouseButtonEvent event, double dx,
+			double dy)
+		{
+			return true;
+		}
 	}
 }
