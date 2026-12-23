@@ -12,13 +12,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.WurstClient;
+import net.wurstclient.hack.HackList;
 
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin
@@ -27,22 +31,41 @@ public abstract class ClientPacketListenerMixin
 	// so that Delay mode and JumpReset can see it.
 	
 	/**
-	 * Applies AntiKnockback's strength settings to additive knockback
-	 * (explosions) for the local player.
+	 * Applies AntiKnockback's settings to additive knockback (explosions) for
+	 * the local player. This doesn't call lerpMotion(), since EntityMixin would
+	 * then apply the strength settings again, and to your own movement too.
 	 */
-	@ModifyExpressionValue(
+	@WrapOperation(
 		method = "handleAddEntityMotion(Lnet/minecraft/network/protocol/game/ClientboundAddEntityMotionPacket;)V",
 		at = @At(value = "INVOKE",
-			target = "Lnet/minecraft/network/protocol/game/ClientboundAddEntityMotionPacket;impulse()Lnet/minecraft/world/phys/Vec3;"))
-	private Vec3 modifyAddEntityMotion(Vec3 original,
-		ClientboundAddEntityMotionPacket packet)
+			target = "Lnet/minecraft/world/entity/Entity;lerpMotion(Lnet/minecraft/world/phys/Vec3;)V"))
+	private void wrapAddEntityMotion(Entity entity, Vec3 movement,
+		Operation<Void> original, ClientboundAddEntityMotionPacket packet)
 	{
-		if(WurstClient.MC.player == null
-			|| packet.id() != WurstClient.MC.player.getId())
-			return original;
+		LocalPlayer player = WurstClient.MC.player;
+		if(entity != player)
+		{
+			original.call(entity, movement);
+			return;
+		}
 		
-		return WurstClient.INSTANCE.getHax().antiKnockbackHack
-			.modifyKnockback(original);
+		HackList hax = WurstClient.INSTANCE.getHax();
+		boolean ownWindCharge = hax.antiKnockbackHack.isOwnWindCharge();
+		boolean fromHit =
+			!ownWindCharge && hax.jumpResetHack.isHitKnockback(player);
+		
+		// can change the player's velocity, so it has to be called first
+		Vec3 impulse =
+			hax.antiKnockbackHack.modifyExplosionKnockback(packet.impulse());
+		Vec3 newMovement = player.getDeltaMovement().add(impulse);
+		
+		if(!ownWindCharge
+			&& hax.antiKnockbackHack.delayKnockback(newMovement, fromHit))
+			return;
+		
+		player.setDeltaMovement(newMovement);
+		if(fromHit)
+			hax.jumpResetHack.onKnockback(newMovement);
 	}
 	
 	/**
