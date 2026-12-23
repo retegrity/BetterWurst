@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+
 import net.minecraft.world.entity.Entity;
 import net.wurstclient.WurstClient;
 
@@ -30,5 +32,18 @@ public abstract class EntityMixin
 		if((Object)this == WurstClient.MC.player
 			&& WurstClient.INSTANCE.getHax().antiEntityPushHack.isEnabled())
 			ci.cancel();
+	}
+	
+	/**
+	 * Some entities, like boats, push the local player from their own push()
+	 * method instead.
+	 */
+	@WrapWithCondition(method = "push(Lnet/minecraft/world/entity/Entity;)V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/Entity;push(DDD)V"))
+	private boolean shouldPush(Entity pushed, double x, double y, double z)
+	{
+		return pushed != WurstClient.MC.player
+			|| !WurstClient.INSTANCE.getHax().antiEntityPushHack.isEnabled();
 	}
 }

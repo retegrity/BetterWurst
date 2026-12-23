@@ -39,6 +39,8 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 	private static final List<Item> STEWS =
 		List.of(Items.MUSHROOM_STEW, Items.RABBIT_STEW, Items.BEETROOT_SOUP);
 	
+	private static final int BOWL_DELAY = 5;
+	
 	private final SliderSetting health = new SliderSetting("Health",
 		"Eats a soup when your health reaches this value or falls below it.",
 		6.5, 0.5, 9.5, 0.5, ValueDisplay.DECIMAL);
@@ -46,6 +48,7 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 	private int oldSlot = -1;
 	private int lastActionTick = -1;
 	private int waitingTick = -1;
+	private int bowlTimer;
 	
 	public AutoSoupHack()
 	{
@@ -59,6 +62,7 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 	protected void onEnable()
 	{
 		WURST.getHax().autoEatHack.setEnabled(false);
+		bowlTimer = 0;
 		EVENTS.add(HandleInputListener.class, this);
 	}
 	
@@ -79,8 +83,16 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 	{
 		LocalPlayer player = MC.player;
 		
-		if(InventoryUtils.isStandingStill())
+		// Wait until the server is done with the bowl. It sends that slot
+		// again right after you finish a soup, so the bowl would seem to be
+		// back, and clicking again would pick it up instead.
+		if(!hasUnsortedBowl())
+			bowlTimer = 0;
+		else if(++bowlTimer > BOWL_DELAY && InventoryUtils.isStandingStill())
+		{
 			sortBowls();
+			bowlTimer = 0;
+		}
 		
 		// search soup in hotbar
 		int soupInHotbar = findSoup(0, 9);
@@ -176,6 +188,16 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 	{
 		int ticks = IMC.getTicks();
 		return isEnabled() && (lastActionTick == ticks || waitingTick == ticks);
+	}
+	
+	private boolean hasUnsortedBowl()
+	{
+		for(int i = 0; i < 36; i++)
+			if(i != 9
+				&& MC.player.getInventory().getItem(i).getItem() == Items.BOWL)
+				return true;
+			
+		return false;
 	}
 	
 	private void sortBowls()

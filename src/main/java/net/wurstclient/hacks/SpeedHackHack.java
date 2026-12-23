@@ -9,19 +9,18 @@ package net.wurstclient.hacks;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.FlyingSpeedListener;
-import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
 
 @SearchTags({"speed hack", "speed", "strafe", "air strafe", "air control"})
-public final class SpeedHackHack extends Hack
-	implements UpdateListener, FlyingSpeedListener
+public final class SpeedHackHack extends Hack implements FlyingSpeedListener
 {
 	private final SliderSetting speed = new SliderSetting("Speed",
 		"How many times faster than vanilla you move.\n"
@@ -46,14 +45,12 @@ public final class SpeedHackHack extends Hack
 	@Override
 	protected void onEnable()
 	{
-		EVENTS.add(UpdateListener.class, this);
 		EVENTS.add(FlyingSpeedListener.class, this);
 	}
 	
 	@Override
 	protected void onDisable()
 	{
-		EVENTS.remove(UpdateListener.class, this);
 		EVENTS.remove(FlyingSpeedListener.class, this);
 	}
 	
@@ -77,11 +74,15 @@ public final class SpeedHackHack extends Hack
 			event.setSpeed(event.getSpeed() * speed.getValueF());
 	}
 	
-	@Override
-	public void onUpdate()
+	/**
+	 * Called from LocalPlayerMixin right after the game reads the keys, so
+	 * Strafe turns you in the same tick. In onUpdate(), it would only know the
+	 * keys from the last tick.
+	 */
+	public void onInputTick(LocalPlayer player)
 	{
-		if(strafe.isChecked())
-			strafe(MC.player);
+		if(isEnabled() && strafe.isChecked())
+			strafe(player);
 	}
 	
 	/**
@@ -97,8 +98,9 @@ public final class SpeedHackHack extends Hack
 			return;
 		
 		Vec3 v = player.getDeltaMovement();
-		float forward = player.zza;
-		float sideways = player.xxa;
+		Vec2 moveVector = player.input.getMoveVector();
+		float forward = moveVector.y;
+		float sideways = moveVector.x;
 		
 		if(forward == 0 && sideways == 0)
 		{

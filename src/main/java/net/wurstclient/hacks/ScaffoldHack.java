@@ -631,6 +631,7 @@ public final class ScaffoldHack extends Hack implements UpdateListener
 				IKeyMapping.get(MC.options.keySprint).forceDown(false);
 				holdingSprint = true;
 				player.setSprinting(false);
+				WURST.getHax().autoSprintHack.pauseThisTick();
 			}
 			
 			case ALWAYS ->

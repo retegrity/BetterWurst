@@ -12,6 +12,7 @@ import java.util.function.Predicate;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -85,6 +86,9 @@ public final class AutoSwordHack extends Hack implements UpdateListener
 	@Override
 	public void onUpdate()
 	{
+		if(isUsingHeldItem())
+			return;
+		
 		if(MC.hitResult instanceof EntityHitResult entityHitResult)
 		{
 			Entity entity = entityHitResult.getEntity();
@@ -109,7 +113,7 @@ public final class AutoSwordHack extends Hack implements UpdateListener
 		if(!isEnabled())
 			return;
 		
-		if(WURST.getHax().autoEatHack.isEating())
+		if(WURST.getHax().autoEatHack.isEating() || isUsingHeldItem())
 			return;
 		
 		Inventory inventory = MC.player.getInventory();
@@ -122,6 +126,20 @@ public final class AutoSwordHack extends Hack implements UpdateListener
 		
 		inventory.setSelectedSlot(bestSlot);
 		timer = releaseTime.getValueI();
+	}
+	
+	/**
+	 * Whether switching slots would interrupt you, e.g. while eating or
+	 * drawing a bow. Items in the offhand don't care about the slot.
+	 */
+	private boolean isUsingHeldItem()
+	{
+		if(MC.player.isUsingItem())
+			return MC.player.getUsedItemHand() == InteractionHand.MAIN_HAND;
+		
+		// still holding the key, e.g. right before you eat the next bread
+		return MC.options.keyUse.isDown()
+			&& MC.player.getMainHandItem().getUseDuration(MC.player) > 0;
 	}
 	
 	private int getBestSlot(Entity entity)

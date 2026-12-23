@@ -106,6 +106,12 @@ public final class AirPlaceHack extends Hack
 	
 	private BlockHitResult getHitResultIfMissed()
 	{
+		// Leave normal clicks alone. The raycast below ignores entities, and
+		// its range can be shorter than what you can normally reach.
+		if(MC.hitResult != null
+			&& MC.hitResult.getType() != HitResult.Type.MISS)
+			return null;
+		
 		HitResult hitResult = MC.player.pick(range.getValue(), 0, false);
 		if(!(hitResult instanceof BlockHitResult blockHitResult)
 			|| blockHitResult.getType() != HitResult.Type.MISS)

@@ -10,7 +10,9 @@ package net.wurstclient.hacks;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -164,6 +166,7 @@ public final class InstaBuildHack extends Hack
 	{
 		Inventory inventory = MC.player.getInventory();
 		int oldSlot = inventory.getSelectedSlot();
+		LinkedHashSet<Item> missingItems = new LinkedHashSet<>();
 		
 		for(Map.Entry<BlockPos, Item> entry : remainingBlocks.entrySet())
 		{
@@ -180,7 +183,16 @@ public final class InstaBuildHack extends Hack
 			
 			if(useSavedBlocks.isChecked() && item != Items.AIR
 				&& !MC.player.getMainHandItem().is(item))
+			{
 				giveOrSelectItem(item);
+				
+				// don't build it from the wrong block
+				if(!MC.player.getMainHandItem().is(item))
+				{
+					missingItems.add(item);
+					continue;
+				}
+			}
 			
 			InteractionSimulator.rightClickBlock(params.toHitResult(),
 				SwingHand.OFF);
@@ -188,6 +200,12 @@ public final class InstaBuildHack extends Hack
 		
 		inventory.setSelectedSlot(oldSlot);
 		remainingBlocks.clear();
+		
+		if(!missingItems.isEmpty())
+			ChatUtils.warning("InstaBuild needs these blocks in your hotbar: "
+				+ missingItems.stream()
+					.map(item -> new ItemStack(item).getHoverName().getString())
+					.collect(Collectors.joining(", ")));
 	}
 	
 	private void giveOrSelectItem(Item item)
@@ -205,6 +223,7 @@ public final class InstaBuildHack extends Hack
 		
 		ItemStack stack = new ItemStack(item);
 		InventoryUtils.setCreativeStack(slot, stack);
+		inventory.setSelectedSlot(slot);
 	}
 	
 	private void loadSelectedTemplate()

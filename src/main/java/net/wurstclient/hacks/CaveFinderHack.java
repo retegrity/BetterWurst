@@ -19,9 +19,13 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.WurstRenderLayers;
@@ -65,8 +69,7 @@ public final class CaveFinderHack extends Hack
 	private boolean notify;
 	
 	private final ChunkSearcherCoordinator coordinator =
-		new ChunkSearcherCoordinator(
-			(pos, state) -> state.getBlock() == Blocks.CAVE_AIR, area);
+		new ChunkSearcherCoordinator(CaveFinderHack::isCave, area);
 	
 	private ForkJoinPool forkJoinPool;
 	private ForkJoinTask<HashSet<BlockPos>> getMatchingBlocksTask;
@@ -84,6 +87,29 @@ public final class CaveFinderHack extends Hack
 		addSetting(limit);
 		addSetting(color);
 		addSetting(opacity);
+	}
+	
+	/**
+	 * Normal caves are made of normal air. Only a few things use cave air,
+	 * like mineshafts, strongholds and dungeons. Called from other threads.
+	 */
+	private static boolean isCave(BlockPos pos, BlockState state)
+	{
+		if(state.is(Blocks.CAVE_AIR))
+			return true;
+		
+		if(!state.isAir())
+			return false;
+			
+		// the Nether is one big cave, and everything below the islands in the
+		// End would be "underground"
+		ClientLevel level = MC.level;
+		if(level == null || level.dimensionType().hasCeiling()
+			|| level.dimensionTypeRegistration().is(BuiltinDimensionTypes.END))
+			return false;
+		
+		return pos.getY() < level.getHeight(
+			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
 	}
 	
 	@Override

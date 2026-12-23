@@ -22,9 +22,11 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.wurstclient.Category;
@@ -156,6 +158,16 @@ public final class AutoArmorHack extends Hack
 			// needs 1 free slot where it can put the old armor
 			ItemStack oldArmor = player.getItemBySlot(type);
 			if(!oldArmor.isEmpty() && inventory.getFreeSlot() == -1)
+				continue;
+			
+			// can't be taken off
+			if(!player.isCreative() && EnchantmentHelper.has(oldArmor,
+				EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE))
+				continue;
+			
+			// don't make you fall out of the sky
+			if(player.isFallFlying()
+				&& LivingEntity.canGlideUsing(oldArmor, type))
 				continue;
 			
 			// swap armor

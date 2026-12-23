@@ -25,7 +25,8 @@ public abstract class LocalPlayerMixin
 	/**
 	 * This mixin makes AutoSprint's "Omnidirectional Sprint" setting work.
 	 */
-	@WrapOperation(method = "shouldStopRunSprinting()Z",
+	@WrapOperation(
+		method = {"canStartSprinting()Z", "shouldStopRunSprinting()Z"},
 		at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/player/ClientInput;hasForwardImpulse()Z"))
 	private boolean wrapHasForwardImpulse(ClientInput input,
