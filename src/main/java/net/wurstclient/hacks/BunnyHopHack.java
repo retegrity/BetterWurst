@@ -47,12 +47,20 @@ public final class BunnyHopHack extends Hack
 		return jumpIf.getSelected().condition.test(player);
 	}
 	
+	/**
+	 * Uses the keys from this tick. zza and xxa would still be from the last
+	 * one, so BunnyHop would jump again after you let go.
+	 */
+	private static boolean isWalking(LocalPlayer player)
+	{
+		return player.input.getMoveVector().length() > 1e-5F;
+	}
+	
 	private enum JumpIf
 	{
-		SPRINTING("Sprinting",
-			p -> p.isSprinting() && (p.zza != 0 || p.xxa != 0)),
+		SPRINTING("Sprinting", p -> p.isSprinting() && isWalking(p)),
 		
-		WALKING("Walking", p -> p.zza != 0 || p.xxa != 0),
+		WALKING("Walking", BunnyHopHack::isWalking),
 		
 		ALWAYS("Always", p -> true);
 		

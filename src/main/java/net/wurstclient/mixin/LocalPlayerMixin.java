@@ -77,7 +77,8 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 	 * Changes the keys after the game reads them, so the server sees the
 	 * changed input too: jumps from JumpUtils, Legit Sneak, and BoatFly
 	 * hiding the sneak key while it uses it to fly down (so the server doesn't
-	 * make you get out of the vehicle).
+	 * make you get out of the vehicle), and AutoSprint and AutoSwim holding
+	 * the sprint key.
 	 */
 	@Inject(method = "aiStep()V",
 		at = @At(value = "INVOKE",
@@ -125,6 +126,16 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 			((ClientInputAccessor)player.input).wurst_setMoveVector(
 				new Vec2(leftImpulse, forwardImpulse).normalized());
 		}
+		
+		// needs the final movement vector
+		boolean holdSprint = hax.autoSprintHack.shouldHoldSprintKey(player)
+			|| hax.autoSwimHack.shouldHoldSprintKey(player);
+		keys = player.input.keyPresses;
+		if(holdSprint && !keys.sprint())
+			player.input.keyPresses = new Input(keys.forward(), keys.backward(),
+				keys.left(), keys.right(), keys.jump(), keys.shift(), true);
+		
+		hax.speedHackHack.onInputTick(player);
 	}
 	
 	@Inject(method = "sendPosition()V", at = @At("HEAD"))

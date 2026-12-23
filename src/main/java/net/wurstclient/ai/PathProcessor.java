@@ -71,6 +71,7 @@ public abstract class PathProcessor
 		
 		// disable sprinting
 		MC.player.setSprinting(false);
+		WURST.getHax().autoSprintHack.pauseThisTick();
 	}
 	
 	public static final void releaseControls()
