@@ -33,13 +33,22 @@ public final class AutoSprintHackTest extends SingleplayerTest
 		runWurstCommand("t AutoSprint on");
 		runWurstCommand("setcheckbox AutoSprint omnidirectional_sprint on");
 		Vec3 start = context.computeOnClient(mc -> mc.player.position());
-		input.holdKeyFor(GLFW.GLFW_KEY_A, 10);
+		input.holdKey(GLFW.GLFW_KEY_A);
+		context.waitTick();
+		boolean sprinting =
+			context.computeOnClient(mc -> mc.player.isSprinting());
+		context.waitTicks(9);
+		input.releaseKey(GLFW.GLFW_KEY_A);
 		double distance = context.computeOnClient(
 			mc -> mc.player.position().subtract(start).horizontalDistance());
 		context.runOnClient(mc -> {
 			mc.player.setDeltaMovement(Vec3.ZERO);
 			mc.player.avatarState().resetBob();
 		});
+		
+		if(!sprinting)
+			throw new RuntimeException(
+				"AutoSprint didn't start sprinting in the same tick");
 		
 		if(distance < 2)
 			throw new RuntimeException("Omnidirectional sprint only moved "
