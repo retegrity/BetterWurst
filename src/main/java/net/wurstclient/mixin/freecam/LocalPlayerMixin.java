@@ -91,4 +91,21 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 		return original.call(instance, camStart, camEnd, camBounds, predicate,
 			maxDistSq);
 	}
+	
+	/**
+	 * Vanilla uses these distances to find out whether the entity or the block
+	 * is in front, so they have to be measured from the camera too. Otherwise
+	 * you can't click entities that are on the far side of the camera.
+	 */
+	@WrapOperation(
+		method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
+	private static double measureFromCamera(Vec3 hitPos, Vec3 eyes,
+		Operation<Double> original, @Local(argsOnly = true) float partialTicks)
+	{
+		FreecamHack freecam = WurstClient.INSTANCE.getHax().freecamHack;
+		return original.call(hitPos, freecam.isClickingFromCamera()
+			? freecam.getCamPos(partialTicks) : eyes);
+	}
 }
