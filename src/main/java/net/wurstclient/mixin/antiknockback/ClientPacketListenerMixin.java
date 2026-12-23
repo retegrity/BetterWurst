@@ -33,7 +33,7 @@ public abstract class ClientPacketListenerMixin
 	/**
 	 * Applies AntiKnockback's settings to additive knockback (explosions) for
 	 * the local player. This doesn't call lerpMotion(), since EntityMixin would
-	 * then apply the strength settings again, and to your own movement too.
+	 * then apply the strength settings again.
 	 */
 	@WrapOperation(
 		method = "handleAddEntityMotion(Lnet/minecraft/network/protocol/game/ClientboundAddEntityMotionPacket;)V",

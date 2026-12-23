@@ -11,6 +11,7 @@ import java.util.ArrayDeque;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
@@ -103,6 +104,24 @@ public final class AntiKnockbackHack extends Hack
 		
 		return original.multiply(horizontalMultiplier, verticalMultiplier,
 			horizontalMultiplier);
+	}
+	
+	/**
+	 * Applies the strength settings to a velocity that replaces your own. Only
+	 * the change is reduced. Otherwise, you'd stop moving every time that you
+	 * get hurt, even by fire or poison, since the server doesn't know how fast
+	 * you're walking.
+	 */
+	public Vec3 modifyVelocity(Vec3 current, Vec3 original)
+	{
+		if(!isEnabled() || mode.getSelected() != Mode.REDUCE)
+			return original;
+		
+		double h = hStrength.getValue();
+		double v = vStrength.getValue();
+		return new Vec3(Mth.lerp(h, original.x, current.x),
+			Mth.lerp(v, original.y, current.y),
+			Mth.lerp(h, original.z, current.z));
 	}
 	
 	/**

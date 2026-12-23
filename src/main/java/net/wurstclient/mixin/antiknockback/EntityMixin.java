@@ -46,7 +46,8 @@ public abstract class EntityMixin
 			return;
 		}
 		
-		Vec3 knockback = hax.antiKnockbackHack.modifyKnockback(vec);
+		Vec3 knockback = hax.antiKnockbackHack
+			.modifyVelocity(player.getDeltaMovement(), vec);
 		vecRef.set(knockback);
 		if(fromHit)
 			hax.jumpResetHack.onKnockback(knockback);
