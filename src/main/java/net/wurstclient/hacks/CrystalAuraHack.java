@@ -14,14 +14,26 @@ import java.util.stream.Stream;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +42,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
+import net.wurstclient.RotationFaker;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
@@ -75,7 +88,7 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 	private final SliderSetting maxSelfDamage = new SliderSetting(
 		"Max self damage",
 		"Won't place or detonate crystals that would deal more than this much"
-			+ " damage to you (without armor).",
+			+ " damage to you, including your armor and the difficulty.",
 		4, 0, 20, 0.5, ValueDisplay.DECIMAL.withSuffix(" hearts"));
 	
 	private final CheckboxSetting hitCrystal =
@@ -270,9 +283,9 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 		AABB targetBox = target.getBoundingBox();
 		
 		// 1. detonate the best crystal that is already there
-		Optional<EndCrystal> crystal = getBestCrystal(targetBox);
-		if(crystal.isPresent())
-			return breakAction(crystal.get());
+		Action breakCrystal = getBreakAction(targetBox);
+		if(breakCrystal != null)
+			return breakCrystal;
 		
 		// 2. place a crystal where it would hurt the target right now
 		boolean canPlace =
@@ -291,14 +304,14 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 		AABB raisedBox = targetBox.move(0, HIT_KNOCKUP_HEIGHT, 0);
 		
 		// crystal ready that would hurt them once they're up -> hit them
-		if(getBestCrystal(raisedBox).isPresent())
+		if(getBreakAction(raisedBox) != null)
 			return hitAction();
 		
 		// otherwise place one for that first
 		return canPlace ? getPlaceAction(raisedBox) : null;
 	}
 	
-	private Optional<EndCrystal> getBestCrystal(AABB targetBox)
+	private Action getBreakAction(AABB targetBox)
 	{
 		double rangeSq = range.getValueSq();
 		Vec3 eyes = MC.player.getEyePosition();
@@ -307,9 +320,13 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 			.filter(e -> e.getId() != lastBrokenId)
 			.filter(e -> e.getBoundingBox().distanceToSqr(eyes) <= rangeSq)
 			.filter(e -> isWorthIt(e.position(), targetBox))
-			.max(Comparator.comparingDouble(
-				e -> getDamage(e.position(), targetBox, target)))
-			.map(EndCrystal.class::cast);
+			.sorted(
+				Comparator
+					.<EndCrystal> comparingDouble(
+						e -> getDamage(e.position(), targetBox, target))
+					.reversed())
+			.map(this::breakAction).filter(a -> a != null).findFirst()
+			.orElse(null);
 	}
 	
 	private Action getPlaceAction(AABB targetBox)
@@ -340,8 +357,8 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 			return false;
 		
 		LocalPlayer player = MC.player;
-		float selfDamage =
-			getDamage(crystalPos, player.getBoundingBox(), player);
+		float selfDamage = getDamageAfterArmor(
+			getDamage(crystalPos, player.getBoundingBox(), player));
 		return selfDamage <= maxSelfDamage.getValueF() * 2
 			&& selfDamage < player.getHealth() + player.getAbsorptionAmount();
 	}
@@ -410,25 +427,48 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 		
 		Vec3 faceCenter = Vec3.atCenterOf(base)
 			.add(Vec3.atLowerCornerOf(best.getUnitVec3i()).scale(0.5));
-		return new Action(ActionType.PLACE, base, best,
-			aimPoint.get(base, best, faceCenter), null);
+		Vec3 aim =
+			aimPoint.getClickable(base, best, faceCenter, range.getValue());
+		if(aim == null)
+			return null;
+		
+		return new Action(ActionType.PLACE, base, best, aim, null);
 	}
 	
 	private Action breakAction(EndCrystal crystal)
 	{
 		BlockPos base = crystal.blockPosition().below();
+		Vec3 aim = getBreakAim(crystal, base);
+		if(aim == null)
+			return null;
+		
+		return new Action(ActionType.BREAK, base, Direction.UP, aim, crystal);
+	}
+	
+	private Vec3 getBreakAim(EndCrystal crystal, BlockPos base)
+	{
 		Vec3 eyes = MC.player.getEyePosition();
 		
 		// looking at the top of the block below the crystal also looks at
 		// the crystal, so the aim doesn't have to flick between them
-		Vec3 aim;
 		if(eyes.y > base.getY() + 1)
-			aim = aimPoint.get(base, Direction.UP,
-				Vec3.atCenterOf(base).add(0, 0.5, 0));
-		else
-			aim = getClosestPoint(crystal.getBoundingBox(), eyes);
+		{
+			Vec3 aim = aimPoint.getClickable(base, Direction.UP,
+				Vec3.atCenterOf(base).add(0, 0.5, 0), range.getValue());
+			if(aim != null)
+				return aim;
+		}
 		
-		return new Action(ActionType.BREAK, base, Direction.UP, aim, crystal);
+		// otherwise any part of the crystal that isn't behind a block
+		AABB box = crystal.getBoundingBox();
+		Vec3 center = box.getCenter();
+		return Stream
+			.of(getClosestPoint(box, eyes), center,
+				center.with(Axis.Y, box.maxY - 0.1),
+				center.with(Axis.Y, box.minY + 0.1))
+			.filter(aim -> looksAt(crystal, range.getValue(),
+				aim.subtract(eyes).normalize()))
+			.findFirst().orElse(null);
 	}
 	
 	private Action hitAction()
@@ -446,7 +486,10 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 		if(hit.getType() != HitResult.Type.BLOCK
 			|| !hit.getBlockPos().equals(action.base())
 			|| hit.getDirection() != action.side())
+		{
+			aimAgainIfStuck();
 			return;
+		}
 		
 		if(!rotationGuard.canPlace())
 		{
@@ -478,7 +521,8 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 		if(MC.player.getAttackStrengthScale(0.5F) < 0.9F)
 			return;
 		
-		if(!looksAt(entity, MC.player.entityInteractionRange()))
+		if(!looksAt(entity, MC.player.entityInteractionRange(),
+			getServerLookVec()))
 			return;
 		
 		MC.gameMode.attack(MC.player, entity);
@@ -488,8 +532,11 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 	
 	private void breakCrystal(Entity crystal)
 	{
-		if(!looksAt(crystal, range.getValue()))
+		if(!looksAt(crystal, range.getValue(), getServerLookVec()))
+		{
+			aimAgainIfStuck();
 			return;
+		}
 		
 		MC.gameMode.attack(MC.player, crystal);
 		attackSwing.swing();
@@ -501,13 +548,24 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 	}
 	
 	/**
-	 * Whether the rotation that will be sent this tick looks at the entity,
-	 * with no block in the way.
+	 * Picks another point if the rotation is done turning, but still doesn't
+	 * look at the right thing.
 	 */
-	private boolean looksAt(Entity entity, double reach)
+	private void aimAgainIfStuck()
+	{
+		RotationFaker rotationFaker = WURST.getRotationFaker();
+		if(rotationFaker.getLastTurnYawDelta() == 0
+			&& rotationFaker.getLastTurnPitchDelta() == 0)
+			aimPoint.next();
+	}
+	
+	/**
+	 * Whether that direction looks at the entity, with no block in the way.
+	 */
+	private boolean looksAt(Entity entity, double reach, Vec3 lookVec)
 	{
 		Vec3 eyes = MC.player.getEyePosition();
-		Vec3 end = eyes.add(getServerLookVec().scale(reach));
+		Vec3 end = eyes.add(lookVec.scale(reach));
 		Optional<Vec3> entityHit = entity.getBoundingBox().clip(eyes, end);
 		if(entityHit.isEmpty())
 			return false;
@@ -553,6 +611,56 @@ public final class CrystalAuraHack extends Hack implements UpdateListener
 		
 		double impact = (1 - dist) * getSeenPercent(center, box, entity);
 		return (float)((impact * impact + impact) / 2 * 7 * diameter + 1);
+	}
+	
+	/**
+	 * How much of an explosion's damage you would really take, with the
+	 * difficulty, armor, Resistance and Protection enchantments, in the same
+	 * order as vanilla. The client knows all of these about you, but not about
+	 * other players.
+	 */
+	private float getDamageAfterArmor(float damage)
+	{
+		LocalPlayer player = MC.player;
+		if(damage <= 0)
+			return 0;
+		
+		damage = switch(MC.level.getDifficulty())
+		{
+			case PEACEFUL -> 0;
+			case EASY -> Math.min(damage / 2 + 1, damage);
+			case NORMAL -> damage;
+			case HARD -> damage * 1.5F;
+		};
+		
+		damage = CombatRules.getDamageAfterAbsorb(player, damage,
+			MC.level.damageSources().explosion(null, null),
+			player.getArmorValue(),
+			(float)player.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+		
+		MobEffectInstance resistance = player.getEffect(MobEffects.RESISTANCE);
+		if(resistance != null)
+			damage *= Math.max(0, 1 - (resistance.getAmplifier() + 1) * 0.2F);
+		
+		// each level counts as 1 for Protection and 2 for Blast Protection
+		int protection = 0;
+		for(EquipmentSlot slot : EquipmentSlot.VALUES)
+			if(slot.isArmor())
+			{
+				ItemStack stack = player.getItemBySlot(slot);
+				protection += getLevel(Enchantments.PROTECTION, stack)
+					+ 2 * getLevel(Enchantments.BLAST_PROTECTION, stack);
+			}
+		
+		return CombatRules.getDamageAfterMagicAbsorb(damage, protection);
+	}
+	
+	private int getLevel(ResourceKey<Enchantment> enchantment, ItemStack stack)
+	{
+		return MC.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+			.get(enchantment)
+			.map(e -> EnchantmentHelper.getItemEnchantmentLevel(e, stack))
+			.orElse(0);
 	}
 	
 	/**

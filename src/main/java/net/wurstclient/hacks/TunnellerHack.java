@@ -10,6 +10,7 @@ package net.wurstclient.hacks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.function.Predicate;
 
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -20,7 +21,9 @@ import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.wurstclient.Category;
@@ -330,6 +334,20 @@ public final class TunnellerHack extends Hack
 					&& BlockUtils.getBlock(pos) instanceof TorchBlock)
 					continue;
 				
+				// leave bedrock alone, unless it blocks the way
+				if(!MC.player.getAbilities().instabuild
+					&& BlockUtils.isUnbreakable(pos))
+				{
+					if(!isInWalkingPath(pos))
+						continue;
+					
+					ChatUtils.error("The tunnel is blocked by "
+						+ BlockUtils.getBlock(pos).getName().getString()
+						+ ", cannot continue.");
+					setEnabled(false);
+					return;
+				}
+				
 				if(currentBlock == null)
 					currentBlock = pos;
 				
@@ -381,6 +399,17 @@ public final class TunnellerHack extends Hack
 			}
 			
 			overlay.updateProgress();
+		}
+		
+		private boolean isInWalkingPath(BlockPos pos)
+		{
+			int height = pos.getY() - start.getY();
+			if(height != 0 && height != 1)
+				return false;
+			
+			// same line as the start, no matter how far away
+			return direction.getAxis() == Axis.X ? pos.getZ() == start.getZ()
+				: pos.getX() == start.getX();
 		}
 	}
 	
@@ -471,7 +500,8 @@ public final class TunnellerHack extends Hack
 			
 			BlockPos pos = blocks.stream().max(comparator).get();
 			
-			if(!equipSolidBlock(pos))
+			InteractionHand hand = equipSolidBlock(pos);
+			if(hand == null)
 			{
 				ChatUtils.error(
 					"Found a hole in the tunnel's floor but don't have any blocks to fill it with.");
@@ -480,7 +510,7 @@ public final class TunnellerHack extends Hack
 			}
 			
 			if(BlockUtils.getState(pos).canBeReplaced())
-				placeBlockSimple(pos);
+				placeBlockSimple(pos, hand);
 			else
 			{
 				WURST.getHax().autoToolHack.equipBestTool(pos, false, true, 0);
@@ -488,33 +518,31 @@ public final class TunnellerHack extends Hack
 			}
 		}
 		
-		private boolean equipSolidBlock(BlockPos pos)
+		/**
+		 * Returns the hand that has the block, or null if you don't have any.
+		 */
+		private InteractionHand equipSolidBlock(BlockPos pos)
 		{
-			for(int slot = 0; slot < 9; slot++)
-			{
-				// filter out non-block items
-				ItemStack stack = MC.player.getInventory().getItem(slot);
-				if(stack.isEmpty() || !(stack.getItem() instanceof BlockItem))
-					continue;
-				
-				Block block = Block.byItem(stack.getItem());
-				
-				// filter out non-solid blocks
-				BlockState state = block.defaultBlockState();
-				if(!state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE,
-					BlockPos.ZERO))
-					continue;
-				
-				// filter out blocks that would fall
-				if(block instanceof FallingBlock
-					&& FallingBlock.isFree(BlockUtils.getState(pos.below())))
-					continue;
-				
-				MC.player.getInventory().setSelectedSlot(slot);
-				return true;
-			}
+			return equipItem(stack -> isSolidBlock(stack, pos));
+		}
+		
+		private boolean isSolidBlock(ItemStack stack, BlockPos pos)
+		{
+			// filter out non-block items
+			if(stack.isEmpty() || !(stack.getItem() instanceof BlockItem))
+				return false;
 			
-			return false;
+			Block block = Block.byItem(stack.getItem());
+			
+			// filter out non-solid blocks
+			BlockState state = block.defaultBlockState();
+			if(!state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE,
+				BlockPos.ZERO))
+				return false;
+			
+			// filter out blocks that would fall
+			return !(block instanceof FallingBlock)
+				|| !FallingBlock.isFree(BlockUtils.getState(pos.below()));
 		}
 	}
 	
@@ -698,7 +726,8 @@ public final class TunnellerHack extends Hack
 		@Override
 		public void run()
 		{
-			if(!equipTorch())
+			InteractionHand hand = equipItem(this::isTorch);
+			if(hand == null)
 			{
 				ChatUtils.error("Out of torches.");
 				setEnabled(false);
@@ -706,28 +735,13 @@ public final class TunnellerHack extends Hack
 			}
 			
 			IKeyMapping.get(MC.options.keyShift).forceDown(true);
-			placeBlockSimple(nextTorch);
+			placeBlockSimple(nextTorch, hand);
 		}
 		
-		private boolean equipTorch()
+		private boolean isTorch(ItemStack stack)
 		{
-			for(int slot = 0; slot < 9; slot++)
-			{
-				// filter out non-block items
-				ItemStack stack = MC.player.getInventory().getItem(slot);
-				if(stack.isEmpty() || !(stack.getItem() instanceof BlockItem))
-					continue;
-				
-				// filter out non-torch blocks
-				Block block = Block.byItem(stack.getItem());
-				if(!(block instanceof TorchBlock))
-					continue;
-				
-				MC.player.getInventory().setSelectedSlot(slot);
-				return true;
-			}
-			
-			return false;
+			return stack.getItem() instanceof BlockItem
+				&& Block.byItem(stack.getItem()) instanceof TorchBlock;
 		}
 	}
 	
@@ -748,7 +762,28 @@ public final class TunnellerHack extends Hack
 		}
 	}
 	
-	private void placeBlockSimple(BlockPos pos)
+	/**
+	 * Selects the first matching item in the hotbar, or uses the one in the
+	 * offhand.
+	 *
+	 * @return the hand that has the item, or null if there isn't one
+	 */
+	private InteractionHand equipItem(Predicate<ItemStack> predicate)
+	{
+		for(int slot = 0; slot < 9; slot++)
+		{
+			if(!predicate.test(MC.player.getInventory().getItem(slot)))
+				continue;
+			
+			MC.player.getInventory().setSelectedSlot(slot);
+			return InteractionHand.MAIN_HAND;
+		}
+		
+		return predicate.test(MC.player.getOffhandItem())
+			? InteractionHand.OFF_HAND : null;
+	}
+	
+	private void placeBlockSimple(BlockPos pos, InteractionHand hand)
 	{
 		Direction side = null;
 		Direction[] sides = Direction.values();
@@ -811,8 +846,12 @@ public final class TunnellerHack extends Hack
 			return;
 		
 		// place block
-		IMC.getGameMode().rightClickBlock(pos.relative(side),
-			side.getOpposite(), hitVec);
+		if(hand == InteractionHand.MAIN_HAND)
+			IMC.getGameMode().rightClickBlock(pos.relative(side),
+				side.getOpposite(), hitVec);
+		else
+			MC.gameMode.useItemOn(MC.player, hand, new BlockHitResult(hitVec,
+				side.getOpposite(), pos.relative(side), false));
 		
 		// reset timer
 		MC.rightClickDelay = 4;

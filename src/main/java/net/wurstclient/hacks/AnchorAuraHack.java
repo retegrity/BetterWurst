@@ -204,9 +204,11 @@ public final class AnchorAuraHack extends Hack implements UpdateListener
 		busy = true;
 		
 		// keep aiming during the delay, but don't click
+		Vec3 aim = aimPoint.getClickable(action.clickPos(), action.side(),
+			action.hitVec(), range.getValue());
 		WURST.getRotationFaker().faceVectorSmoothly(
-			aimPoint.get(action.clickPos(), action.side(), action.hitVec()),
-			turnSpeed.getValueF(), 2, returnSpeed.getValueF());
+			aim != null ? aim : action.hitVec(), turnSpeed.getValueF(), 2,
+			returnSpeed.getValueF());
 		rotationGuard.onTurn(WURST.getRotationFaker().getLastTurnYawDelta(),
 			WURST.getRotationFaker().getLastTurnPitchDelta());
 		

@@ -8,16 +8,13 @@
 package net.wurstclient.hacks;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.UseEffects;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
-import net.wurstclient.events.UpdateListener;
 import net.wurstclient.hack.Hack;
 import net.wurstclient.settings.CheckboxSetting;
 
 @SearchTags({"auto sprint"})
-public final class AutoSprintHack extends Hack implements UpdateListener
+public final class AutoSprintHack extends Hack
 {
 	private final CheckboxSetting allDirections =
 		new CheckboxSetting("Omnidirectional Sprint",
@@ -25,6 +22,8 @@ public final class AutoSprintHack extends Hack implements UpdateListener
 	
 	private final CheckboxSetting hungry = new CheckboxSetting("Hungry Sprint",
 		"Sprint even on low hunger.", false);
+	
+	private boolean pausedThisTick;
 	
 	public AutoSprintHack()
 	{
@@ -34,53 +33,40 @@ public final class AutoSprintHack extends Hack implements UpdateListener
 		addSetting(hungry);
 	}
 	
-	@Override
-	protected void onEnable()
+	/**
+	 * Skips the current tick, for hacks that walk by themselves and shouldn't
+	 * sprint. Call it in onUpdate().
+	 */
+	public void pauseThisTick()
 	{
-		EVENTS.add(UpdateListener.class, this);
-	}
-	
-	@Override
-	protected void onDisable()
-	{
-		EVENTS.remove(UpdateListener.class, this);
-	}
-	
-	@Override
-	public void onUpdate()
-	{
-		LocalPlayer player = MC.player;
-		if(player.horizontalCollision || player.isShiftKeyDown())
-			return;
-		
-		if(player.isSwimming())
-			return;
-		
-		if(player.isUnderWater() && !player.getAbilities().flying)
-			return;
-		
-		if(!allDirections.isChecked() && player.zza <= 0)
-			return;
-		
-		if(player.input.getMoveVector().length() <= 1e-5F)
-			return;
-		
-		if(isSlowedByItem(player)
-			&& !WURST.getHax().noSlowdownHack.shouldKeepSprinting())
-			return;
-		
-		player.setSprinting(true);
+		pausedThisTick = true;
 	}
 	
 	/**
-	 * Whether you're using an item that doesn't let you sprint in vanilla, like
-	 * food or a bow. Same as LocalPlayer.isSlowDueToUsingItem().
+	 * Whether AutoSprint holds the sprint key in this tick, so the game starts
+	 * sprinting by itself in the same tick, and the server sees the sprint key
+	 * like with a real player. Doing this in onUpdate() would be too early,
+	 * since the game reads the movement keys after that. Called from
+	 * LocalPlayerMixin.
 	 */
-	private boolean isSlowedByItem(LocalPlayer player)
+	public boolean shouldHoldSprintKey(LocalPlayer player)
 	{
-		return player.isUsingItem() && !player.getUseItem()
-			.getOrDefault(DataComponents.USE_EFFECTS, UseEffects.DEFAULT)
-			.canSprint();
+		boolean paused = pausedThisTick;
+		pausedThisTick = false;
+		if(!isEnabled() || paused)
+			return false;
+		
+		// sprinting underwater would start swimming, that's what AutoSwim does
+		if(player.isSwimming())
+			return false;
+		
+		if(player.isUnderWater() && !player.getAbilities().flying)
+			return false;
+		
+		if(allDirections.isChecked())
+			return player.input.getMoveVector().length() > 1e-5F;
+		
+		return player.input.hasForwardImpulse();
 	}
 	
 	public boolean shouldOmniSprint()

@@ -83,6 +83,11 @@ public final class CommonNukerSettings implements LeftClickListener
 		if(flat.isChecked() && pos.getY() < MC.player.getY())
 			return false;
 		
+		// otherwise the Nukers would try to break bedrock forever
+		if(!MC.player.getAbilities().instabuild
+			&& BlockUtils.isUnbreakable(pos))
+			return false;
+		
 		switch(mode.getSelected())
 		{
 			default:

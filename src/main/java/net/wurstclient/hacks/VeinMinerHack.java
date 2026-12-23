@@ -11,7 +11,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -128,16 +127,13 @@ public final class VeinMinerHack extends Hack
 			return;
 		
 		BlockPos eyesBlock = BlockPos.containing(MC.player.getEyePosition());
-		double rangeSq = range.getValueSq();
 		int blockRange = range.getValueCeil();
 		
-		Stream<BlockBreakingParams> stream = BlockUtils
-			.getAllInBoxStream(eyesBlock, blockRange)
-			.filter(this::shouldBreakBlock)
-			.map(BlockBreaker::getBlockBreakingParams).filter(Objects::nonNull)
-			.filter(params -> params.distanceSq() <= rangeSq)
-			.filter(params -> !checkLOS.isChecked() || params.lineOfSight())
-			.sorted(BlockBreaker.comparingParams());
+		Stream<BlockBreakingParams> stream =
+			BlockUtils.getAllInBoxStream(eyesBlock, blockRange)
+				.filter(this::shouldBreakBlock)
+				.map(BlockBreaker::getBlockBreakingParams)
+				.filter(this::canReach).sorted(BlockBreaker.comparingParams());
 		
 		// Break all blocks in creative mode
 		if(MC.player.getAbilities().instabuild)
@@ -178,6 +174,12 @@ public final class VeinMinerHack extends Hack
 		return currentVein.contains(pos);
 	}
 	
+	private boolean canReach(BlockBreakingParams params)
+	{
+		return params != null && params.distanceSq() <= range.getValueSq()
+			&& (!checkLOS.isChecked() || params.lineOfSight());
+	}
+	
 	private boolean breakOneBlock(BlockBreakingParams params)
 	{
 		WURST.getRotationFaker().faceVectorPacket(params.hitVec());
@@ -192,9 +194,6 @@ public final class VeinMinerHack extends Hack
 	@Override
 	public void onLeftClick(LeftClickEvent event)
 	{
-		if(!currentVein.isEmpty())
-			return;
-		
 		if(!(MC.hitResult instanceof BlockHitResult bHitResult)
 			|| bHitResult.getType() != HitResult.Type.BLOCK)
 			return;
@@ -202,6 +201,12 @@ public final class VeinMinerHack extends Hack
 		if(!multiIdList.contains(BlockUtils.getBlock(bHitResult.getBlockPos())))
 			return;
 		
+		// finish the current vein first, unless the rest of it is out of reach
+		if(currentVein.stream().filter(this::shouldBreakBlock)
+			.map(BlockBreaker::getBlockBreakingParams).anyMatch(this::canReach))
+			return;
+		
+		currentVein.clear();
 		buildVein(bHitResult.getBlockPos());
 	}
 	

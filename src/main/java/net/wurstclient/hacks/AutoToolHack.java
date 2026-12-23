@@ -230,7 +230,7 @@ public final class AutoToolHack extends Hack
 		// If there's an empty slot in the main inventory,
 		// shift-click the damaged item out of the hotbar
 		OptionalInt emptySlot = IntStream.range(9, 36)
-			.filter(i -> !inv.getItem(i).isEmpty()).findFirst();
+			.filter(i -> inv.getItem(i).isEmpty()).findFirst();
 		if(emptySlot.isPresent())
 		{
 			gm.windowClick_QUICK_MOVE(
@@ -258,7 +258,7 @@ public final class AutoToolHack extends Hack
 		
 		// Failing all of the above (whole inventory full of damaged tools),
 		// just swap with the top-left slot
-		gm.windowClick_SWAP(0, selectedSlot);
+		gm.windowClick_SWAP(9, selectedSlot);
 	}
 	
 	private boolean isWrongTool(ItemStack heldItem, BlockState state)

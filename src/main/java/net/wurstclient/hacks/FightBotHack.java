@@ -69,6 +69,7 @@ public final class FightBotHack extends Hack
 	private EntityPathFinder pathFinder;
 	private PathProcessor processor;
 	private int ticksProcessing;
+	private boolean moving;
 	
 	public FightBotHack()
 	{
@@ -117,6 +118,7 @@ public final class FightBotHack extends Hack
 		pathFinder = null;
 		processor = null;
 		ticksProcessing = 0;
+		moving = false;
 		PathProcessor.releaseControls();
 	}
 	
@@ -126,7 +128,10 @@ public final class FightBotHack extends Hack
 		speed.updateTimer();
 		
 		if(pauseOnContainers.shouldPause())
+		{
+			stopMoving();
 			return;
+		}
 		
 		// set entity
 		Stream<Entity> stream = EntityUtils.getMeleeAttackableEntities();
@@ -136,8 +141,12 @@ public final class FightBotHack extends Hack
 			.min(Comparator.comparingDouble(EntityUtils::distanceToHitboxSq))
 			.orElse(null);
 		if(entity == null)
+		{
+			stopMoving();
 			return;
+		}
 		
+		moving = true;
 		WURST.getHax().autoSwordHack.setSlot(entity);
 		
 		if(useAi.isChecked())
@@ -221,6 +230,19 @@ public final class FightBotHack extends Hack
 		// attack entity
 		AttackUtils.attackAndSwing(entity, attackSwing::swing);
 		speed.resetTimer();
+	}
+	
+	/**
+	 * Lets go of the keys when there is nothing to follow, or you would keep
+	 * walking.
+	 */
+	private void stopMoving()
+	{
+		if(!moving)
+			return;
+		
+		moving = false;
+		PathProcessor.releaseControls();
 	}
 	
 	@Override

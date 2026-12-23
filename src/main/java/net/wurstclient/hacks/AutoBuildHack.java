@@ -9,6 +9,7 @@ package net.wurstclient.hacks;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,6 +100,7 @@ public final class AutoBuildHack extends Hack
 	private AutoBuildTemplate template;
 	private LinkedHashMap<BlockPos, Item> remainingBlocks =
 		new LinkedHashMap<>();
+	private final HashSet<Item> missingItems = new HashSet<>();
 	
 	public AutoBuildHack()
 	{
@@ -188,6 +190,7 @@ public final class AutoBuildHack extends Hack
 		Direction direction = MC.player.getDirection();
 		remainingBlocks = template.getBlocksToPlace(startPos, direction);
 		
+		missingItems.clear();
 		status = Status.BUILDING;
 	}
 	
@@ -273,8 +276,18 @@ public final class AutoBuildHack extends Hack
 			if(useSavedBlocks.isChecked() && item != Items.AIR
 				&& !MC.player.getMainHandItem().is(item))
 			{
-				giveOrSelectItem(item);
-				return;
+				if(giveOrSelectItem(item))
+					return;
+				
+				if(missingItems.add(item))
+					ChatUtils.warning("AutoBuild needs "
+						+ new ItemStack(item).getHoverName().getString()
+						+ ", but you don't have any.");
+				
+				if(strictBuildOrder.isChecked())
+					return;
+				else
+					continue;
 			}
 			
 			MC.rightClickDelay = 4;
@@ -285,13 +298,16 @@ public final class AutoBuildHack extends Hack
 		}
 	}
 	
-	private void giveOrSelectItem(Item item)
+	/**
+	 * @return false if you don't have that item
+	 */
+	private boolean giveOrSelectItem(Item item)
 	{
 		if(InventoryUtils.selectItem(item, 36, true))
-			return;
+			return true;
 		
 		if(!MC.player.hasInfiniteMaterials())
-			return;
+			return false;
 		
 		Inventory inventory = MC.player.getInventory();
 		int slot = inventory.getFreeSlot();
@@ -299,7 +315,7 @@ public final class AutoBuildHack extends Hack
 			slot = inventory.getSelectedSlot();
 		
 		ItemStack stack = new ItemStack(item);
-		InventoryUtils.setCreativeStack(slot, stack);
+		return InventoryUtils.setCreativeStack(slot, stack);
 	}
 	
 	private void loadSelectedTemplate()
