@@ -35,8 +35,8 @@ public abstract class ClientPacketListenerMixin
 	private Optional<Vec3> onHandleExplosionPlayerKnockback(
 		Optional<Vec3> original)
 	{
-		return original.map(
-			WurstClient.INSTANCE.getHax().antiKnockbackHack::modifyKnockback);
+		return original.map(WurstClient.INSTANCE
+			.getHax().antiKnockbackHack::modifyExplosionKnockback);
 	}
 	
 	/**

@@ -11,6 +11,7 @@ import java.util.ArrayDeque;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
@@ -25,6 +26,10 @@ import net.wurstclient.settings.SliderSetting.ValueDisplay;
 public final class AntiKnockbackHack extends Hack
 	implements PacketOutputListener
 {
+	// They fly 1.5 blocks per tick and their explosion reaches 2.4 blocks, but
+	// the client is a bit behind.
+	private static final double MAX_WIND_CHARGE_DISTANCE = 5;
+	
 	private final EnumSetting<Mode> mode = new EnumSetting<>("Mode",
 		"\u00a7lReduce\u00a7r mode makes knockback weaker.\n"
 			+ "\u00a7lDelay\u00a7r mode makes knockback hit you later.",
@@ -98,6 +103,32 @@ public final class AntiKnockbackHack extends Hack
 		
 		return original.multiply(horizontalMultiplier, verticalMultiplier,
 			horizontalMultiplier);
+	}
+	
+	/**
+	 * Same as {@link #modifyKnockback(Vec3)}, but for the knockback of an
+	 * explosion, which is added to your velocity. Lets you jump with your own
+	 * wind charges.
+	 */
+	public Vec3 modifyExplosionKnockback(Vec3 original)
+	{
+		if(!isOwnWindCharge())
+			return modifyKnockback(original);
+		
+		// older knockback in Delay mode would replace the jump later
+		release(true);
+		return original;
+	}
+	
+	/**
+	 * Whether an explosion that arrives right now is from your own wind
+	 * charge. The server sends the explosion before it removes the wind charge.
+	 */
+	public boolean isOwnWindCharge()
+	{
+		return isEnabled() && !MC.level.getEntitiesOfClass(WindCharge.class,
+			MC.player.getBoundingBox().inflate(MAX_WIND_CHARGE_DISTANCE),
+			e -> e.getOwner() == MC.player).isEmpty();
 	}
 	
 	/**
