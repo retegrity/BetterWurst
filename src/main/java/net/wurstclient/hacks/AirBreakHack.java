@@ -88,6 +88,10 @@ public final class AirBreakHack extends Hack
 			|| player.getAbilities().instabuild || player.isSpectator())
 			return false;
 		
+		// the server wouldn't get the packet that says you're on the ground
+		if(WURST.getHax().airStuckHack.isHidingMovement())
+			return false;
+		
 		double safeFallDistance =
 			player.getAttributeValue(Attributes.SAFE_FALL_DISTANCE);
 		return player.fallDistance < safeFallDistance - FALL_DAMAGE_MARGIN;
@@ -132,6 +136,15 @@ public final class AirBreakHack extends Hack
 		// on the ground
 		if(claimed)
 			sendRealState();
+	}
+	
+	/**
+	 * Whether the movement packet that's being sent right now is from
+	 * AirBreak.
+	 */
+	public boolean isSendingPacket()
+	{
+		return sending;
 	}
 	
 	private void sendRealState()
