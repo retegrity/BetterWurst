@@ -25,6 +25,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -47,6 +48,7 @@ import net.wurstclient.settings.SliderSetting.ValueDisplay;
 import net.wurstclient.settings.TakeItemsFromSetting;
 import net.wurstclient.settings.TakeItemsFromSetting.TakeItemsFrom;
 import net.wurstclient.util.InventoryUtils;
+import net.wurstclient.util.StandStillClicker;
 
 @SearchTags({"auto eat", "AutoFood", "auto food", "AutoFeeder", "auto feeder",
 	"AutoFeeding", "auto feeding", "AutoSoup", "auto soup"})
@@ -91,6 +93,9 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 		new CheckboxSetting("Allow chorus fruit",
 			"description.wurst.setting.autoeat.allow_chorus", false);
 	
+	// moves food from the inventory to the hotbar
+	private final StandStillClicker clicker = new StandStillClicker();
+	
 	private int oldSlot = -1;
 	private boolean eatingOffhand;
 	private int lastActionTick = -1;
@@ -127,6 +132,7 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 	{
 		EVENTS.remove(HandleInputListener.class, this);
 		
+		clicker.reset();
 		if(isEating())
 			stopEating();
 	}
@@ -140,6 +146,9 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 	@Override
 	public void onHandleInput()
 	{
+		if(clicker.update())
+			return;
+		
 		LocalPlayer player = MC.player;
 		
 		// Lets go of the use key once the off-hand food is eaten. The client
@@ -194,7 +203,30 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 	{
 		LocalPlayer player = MC.player;
 		Inventory inventory = player.getInventory();
-		int foodSlot = findBestFoodSlot(maxPoints);
+		
+		// vanilla would also stop using an item that was replaced later
+		// this tick
+		if(player.isUsingItem() && !ItemStack.isSameItem(
+			player.getItemInHand(player.getUsedItemHand()),
+			player.getUseItem()))
+			player.stopUsingItem();
+		
+		int foodSlot =
+			findBestFoodSlot(maxPoints, takeItemsFrom.getMaxInvSlot());
+		
+		// food in the inventory: move it to the hotbar first, unless you're
+		// already eating something else
+		if(foodSlot >= 9 && foodSlot != 40 && !isEatingAnything())
+		{
+			if(canMoveFood())
+			{
+				moveFood(foodSlot);
+				return;
+			}
+			
+			// can't move it right now, so eat something from the hotbar
+			foodSlot = findBestFoodSlot(maxPoints, 9);
+		}
 		
 		if(foodSlot == -1)
 		{
@@ -204,25 +236,22 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 			return;
 		}
 		
-		// food in the inventory: move it to the hotbar first
-		if(foodSlot >= 9 && foodSlot != 40)
-		{
-			if(InventoryUtils.isStandingStill())
-				InventoryUtils.selectItem(foodSlot);
-			return;
-		}
-		
-		// vanilla would also stop using an item that was replaced later
-		// this tick
-		if(player.isUsingItem() && !ItemStack.isSameItem(
-			player.getItemInHand(player.getUsedItemHand()),
-			player.getUseItem()))
-			player.stopUsingItem();
-			
 		// already eating, so just keep holding the use key, or vanilla stops
 		// eating
-		if(player.isUsingItem() && player.getUseItem().has(DataComponents.FOOD))
+		if(isEatingAnything())
 		{
+			if(!isEating())
+			{
+				// you're eating by yourself
+				if(MC.options.keyUse.isDown())
+					return;
+				
+				// you just let go, so finish it for you
+				oldSlot = inventory.getSelectedSlot();
+				eatingOffhand =
+					player.getUsedItemHand() == InteractionHand.OFF_HAND;
+			}
+			
 			IKeyMapping.get(MC.options.keyUse).forceDown(true);
 			return;
 		}
@@ -261,6 +290,40 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 		MC.rightClickDelay = 4;
 	}
 	
+	private boolean isEatingAnything()
+	{
+		return MC.player.isUsingItem()
+			&& MC.player.getUseItem().has(DataComponents.FOOD);
+	}
+	
+	/**
+	 * Moving food while you're walking stops you for a tick, so that only
+	 * happens if AutoEat is supposed to eat while you're walking. Not while
+	 * sneaking, since you could fall off the edge you're sneaking on.
+	 */
+	private boolean canMoveFood()
+	{
+		if(!clicker.canStart())
+			return false;
+		
+		if(InventoryUtils.isStandingStill())
+			return true;
+		
+		return eatWhileWalking.isChecked()
+			&& !MC.player.getLastSentInput().shift();
+	}
+	
+	private void moveFood(int slot)
+	{
+		// otherwise, the game would keep using the item you are holding
+		if(isEating())
+			IKeyMapping.get(MC.options.keyUse).forceDown(false);
+		
+		Item food = MC.player.getInventory().getItem(slot).getItem();
+		clicker.start(() -> InventoryUtils.selectItem(slot),
+			() -> MC.player.getInventory().getItem(slot).is(food));
+	}
+	
 	/**
 	 * Starts eating with the off-hand directly. Holding the use key to start
 	 * would make the game try the main hand first, which places the block
@@ -297,16 +360,15 @@ public final class AutoEatHack extends Hack implements HandleInputListener
 	public boolean isBusy()
 	{
 		int ticks = IMC.getTicks();
-		return isEnabled() && (lastActionTick == ticks || waitingTick == ticks);
+		return isEnabled() && (lastActionTick == ticks || waitingTick == ticks
+			|| clicker.isBusy());
 	}
 	
-	private int findBestFoodSlot(int maxPoints)
+	private int findBestFoodSlot(int maxPoints, int maxInvSlot)
 	{
 		Inventory inventory = MC.player.getInventory();
 		FoodProperties bestFood = null;
 		int bestSlot = -1;
-		
-		int maxInvSlot = takeItemsFrom.getMaxInvSlot();
 		
 		ArrayList<Integer> slots = new ArrayList<>();
 		if(maxInvSlot == 0)

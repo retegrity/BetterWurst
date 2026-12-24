@@ -121,6 +121,16 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 				&& player.getUsedItemHand() == InteractionHand.MAIN_HAND
 				&& isSoup(player.getMainHandItem()))
 			{
+				if(oldSlot == -1)
+				{
+					// you're eating it yourself
+					if(MC.options.keyUse.isDown())
+						return;
+					
+					// you just let go, so finish it for you
+					oldSlot = player.getInventory().getSelectedSlot();
+				}
+				
 				IKeyMapping.get(MC.options.keyUse).forceDown(true);
 				return;
 			}
@@ -162,7 +172,8 @@ public final class AutoSoupHack extends Hack implements HandleInputListener
 		int soupInInventory = findSoup(9, 36);
 		
 		// move soup in inventory to hotbar
-		if(soupInInventory != -1 && InventoryUtils.isStandingStill())
+		if(soupInInventory != -1 && InventoryUtils.hasFreeHotbarSlot()
+			&& InventoryUtils.isStandingStill())
 			IMC.getGameMode().windowClick_QUICK_MOVE(soupInInventory);
 	}
 	

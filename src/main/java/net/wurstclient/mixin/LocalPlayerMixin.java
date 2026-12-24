@@ -145,8 +145,14 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 		hax.speedHackHack.onInputTick(player);
 	}
 	
-	@Inject(method = "sendPosition()V", at = @At("HEAD"))
-	private void onSendPositionHEAD(CallbackInfo ci)
+	/**
+	 * Fires right before the movement packets, also while you're in a vehicle
+	 * (sendPosition() is only called when you're not).
+	 */
+	@Inject(method = "sendChanges()V",
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/player/LocalPlayer;isPassenger()Z"))
+	private void onSendChangesPreMotion(CallbackInfo ci)
 	{
 		EventManager.fire(PreMotionEvent.INSTANCE);
 		
@@ -155,8 +161,9 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer
 			WurstClient.INSTANCE.getRotationFaker().onPreMotion();
 	}
 	
-	@Inject(method = "sendPosition()V", at = @At("TAIL"))
-	private void onSendPositionTAIL(CallbackInfo ci)
+	// TAIL excludes the early return if !hasClientLoaded()
+	@Inject(method = "sendChanges()V", at = @At("TAIL"))
+	private void onSendChangesPostMotion(CallbackInfo ci)
 	{
 		if(WurstClient.INSTANCE.isEnabled())
 			WurstClient.INSTANCE.getRotationFaker().onPostMotion();

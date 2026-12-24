@@ -240,7 +240,7 @@ public final class AnchorAuraHack extends Hack implements UpdateListener
 		}
 		
 		selectSlot(action.slot());
-		if(!click(hit))
+		if(!click(hit, getHand(action.type())))
 			return;
 		
 		rotationGuard.onPlaced();
@@ -356,12 +356,18 @@ public final class AnchorAuraHack extends Hack implements UpdateListener
 		int glowstoneSlot = findHotbarSlot(s -> s.is(Items.GLOWSTONE));
 		
 		// CHARGE
-		if(getCharge(anchorPos) == 0)
+		// While you're holding glowstone in your offhand, right-clicking an
+		// anchor always charges it with that first, so it only explodes once
+		// it's fully charged.
+		int charge = getCharge(anchorPos);
+		boolean offhand = MC.player.getOffhandItem().is(Items.GLOWSTONE);
+		if(charge == 0 || offhand && charge < RespawnAnchorBlock.MAX_CHARGES)
 		{
-			if(glowstoneSlot == -1)
-				return null;
+			if(glowstoneSlot != -1)
+				return clickAnchor(ActionType.CHARGE, glowstoneSlot);
 			
-			return clickAnchor(ActionType.CHARGE, glowstoneSlot);
+			int slot = offhand ? findDetonateSlot() : -1;
+			return slot == -1 ? null : clickAnchor(ActionType.CHARGE, slot);
 		}
 		
 		// SHIELD
@@ -488,18 +494,27 @@ public final class AnchorAuraHack extends Hack implements UpdateListener
 		return BlockUtils.raycast(eyes, eyes.add(look.scale(range.getValue())));
 	}
 	
-	private boolean click(BlockHitResult hit)
+	/**
+	 * Charges anchors with the offhand if there is no glowstone in the hotbar.
+	 */
+	private InteractionHand getHand(ActionType type)
+	{
+		return type == ActionType.CHARGE
+			&& !MC.player.getMainHandItem().is(Items.GLOWSTONE)
+				? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+	}
+	
+	private boolean click(BlockHitResult hit, InteractionHand hand)
 	{
 		// same as vanilla's startUseItem(), without the extra useItem()
 		SwingAnimation swingAnimation =
-			MC.player.getMainHandItem().getInteractAnimation();
-		InteractionResult result =
-			MC.gameMode.useItemOn(MC.player, InteractionHand.MAIN_HAND, hit);
+			MC.player.getItemInHand(hand).getInteractAnimation();
+		InteractionResult result = MC.gameMode.useItemOn(MC.player, hand, hit);
 		if(!(result instanceof InteractionResult.Success success))
 			return false;
 		
 		if(success.swingSource() == InteractionResult.SwingSource.PREDICTED)
-			interactSwing.swing(InteractionHand.MAIN_HAND, swingAnimation);
+			interactSwing.swing(hand, swingAnimation);
 		
 		return true;
 	}

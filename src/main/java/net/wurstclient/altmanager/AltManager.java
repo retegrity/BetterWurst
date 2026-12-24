@@ -37,8 +37,16 @@ public final class AltManager
 		return false;
 	}
 	
+	/**
+	 * Adds the given Alt. If it's already in the list, the new one replaces
+	 * it, so that signing in again replaces an expired login.
+	 */
 	public void add(Alt alt)
 	{
+		int oldIndex = alts.indexOf(alt);
+		if(oldIndex != -1 && alts.remove(oldIndex).isFavorite())
+			alt.setFavorite(true);
+		
 		alts.add(alt);
 		sortAlts();
 		altsFile.save(this);
