@@ -118,6 +118,20 @@ public abstract class TitleScreenMixin extends Screen
 	}
 	
 	/**
+	 * Stops the multiplayer button being grayed out if the user's Microsoft
+	 * account is parental-control'd or banned from online play.
+	 */
+	@Inject(
+		method = "getMultiplayerDisabledReason()Lnet/minecraft/network/chat/Component;",
+		at = @At("HEAD"),
+		cancellable = true)
+	private void onGetMultiplayerDisabledReason(
+		CallbackInfoReturnable<Component> cir)
+	{
+		cir.setReturnValue(null);
+	}
+	
+	/**
 	 * Hides the vanilla copyright button, since the retro copyright text is
 	 * drawn in the top right corner instead.
 	 */
