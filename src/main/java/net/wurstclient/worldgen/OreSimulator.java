@@ -28,6 +28,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -285,7 +286,8 @@ public final class OreSimulator
 		
 		private boolean setBlock(BlockPos pos, BlockState state)
 		{
-			if(!canWrite(pos))
+			if(!canWrite(pos)
+				|| dim.getHeightAccessor().isOutsideBuildHeight(pos.getY()))
 				return false;
 			
 			getChunk(SectionPos.blockToSectionCoord(pos.getX()),
@@ -296,15 +298,16 @@ public final class OreSimulator
 		
 		/**
 		 * Like {@code WorldGenRegion}, features can only write into the
-		 * chunk and its direct neighbors.
+		 * chunk and its direct neighbors. That includes positions below the
+		 * world: veins can start there, and skipping those would change the
+		 * random numbers of all veins after them.
 		 */
 		private boolean canWrite(BlockPos pos)
 		{
 			int x = SectionPos.blockToSectionCoord(pos.getX());
 			int z = SectionPos.blockToSectionCoord(pos.getZ());
 			return Math.abs(x - center.x()) <= 1
-				&& Math.abs(z - center.z()) <= 1
-				&& !dim.getHeightAccessor().isOutsideBuildHeight(pos.getY());
+				&& Math.abs(z - center.z()) <= 1;
 		}
 		
 		private int getHeight(Heightmap.Types type, int x, int z)
@@ -446,7 +449,8 @@ public final class OreSimulator
 		
 		/**
 		 * The height of a column, the way heightmaps measure it: one above
-		 * the highest block that counts for the given heightmap.
+		 * the highest block that counts for the given heightmap. Trees don't
+		 * count, since ores are generated before them.
 		 */
 		private int getSimHeight(Heightmap.Types type, int x, int z)
 		{
@@ -484,9 +488,13 @@ public final class OreSimulator
 			Heightmap.Types type, int x, int z)
 		{
 			for(int y = 15; y >= 0; y--)
-				if(type.isOpaque().test(section.getBlockState(x, y, z)))
+			{
+				BlockState state = section.getBlockState(x, y, z);
+				if(type.isOpaque().test(state) && !state.is(BlockTags.LEAVES)
+					&& !state.is(BlockTags.LOGS))
 					return y;
-				
+			}
+			
 			return -1;
 		}
 		

@@ -19,9 +19,6 @@ import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.stream.Stream;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -58,32 +55,23 @@ import net.wurstclient.WurstClient;
  */
 public final class WorldgenData implements AutoCloseable
 {
-	private static final Logger LOGGER =
-		LoggerFactory.getLogger("BetterWurst Worldgen");
-	
 	private final long seed;
 	private final List<String> packs;
 	private final CloseableResourceManager resources;
-	private final LevelStorageSource.LevelStorageAccess storage;
 	private final RegistryAccess.Frozen registries;
 	private final StructureTemplateManager templates;
 	private final Map<ResourceKey<Level>, DimensionSim> dimensions =
 		new HashMap<>();
 	
 	private WorldgenData(long seed, List<String> packs,
-		CloseableResourceManager resources,
-		LevelStorageSource.LevelStorageAccess storage,
+		CloseableResourceManager resources, StructureTemplateManager templates,
 		RegistryAccess.Frozen registries)
 	{
 		this.seed = seed;
 		this.packs = packs;
 		this.resources = resources;
-		this.storage = storage;
+		this.templates = templates;
 		this.registries = registries;
-		
-		templates = new StructureTemplateManager(resources, storage,
-			DataFixers.getDataFixer(),
-			registries.lookupOrThrow(Registries.BLOCK));
 		
 		Registry<LevelStem> stems =
 			registries.lookupOrThrow(Registries.LEVEL_STEM);
@@ -134,28 +122,42 @@ public final class WorldgenData implements AutoCloseable
 		CloseableResourceManager resources =
 			new MultiPackResourceManager(PackType.SERVER_DATA, opened);
 		
-		LevelStorageSource.LevelStorageAccess storage = null;
 		try
 		{
 			RegistryAccess.Frozen registries = loadRegistries(resources);
 			
-			// jigsaw structures need a template manager, which needs a
-			// world folder, even though it only reads from the datapacks
-			storage = LevelStorageSource.createDefault(storageFolder)
-				.createAccess("templates_" + System.nanoTime());
-			
 			List<String> packNames =
 				selected.stream().filter(id -> !id.equals("vanilla"))
 					.map(id -> id.substring("file/".length())).toList();
-			return new WorldgenData(seed, packNames, resources, storage,
+			return new WorldgenData(seed, packNames, resources,
+				createTemplates(resources, registries, storageFolder),
 				registries);
 			
 		}catch(IOException | RuntimeException e)
 		{
 			resources.close();
-			if(storage != null)
-				storage.close();
 			throw e;
+		}
+	}
+	
+	/**
+	 * Jigsaw structures need a template manager, which needs a world folder.
+	 * It only remembers where to look for structures that were saved in that
+	 * world, so the folder can be deleted again right away.
+	 */
+	private static StructureTemplateManager createTemplates(
+		CloseableResourceManager resources, RegistryAccess.Frozen registries,
+		Path storageFolder) throws IOException
+	{
+		try(LevelStorageSource.LevelStorageAccess storage =
+			LevelStorageSource.createDefault(storageFolder)
+				.createAccess("templates_" + System.nanoTime()))
+		{
+			StructureTemplateManager templates = new StructureTemplateManager(
+				resources, storage, DataFixers.getDataFixer(),
+				registries.lookupOrThrow(Registries.BLOCK));
+			storage.deleteLevel();
+			return templates;
 		}
 	}
 	
@@ -264,22 +266,5 @@ public final class WorldgenData implements AutoCloseable
 	public void close()
 	{
 		resources.close();
-		try
-		{
-			storage.deleteLevel();
-			
-		}catch(IOException e)
-		{
-			LOGGER.warn("Couldn't delete the worldgen template folder", e);
-		}
-		
-		try
-		{
-			storage.close();
-			
-		}catch(IOException e)
-		{
-			LOGGER.warn("Couldn't close the worldgen template folder", e);
-		}
 	}
 }
