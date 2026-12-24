@@ -9,6 +9,7 @@ package net.wurstclient.hacks;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -251,6 +252,9 @@ public final class DetectorHack extends Hack implements UpdateListener,
 		TrackedPlayer player = tracked.get(uuid);
 		if(player == null)
 		{
+			if(!vanished.containsKey(uuid) && isNpc(info))
+				return;
+			
 			tracked.put(uuid, new TrackedPlayer(name, gameMode, tickCounter));
 			leaveMessages.removeIf(m -> m.isAbout(name));
 			
@@ -269,6 +273,24 @@ public final class DetectorHack extends Hack implements UpdateListener,
 				+ formatGameMode(gameMode) + ".");
 		
 		player.gameMode = gameMode;
+	}
+	
+	/**
+	 * NPC plugins add their NPCs to the tab list too, since the game needs that
+	 * to show their skins. Many take them off again after a while, which would
+	 * look like a player vanishing.
+	 */
+	private boolean isNpc(PlayerInfo info)
+	{
+		if(AntiBotHack.isNpcProfile(info.getProfile()))
+			return true;
+			
+		// Most NPCs are marked as hidden, so you don't see them when you open
+		// the tab list. Some servers hide everyone to show a custom list, but
+		// then you're hidden too.
+		Collection<PlayerInfo> listed = connection.getListedOnlinePlayers();
+		PlayerInfo self = connection.getPlayerInfo(MC.player.getUUID());
+		return self != null && listed.contains(self) && !listed.contains(info);
 	}
 	
 	/**
@@ -294,6 +316,11 @@ public final class DetectorHack extends Hack implements UpdateListener,
 		if(tickCounter - player.missingSince < vanishDelay.getValueI())
 			return false;
 			
+		// A vanished player disappears from the world too. NPCs stay where
+		// they are.
+		if(MC.level.getPlayerByUUID(uuid) != null)
+			return true;
+		
 		vanished.put(uuid, player.name);
 		ChatUtils.message(player.name + " has vanished.");
 		return true;
