@@ -126,9 +126,8 @@ public final class RotationFaker
 		if(!(event.getPacket() instanceof ServerboundUseItemPacket packet))
 			return;
 		
-		// in a vehicle, the movement packet always sends the camera rotation
 		LocalPlayer player = WurstClient.MC.player;
-		if(player == null || player.isPassenger())
+		if(player == null)
 			return;
 		
 		float yaw = packet.getYRot();
@@ -482,11 +481,14 @@ public final class RotationFaker
 	
 	/**
 	 * Whether MovementFix should calculate this tick's movement from the
-	 * server-side rotation instead of the camera rotation.
+	 * server-side rotation instead of the camera rotation. Not in vehicles,
+	 * since those move on their own rotation, so changing the keys would only
+	 * steer them the wrong way.
 	 */
 	public boolean isMovementCorrectionActive()
 	{
 		return (fakeRotation || managed || useRotationLocked)
+			&& !WurstClient.MC.player.isPassenger()
 			&& WurstClient.INSTANCE.getHax().movementFixHack.isEnabled();
 	}
 	

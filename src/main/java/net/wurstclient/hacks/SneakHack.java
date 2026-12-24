@@ -100,6 +100,10 @@ public final class SneakHack extends Hack
 	@Override
 	public void onPreMotion()
 	{
+		// the sneak key makes you get out of vehicles
+		if(MC.player.isPassenger())
+			return;
+		
 		IKeyMapping sneakKey = IKeyMapping.get(MC.options.keyShift);
 		
 		switch(mode.getSelected())
@@ -117,9 +121,6 @@ public final class SneakHack extends Hack
 		}
 	}
 	
-	/**
-	 * Unlike PreMotion, this also runs while you are in a vehicle.
-	 */
 	@Override
 	public void onUpdate()
 	{
