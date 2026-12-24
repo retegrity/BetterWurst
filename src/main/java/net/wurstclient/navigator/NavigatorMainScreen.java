@@ -16,6 +16,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -38,6 +39,7 @@ public final class NavigatorMainScreen extends NavigatorScreen
 	private String tooltip;
 	private int hoveredFeature = -1;
 	private int selectedFeature = 0;
+	private boolean pickedWithKeys;
 	private boolean mouseMoved = false;
 	private boolean hoveringArrow;
 	private int clickTimer = -1;
@@ -83,11 +85,19 @@ public final class NavigatorMainScreen extends NavigatorScreen
 		int keyCode = extractor.key();
 		boolean hasShiftDown = extractor.hasShiftDown();
 		
+		// the text might have changed since the last tick
+		updateSearch();
+		
 		if(keyCode == GLFW.GLFW_KEY_ENTER)
 			leftClick(selectedFeature);
 		
-		if(keyCode == GLFW.GLFW_KEY_SPACE)
+		if(keyCode == GLFW.GLFW_KEY_SPACE && isSpaceShortcut())
 			expand(selectedFeature);
+		
+		if(keyCode == GLFW.GLFW_KEY_TAB || keyCode == GLFW.GLFW_KEY_RIGHT
+			|| keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_DOWN
+			|| keyCode == GLFW.GLFW_KEY_UP)
+			pickedWithKeys = true;
 		
 		if(keyCode == GLFW.GLFW_KEY_RIGHT
 			|| keyCode == GLFW.GLFW_KEY_TAB && !hasShiftDown)
@@ -109,6 +119,27 @@ public final class NavigatorMainScreen extends NavigatorScreen
 		}else if(keyCode == GLFW.GLFW_KEY_UP)
 			if(selectedFeature - 3 > -1)
 				selectedFeature -= 3;
+	}
+	
+	/**
+	 * Whether space opens the settings instead of writing a space. That's the
+	 * case if there is no search, if it already ends with a space, or if a
+	 * feature was picked with the arrow keys or Tab.
+	 */
+	private boolean isSpaceShortcut()
+	{
+		String text = searchBar.getValue();
+		return text.isEmpty() || text.endsWith(" ") || pickedWithKeys;
+	}
+	
+	@Override
+	public boolean charTyped(CharacterEvent event)
+	{
+		// comes right after onKeyPress()
+		if(event.codepoint() == ' ' && isSpaceShortcut())
+			return true;
+		
+		return super.charTyped(event);
 	}
 	
 	@Override
@@ -183,26 +214,30 @@ public final class NavigatorMainScreen extends NavigatorScreen
 		wurst.getNavigator().addPreference(feature.getName());
 	}
 	
+	private void updateSearch()
+	{
+		String newText = searchBar.getValue();
+		if(clickTimer != -1 || newText.equals(lastSearchText))
+			return;
+		
+		Navigator navigator = WurstClient.INSTANCE.getNavigator();
+		
+		if(newText.isEmpty())
+			navigator.copyNavigatorList(navigatorDisplayList);
+		else
+			navigator.getSearchResults(navigatorDisplayList,
+				newText.toLowerCase().trim());
+		
+		setContentHeight(navigatorDisplayList.size() / 3 * 20);
+		lastSearchText = newText;
+		selectedFeature = 0;
+		pickedWithKeys = false;
+	}
+	
 	@Override
 	protected void onUpdate()
 	{
-		String newText = searchBar.getValue();
-		if(clickTimer == -1 && !newText.equals(lastSearchText))
-		{
-			Navigator navigator = WurstClient.INSTANCE.getNavigator();
-			
-			if(newText.isEmpty())
-				navigator.copyNavigatorList(navigatorDisplayList);
-			else
-			{
-				newText = newText.toLowerCase().trim();
-				navigator.getSearchResults(navigatorDisplayList, newText);
-			}
-			
-			setContentHeight(navigatorDisplayList.size() / 3 * 20);
-			lastSearchText = newText;
-			selectedFeature = 0;
-		}
+		updateSearch();
 		
 		if(expanding)
 			if(clickTimer < 4)

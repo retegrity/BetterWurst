@@ -18,6 +18,8 @@ import java.util.TreeMap;
 import org.joml.Matrix3x2fStack;
 import org.lwjgl.glfw.GLFW;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -231,6 +233,18 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 		
 		// text height
 		setContentHeight(getStringHeight(text));
+	}
+	
+	/**
+	 * Focuses the first button if this was opened with the keyboard, but not
+	 * while space is still held down, since that would keep pressing it.
+	 */
+	@Override
+	protected void setInitialFocus()
+	{
+		if(!InputConstants.isKeyDown(minecraft.getWindow(),
+			GLFW.GLFW_KEY_SPACE))
+			super.setInitialFocus();
 	}
 	
 	@Override
