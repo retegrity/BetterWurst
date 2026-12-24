@@ -25,8 +25,17 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.DragonEggBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -210,7 +219,7 @@ public enum BlockChainPlacer
 			if(!supportFilter.test(neighbor)
 				|| !BlockUtils.canBeClicked(neighbor)
 				|| BlockUtils.getState(neighbor).canBeReplaced()
-				|| BlockUtils.isInteractive(BlockUtils.getState(neighbor)))
+				|| reactsToClicks(BlockUtils.getState(neighbor)))
 				continue;
 			
 			// the face of the neighbor that touches pos
@@ -360,13 +369,30 @@ public enum BlockChainPlacer
 		return -1;
 	}
 	
+	/**
+	 * Whether right-clicking the block does something else than placing a
+	 * block against it.
+	 */
+	private static boolean reactsToClicks(BlockState state)
+	{
+		Block block = state.getBlock();
+		return BlockUtils.isInteractive(state) || block instanceof NoteBlock
+			|| block instanceof RespawnAnchorBlock
+			|| block instanceof ChiseledBookShelfBlock
+			|| block instanceof BedBlock || block instanceof DoorBlock
+			|| block instanceof TrapDoorBlock || block instanceof FenceGateBlock
+			|| block instanceof DragonEggBlock;
+	}
+	
 	public static boolean isUsableBlock(ItemStack stack)
 	{
 		if(stack.isEmpty() || !(stack.getItem() instanceof BlockItem item))
 			return false;
 		
+		// the next block couldn't be placed against it
 		Block block = item.getBlock();
-		if(block instanceof FallingBlock)
+		if(block instanceof FallingBlock
+			|| reactsToClicks(block.defaultBlockState()))
 			return false;
 		
 		return block.defaultBlockState().isCollisionShapeFullBlock(

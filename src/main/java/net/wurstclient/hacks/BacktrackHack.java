@@ -7,6 +7,7 @@
  */
 package net.wurstclient.hacks;
 
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.RejectedExecutionException;
@@ -39,6 +40,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
+import net.wurstclient.event.EventManager;
 import net.wurstclient.events.PacketInputListener;
 import net.wurstclient.events.PlayerAttacksEntityListener;
 import net.wurstclient.events.RenderListener;
@@ -333,7 +335,8 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 		
 		event.cancel();
 		long delay = delayNanos;
-		queue.add(new Held(packet, System.nanoTime() + delay));
+		queue.add(new Held(packet, System.nanoTime() + delay,
+			event.getNotifiedListeners()));
 		eventLoop.schedule(this::releaseDue, delay, TimeUnit.NANOSECONDS);
 	}
 	
@@ -345,7 +348,7 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 			&& (!holding || next.releaseTime() <= now))
 		{
 			queue.poll();
-			handle(next.packet());
+			handle(next);
 		}
 	}
 	
@@ -353,13 +356,13 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 	{
 		Held next;
 		while((next = queue.poll()) != null)
-			handle(next.packet());
+			handle(next);
 	}
 	
 	/**
 	 * Handles the packet like Connection.channelRead0() would have.
 	 */
-	private void handle(Packet<?> packet)
+	private void handle(Held held)
 	{
 		// drop packets from an old connection or protocol
 		Connection connection = this.connection;
@@ -368,9 +371,16 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 			|| connection.getPacketListener() != listener)
 			return;
 		
+		// the hacks after Backtrack haven't seen this packet yet
+		PacketInputEvent event =
+			new PacketInputEvent(held.packet(), held.notified());
+		EventManager.fire(event);
+		if(event.isCancelled())
+			return;
+		
 		try
 		{
-			genericsFtw(packet, listener);
+			genericsFtw(event.getPacket(), listener);
 			
 		}catch(RunningOnDifferentThreadException | RejectedExecutionException
 			| ClassCastException e)
@@ -456,6 +466,7 @@ public final class BacktrackHack extends Hack implements PacketInputListener,
 		return pos;
 	}
 	
-	private record Held(Packet<?> packet, long releaseTime)
+	private record Held(Packet<?> packet, long releaseTime,
+		List<PacketInputListener> notified)
 	{}
 }

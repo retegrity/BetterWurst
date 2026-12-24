@@ -21,12 +21,11 @@ import java.util.stream.Collectors;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -51,7 +50,7 @@ public final class HighlightCmd extends Command
 	implements UpdateListener, RenderListener
 {
 	private final Map<BlockPos, Block> found = new ConcurrentHashMap<>();
-	private ResourceKey<Level> dimension;
+	private ClientLevel level;
 	private List<ColoredBox> boxes = List.of();
 	private volatile boolean changed;
 	
@@ -161,9 +160,9 @@ public final class HighlightCmd extends Command
 			return;
 		}
 		
-		if(dimension != MC.level.dimension())
+		if(level != MC.level)
 			clear();
-		dimension = MC.level.dimension();
+		level = MC.level;
 		EVENTS.add(UpdateListener.class, this);
 		EVENTS.add(RenderListener.class, this);
 		
@@ -240,13 +239,14 @@ public final class HighlightCmd extends Command
 		EVENTS.remove(RenderListener.class, this);
 		found.clear();
 		boxes = List.of();
-		dimension = null;
+		level = null;
 	}
 	
 	@Override
 	public void onUpdate()
 	{
-		if(MC.level == null || MC.level.dimension() != dimension)
+		// also when joining another server
+		if(MC.level == null || MC.level != level)
 		{
 			clear();
 			return;

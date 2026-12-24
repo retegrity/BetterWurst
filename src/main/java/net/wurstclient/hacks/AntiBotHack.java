@@ -7,7 +7,12 @@
  */
 package net.wurstclient.hacks;
 
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
+
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.wurstclient.Category;
@@ -56,7 +61,8 @@ public final class AntiBotHack extends Hack
 	/**
 	 * Returns true if the given entity is an NPC/fake player that should be
 	 * ignored. Real players always have an entry in the tab list, so any
-	 * player entity without one is treated as a bot.
+	 * player entity without one is treated as a bot. So is any player with a
+	 * name or UUID that real players can't have.
 	 */
 	public boolean isBot(Entity e)
 	{
@@ -71,6 +77,9 @@ public final class AntiBotHack extends Hack
 		if(player.tickCount < newPlayerDelay.getValueI())
 			return true;
 		
+		if(isNpcProfile(player.getGameProfile()))
+			return true;
+		
 		if(smallHitbox.isChecked() && hasSmallHitbox(player))
 			return true;
 		
@@ -78,6 +87,27 @@ public final class AntiBotHack extends Hack
 			return false;
 		
 		return MC.getConnection().getPlayerInfo(player.getUUID()) == null;
+	}
+	
+	/**
+	 * Returns true if the name or UUID can't belong to a real player.
+	 */
+	public static boolean isNpcProfile(GameProfile profile)
+	{
+		// Citizens and others use version 2 for NPCs. Real players have version
+		// 4, or version 3 on offline-mode servers.
+		UUID uuid = profile.id();
+		if(uuid.version() == 2)
+			return true;
+		
+		// Bedrock players (from Geyser), who can have spaces in their names.
+		if(uuid.getMostSignificantBits() == 0)
+			return false;
+			
+		// Servers don't let anyone else join with a name like this, but NPCs
+		// can have color codes or spaces in their names.
+		String name = profile.name();
+		return name.isEmpty() || !StringUtil.isValidPlayerName(name);
 	}
 	
 	private boolean hasSmallHitbox(AbstractClientPlayer player)

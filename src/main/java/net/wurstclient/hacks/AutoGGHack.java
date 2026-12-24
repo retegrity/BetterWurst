@@ -12,6 +12,7 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.util.StringUtil;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.PacketInputListener;
@@ -196,6 +197,7 @@ public final class AutoGGHack extends Hack
 		if(msg.startsWith("/"))
 			connection.sendCommand(msg.substring(1));
 		else
-			connection.sendChat(msg);
+			// longer messages can't be sent and would disconnect you
+			connection.sendChat(StringUtil.trimChatMessage(msg));
 	}
 }

@@ -8,6 +8,7 @@
 package net.wurstclient.events;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.network.protocol.Packet;
 import net.wurstclient.event.CancellableEvent;
@@ -20,11 +21,26 @@ public interface PacketInputListener extends Listener
 	public static class PacketInputEvent
 		extends CancellableEvent<PacketInputListener>
 	{
-		private final Packet<?> packet;
+		private Packet<?> packet;
+		private final ArrayList<PacketInputListener> notified;
 		
 		public PacketInputEvent(Packet<?> packet)
 		{
+			this(packet, List.of());
+		}
+		
+		/**
+		 * Continues with a packet that a listener has held back.
+		 *
+		 * @param notified
+		 *            the listeners that already know about the packet and don't
+		 *            get it again, see {@link #getNotifiedListeners()}
+		 */
+		public PacketInputEvent(Packet<?> packet,
+			List<PacketInputListener> notified)
+		{
 			this.packet = packet;
+			this.notified = new ArrayList<>(notified);
 		}
 		
 		public Packet<?> getPacket()
@@ -32,11 +48,29 @@ public interface PacketInputListener extends Listener
 			return packet;
 		}
 		
+		public void setPacket(Packet<?> packet)
+		{
+			this.packet = packet;
+		}
+		
+		/**
+		 * The listeners that have received the packet so far, including the
+		 * one that's being called right now.
+		 */
+		public List<PacketInputListener> getNotifiedListeners()
+		{
+			return List.copyOf(notified);
+		}
+		
 		@Override
 		public void fire(ArrayList<PacketInputListener> listeners)
 		{
 			for(PacketInputListener listener : listeners)
 			{
+				if(notified.contains(listener))
+					continue;
+				
+				notified.add(listener);
 				listener.onReceivedPacket(this);
 				
 				if(isCancelled())
