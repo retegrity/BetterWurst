@@ -30,14 +30,17 @@ public final class VClipCmd extends Command
 	 */
 	private static final int BLOCKS_PER_PACKET = 10;
 	private static final int MAX_PACKETS = 20;
+	private static final int MAX_VANILLA_PACKETS = 5;
 	private static final int MAX_DISTANCE = BLOCKS_PER_PACKET * MAX_PACKETS;
 	private static final int SCAN_RANGE = 128;
 	
 	public VClipCmd()
 	{
-		super("vclip", "Lets you clip through blocks vertically.\n"
-			+ "Sends extra movement packets so you can go further than\n"
-			+ "10 blocks. The maximum distance is " + MAX_DISTANCE + " blocks.",
+		super("vclip",
+			"Lets you clip through blocks vertically.\n"
+				+ "Sends extra movement packets so you can go further than\n"
+				+ "10 blocks. The maximum distance is " + MAX_DISTANCE
+				+ " blocks,\n" + "or about 20 on vanilla and Fabric servers.",
 			".vclip <height>", ".vclip (up|down)");
 	}
 	
@@ -137,6 +140,17 @@ public final class VClipCmd extends Command
 		// packets first and the real position last lets us go further.
 		int packets =
 			Math.max(1, (int)Math.ceil(Math.abs(height) / BLOCKS_PER_PACKET));
+		
+		// Vanilla servers compare the squared distance to 100 per packet they
+		// got since their last tick, so they need more packets for the same
+		// distance. One more in case a tick starts in between, but never more
+		// than 5 (including the one that you send every tick while moving),
+		// since they ignore the extra packets then.
+		int vanillaPackets = (int)Math.ceil(height * height / 100);
+		if(vanillaPackets > 1 && vanillaPackets < MAX_VANILLA_PACKETS - 1)
+			vanillaPackets++;
+		if(vanillaPackets <= MAX_VANILLA_PACKETS)
+			packets = Math.max(packets, vanillaPackets);
 		
 		Entity vehicle = p.getVehicle();
 		if(vehicle != null)
