@@ -389,6 +389,7 @@
   "description.wurst.hack.restock": "Automatically restocks your hand with the selected items from your inventory. Works better with FastPlace.",
   "description.wurst.hack.safewalk": "Prevents you from falling off edges.",
   "description.wurst.hack.scaffold": "Automatically places blocks below your feet, with legit server-side rotations. Can also tower straight up and build flat bridges while jumping.",
+  "description.wurst.setting.scaffold.swing_hand": "How Scaffold should swing your hand when placing blocks.",
   "description.wurst.hack.skinderp": "Randomly toggles parts of your skin.",
   "description.wurst.hack.smoothhandbob": "Replaces the bobbing of your hand with a smooth drop, like in old clients: your hand goes down while you are moving and back up when you stop, without swaying around. The world doesn't bob either.\n\nRequires the View Bobbing option to be enabled.",
   "description.wurst.hack.sneak": "Makes you sneak automatically.",
