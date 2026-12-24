@@ -7,22 +7,27 @@
  */
 package net.wurstclient.hacks;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.level.GameType;
-
+import net.minecraft.world.level.block.Block;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.events.ChatInputListener;
@@ -105,14 +110,19 @@ public final class DetectorHack extends Hack implements UpdateListener,
 	// Vanish / gamemode tracking state
 	// ---------------------------------------------------------------
 	
-	private final Map<UUID, GameType> known = new HashMap<>();
-	private final Map<UUID, String> nameCache = new HashMap<>();
-	private final Map<UUID, Integer> firstSeen = new HashMap<>();
-	private final Map<UUID, Integer> pendingRemoval = new HashMap<>();
-	private final Set<UUID> vanished = new HashSet<>();
-	private final Set<String> confirmedLeftByMessage = new HashSet<>();
+	private final Map<UUID, TrackedPlayer> tracked = new HashMap<>();
+	private final Map<UUID, String> vanished = new HashMap<>();
+	private final ArrayList<NameMessage> leaveMessages = new ArrayList<>();
+	private final ArrayList<NameMessage> joinMessages = new ArrayList<>();
 	
+	private ClientPacketListener connection;
 	private int tickCounter;
+	
+	// join and leave messages only explain what happens this many ticks
+	// later, so that an old one doesn't hide a real vanish
+	private static final int MESSAGE_LIFETIME = 100;
+	private static final String PLACEHOLDER = "{player}";
+	private String checkedPatterns;
 	
 	public DetectorHack()
 	{
@@ -131,13 +141,9 @@ public final class DetectorHack extends Hack implements UpdateListener,
 	@Override
 	protected void onEnable()
 	{
-		known.clear();
-		nameCache.clear();
-		firstSeen.clear();
-		pendingRemoval.clear();
-		vanished.clear();
-		confirmedLeftByMessage.clear();
-		tickCounter = 0;
+		resetPlayers();
+		connection = null;
+		checkedPatterns = null;
 		hiddenPlayerFinder.reset();
 		
 		EVENTS.add(UpdateListener.class, this);
@@ -149,6 +155,8 @@ public final class DetectorHack extends Hack implements UpdateListener,
 	@Override
 	protected void onDisable()
 	{
+		resetPlayers();
+		connection = null;
 		EVENTS.remove(UpdateListener.class, this);
 		EVENTS.remove(ChatInputListener.class, this);
 		EVENTS.remove(PacketInputListener.class, this);
@@ -215,96 +223,88 @@ public final class DetectorHack extends Hack implements UpdateListener,
 		else
 			hiddenPlayerFinder.clearSightings();
 		
-		Set<UUID> currentUuids = new HashSet<>();
-		
-		for(PlayerInfo info : MC.player.connection.getOnlinePlayers())
+		// everyone from the last server is gone, but hasn't vanished
+		if(connection != MC.player.connection)
 		{
-			UUID uuid = info.getProfile().id();
-			String name = info.getProfile().name();
-			GameType gm = info.getGameMode();
-			currentUuids.add(uuid);
-			nameCache.put(uuid, name);
-			
-			if(vanished.contains(uuid))
-			{
-				vanished.remove(uuid);
-				known.put(uuid, gm);
-				firstSeen.put(uuid, tickCounter);
-				ChatUtils.message(name + " has unvanished.");
-				continue;
-			}
-			
-			pendingRemoval.remove(uuid);
-			
-			GameType previous = known.get(uuid);
-			if(previous == null)
-			{
-				known.put(uuid, gm);
-				firstSeen.put(uuid, tickCounter);
-				continue;
-			}
-			
-			if(detectGamemodeChanges.isChecked() && previous != gm)
-				ChatUtils.message(name + " changed their gamemode from "
-					+ formatGameMode(previous) + " to " + formatGameMode(gm)
-					+ ".");
-			
-			known.put(uuid, gm);
+			resetPlayers();
+			connection = MC.player.connection;
 		}
 		
-		int minTicks = minPresence.getValueI();
-		for(UUID uuid : known.keySet())
+		checkPatterns();
+		leaveMessages.removeIf(this::isTooOld);
+		joinMessages.removeIf(this::isTooOld);
+		
+		for(PlayerInfo info : connection.getOnlinePlayers())
+			updatePlayer(info);
+		
+		tracked.entrySet()
+			.removeIf(e -> connection.getPlayerInfo(e.getKey()) == null
+				&& shouldForget(e.getKey(), e.getValue()));
+	}
+	
+	private void updatePlayer(PlayerInfo info)
+	{
+		UUID uuid = info.getProfile().id();
+		String name = info.getProfile().name();
+		GameType gameMode = info.getGameMode();
+		
+		TrackedPlayer player = tracked.get(uuid);
+		if(player == null)
 		{
-			if(currentUuids.contains(uuid))
-				continue;
-				
+			tracked.put(uuid, new TrackedPlayer(name, gameMode, tickCounter));
+			leaveMessages.removeIf(m -> m.isAbout(name));
+			
+			// otherwise they left without a message and joined again
+			if(vanished.remove(uuid) != null
+				&& joinMessages.stream().noneMatch(m -> m.isAbout(name)))
+				ChatUtils.message(name + " has unvanished.");
+			
+			return;
+		}
+		
+		player.missingSince = -1;
+		if(detectGamemodeChanges.isChecked() && player.gameMode != gameMode)
+			ChatUtils.message(name + " changed their gamemode from "
+				+ formatGameMode(player.gameMode) + " to "
+				+ formatGameMode(gameMode) + ".");
+		
+		player.gameMode = gameMode;
+	}
+	
+	/**
+	 * Called every tick for players who are missing from the tab list.
+	 * Returns true if there's nothing left to find out about them.
+	 */
+	private boolean shouldForget(UUID uuid, TrackedPlayer player)
+	{
+		if(player.missingSince == -1)
+		{
 			// Hasn't been present long enough to count as a real player -
 			// most likely a fake/NPC player briefly flickering in the tab
 			// list. Drop it silently, no message, no vanish tracking.
-			int seenSince = firstSeen.getOrDefault(uuid, tickCounter);
-			if(tickCounter - seenSince < minTicks)
-				continue;
-			
-			String name = nameCache.getOrDefault(uuid, uuid.toString());
-			
-			if(confirmedLeftByMessage.remove(name))
-			{
-				pendingRemoval.remove(uuid);
-				continue;
-			}
-			
-			pendingRemoval.putIfAbsent(uuid, tickCounter);
-		}
-		
-		// Clean up anything that both left the tablist AND isn't being
-		// tracked for removal (either confirmed-left, or too-short-lived
-		// to count - both cases fall through without entering
-		// pendingRemoval above).
-		known.keySet().removeIf(uuid -> {
-			if(currentUuids.contains(uuid))
-				return false;
-			if(pendingRemoval.containsKey(uuid))
-				return false;
-			firstSeen.remove(uuid);
-			return true;
-		});
-		
-		int delay = vanishDelay.getValueI();
-		pendingRemoval.entrySet().removeIf(e -> {
-			UUID uuid = e.getKey();
-			if(currentUuids.contains(uuid))
+			if(tickCounter - player.firstSeen < minPresence.getValueI())
 				return true;
 			
-			if(tickCounter - e.getValue() < delay)
-				return false;
-			
-			String name = nameCache.getOrDefault(uuid, uuid.toString());
-			vanished.add(uuid);
-			known.remove(uuid);
-			firstSeen.remove(uuid);
-			ChatUtils.message(name + " has vanished.");
+			player.missingSince = tickCounter;
+		}
+		
+		if(leaveMessages.removeIf(m -> m.isAbout(player.name)))
 			return true;
-		});
+		
+		if(tickCounter - player.missingSince < vanishDelay.getValueI())
+			return false;
+			
+		vanished.put(uuid, player.name);
+		ChatUtils.message(player.name + " has vanished.");
+		return true;
+	}
+	
+	private void resetPlayers()
+	{
+		tracked.clear();
+		vanished.clear();
+		leaveMessages.clear();
+		joinMessages.clear();
 	}
 	
 	private String formatGameMode(GameType gm)
@@ -319,20 +319,134 @@ public final class DetectorHack extends Hack implements UpdateListener,
 	@Override
 	public void onReceivedMessage(ChatInputEvent event)
 	{
-		String plain = event.getComponent().getString();
+		Component message = event.getComponent();
 		
-		String leaveRegex = customJoinLeaveMessages.isChecked()
-			? patternToRegex(leavePattern.getValue())
-			: patternToRegex("{player} left the game");
+		String left = findPlayer(message, "multiplayer.player.left",
+			"{player} left the game", leavePattern);
+		if(left != null)
+			leaveMessages.add(new NameMessage(left, tickCounter));
 		
-		Matcher m = Pattern.compile(leaveRegex).matcher(plain);
-		if(m.matches())
-			confirmedLeftByMessage.add(m.group("player"));
+		String joined = findPlayer(message, "multiplayer.player.joined",
+			"{player} joined the game", joinPattern);
+		if(joined != null)
+			joinMessages.add(new NameMessage(joined, tickCounter));
 	}
 	
-	private String patternToRegex(String pattern)
+	/**
+	 * Returns who the join or leave message is about, or null if it's a
+	 * different message.
+	 */
+	private String findPlayer(Component message, String vanillaKey,
+		String vanillaPattern, TextFieldSetting customPattern)
 	{
-		String escaped = Pattern.quote(pattern);
-		return escaped.replace("{player}", "\\E(?<player>.+)\\Q");
+		// vanilla's message, which is shown in the language of your game
+		String name = findTranslatedPlayer(message, vanillaKey);
+		if(name != null)
+			return name;
+		
+		// servers with plugins can send the same message as normal text
+		String text = ChatFormatting.stripFormatting(message.getString());
+		name = matchPattern(vanillaPattern, text);
+		if(name != null || !customJoinLeaveMessages.isChecked())
+			return name;
+		
+		return matchPattern(customPattern.getValue(), text);
+	}
+	
+	private String findTranslatedPlayer(Component message, String key)
+	{
+		// there's also "multiplayer.player.joined.renamed"
+		if(message.getContents() instanceof TranslatableContents contents
+			&& contents.getKey().startsWith(key)
+			&& contents.getArgs().length > 0)
+			return contents.getArgs()[0] instanceof Component name
+				? name.getString() : String.valueOf(contents.getArgs()[0]);
+		
+		// other hacks can add text around the message
+		for(Component sibling : message.getSiblings())
+		{
+			String name = findTranslatedPlayer(sibling, key);
+			if(name != null)
+				return name;
+		}
+		
+		return null;
+	}
+	
+	private String matchPattern(String pattern, String text)
+	{
+		// can't tell who the message is about
+		if(!pattern.contains(PLACEHOLDER))
+			return null;
+		
+		String regex =
+			Arrays.stream(pattern.split(Pattern.quote(PLACEHOLDER), -1))
+				.map(Pattern::quote).collect(Collectors.joining("(.+)"));
+		Matcher matcher = Pattern.compile(regex).matcher(text);
+		return matcher.matches() ? matcher.group(1) : null;
+	}
+	
+	/**
+	 * Warns you once about patterns that can't work.
+	 */
+	private void checkPatterns()
+	{
+		String patterns = customJoinLeaveMessages.isChecked()
+			? leavePattern.getValue() + "\n" + joinPattern.getValue() : null;
+		if(Objects.equals(patterns, checkedPatterns))
+			return;
+		
+		checkedPatterns = patterns;
+		if(patterns == null)
+			return;
+		
+		if(!leavePattern.getValue().contains(PLACEHOLDER)
+			|| !joinPattern.getValue().contains(PLACEHOLDER))
+			ChatUtils.warning("Detector's join and leave message patterns only"
+				+ " work with " + PLACEHOLDER + " in them.");
+	}
+	
+	private boolean isTooOld(NameMessage message)
+	{
+		return tickCounter - message.tick > MESSAGE_LIFETIME;
+	}
+	
+	private static final class TrackedPlayer
+	{
+		private final String name;
+		private final int firstSeen;
+		private GameType gameMode;
+		
+		// -1 while they're in the tab list
+		private int missingSince = -1;
+		
+		private TrackedPlayer(String name, GameType gameMode, int firstSeen)
+		{
+			this.name = name;
+			this.gameMode = gameMode;
+			this.firstSeen = firstSeen;
+		}
+	}
+	
+	/**
+	 * A join or leave message, with the name the way it was shown.
+	 */
+	private record NameMessage(String shownName, int tick)
+	{
+		private NameMessage
+		{
+			shownName = ChatFormatting.stripFormatting(shownName);
+		}
+		
+		/**
+		 * The shown name can also have a rank or team prefix.
+		 */
+		private boolean isAbout(String name)
+		{
+			return Pattern
+				.compile("(?<![A-Za-z0-9_])" + Pattern.quote(name)
+					+ "(?![A-Za-z0-9_])", Pattern.CASE_INSENSITIVE)
+				.matcher(shownName).find();
+		}
 	}
 }
