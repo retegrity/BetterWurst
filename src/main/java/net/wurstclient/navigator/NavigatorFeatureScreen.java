@@ -234,6 +234,17 @@ public final class NavigatorFeatureScreen extends NavigatorScreen
 		setContentHeight(getStringHeight(text));
 	}
 	
+	/**
+	 * Focuses the first button if this was opened with the keyboard, but not
+	 * while space is still held down, since that would keep pressing it.
+	 */
+	@Override
+	protected void setInitialFocus()
+	{
+		if(!InputConstants.isKeyDown(InputConstants.KEY_SPACE))
+			super.setInitialFocus();
+	}
+	
 	@Override
 	protected void onKeyPress(KeyEvent extractor)
 	{
