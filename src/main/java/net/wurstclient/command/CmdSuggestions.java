@@ -108,7 +108,8 @@ public enum CmdSuggestions
 	
 	private static Command getCmd(String input)
 	{
-		String name = input.substring(1).split(" ")[0];
+		// the limit keeps the empty name of ". " instead of returning no name
+		String name = input.substring(1).split(" ", 2)[0];
 		return getCmds()
 			.filter(cmd -> cmd.getName().substring(1).equalsIgnoreCase(name))
 			.findFirst().orElse(null);
