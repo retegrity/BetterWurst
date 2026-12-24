@@ -54,6 +54,7 @@ public final class AutoChatGameHack extends Hack
 	implements ChatInputListener, UpdateListener
 {
 	private static final int MAX_QUESTION_LINES = 4;
+	private static final int MAX_MESSAGE_LENGTH = 256;
 	
 	private final SliderSetting reactionTime = new SliderSetting(
 		"Reaction time", "description.wurst.setting.autochatgame.reaction_time",
@@ -76,6 +77,7 @@ public final class AutoChatGameHack extends Hack
 	
 	// null while not between a header and the end of its question
 	private ArrayList<String> questionLines;
+	private ClientPacketListener questionConnection;
 	private PendingAnswer pendingAnswer;
 	
 	// printed in the next tick, since printing to chat from inside a chat
@@ -120,9 +122,14 @@ public final class AutoChatGameHack extends Hack
 		if(text.equalsIgnoreCase("CHAT GAME"))
 		{
 			questionLines = new ArrayList<>();
+			questionConnection = MC.getConnection();
 			pendingAnswer = null;
 			return;
 		}
+		
+		// don't mix the rest of a question with the chat of another server
+		if(MC.getConnection() != questionConnection)
+			questionLines = null;
 		
 		if(questionLines != null)
 		{
@@ -157,8 +164,9 @@ public final class AutoChatGameHack extends Hack
 			return;
 		}
 		
+		// trying to send a message that's too long would disconnect you
 		String answer = solution.answer();
-		if(answer == null)
+		if(answer == null || answer.length() > MAX_MESSAGE_LENGTH)
 		{
 			deferredMessage =
 				() -> ChatUtils.warning("Couldn't solve: " + question);
@@ -184,7 +192,7 @@ public final class AutoChatGameHack extends Hack
 			mentions.add(wordPattern(solution.solution()));
 		
 		pendingAnswer = new PendingAnswer(answer, mentions,
-			System.nanoTime() + (long)(seconds * 1e9));
+			System.nanoTime() + (long)(seconds * 1e9), MC.getConnection());
 	}
 	
 	@Override
@@ -199,8 +207,9 @@ public final class AutoChatGameHack extends Hack
 		if(pendingAnswer == null || System.nanoTime() < pendingAnswer.sendTime)
 			return;
 		
+		// drop the answer if you've joined another server in the meantime
 		ClientPacketListener connection = MC.getConnection();
-		if(connection != null)
+		if(connection != null && connection == pendingAnswer.connection)
 			connection.sendChat(pendingAnswer.answer);
 		pendingAnswer = null;
 	}
@@ -225,7 +234,7 @@ public final class AutoChatGameHack extends Hack
 	}
 	
 	private record PendingAnswer(String answer, List<Pattern> mentions,
-		long sendTime)
+		long sendTime, ClientPacketListener connection)
 	{
 		private boolean isMentionedIn(String message)
 		{
