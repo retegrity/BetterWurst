@@ -11,12 +11,19 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
@@ -47,7 +54,10 @@ public final class GhostBlocksHack extends Hack
 	private final Map<BlockPos, BlockState> heldBackChanges =
 		new ConcurrentHashMap<>();
 	
-	private ClientLevel level;
+	// what the ghost blocks have used up without "Infinite blocks", by
+	// inventory slot
+	private final Map<Integer, UsedStack> usedStacks =
+		new ConcurrentHashMap<>();
 	
 	public GhostBlocksHack()
 	{
@@ -61,7 +71,7 @@ public final class GhostBlocksHack extends Hack
 	protected void onEnable()
 	{
 		heldBackChanges.clear();
-		level = MC.level;
+		usedStacks.clear();
 		EVENTS.add(PacketOutputListener.class, this);
 		EVENTS.add(PacketInputListener.class, this);
 	}
@@ -72,8 +82,8 @@ public final class GhostBlocksHack extends Hack
 		EVENTS.remove(PacketOutputListener.class, this);
 		EVENTS.remove(PacketInputListener.class, this);
 		
-		// only resync if we're still in the same world
-		if(level != null && level == MC.level)
+		ClientLevel level = MC.level;
+		if(level != null)
 		{
 			// apply the server's block changes that were held back
 			heldBackChanges.forEach((pos, state) -> level
@@ -83,15 +93,43 @@ public final class GhostBlocksHack extends Hack
 			// undone once the server confirms it. Confirming everything at
 			// once puts back the real block states of all ghost blocks.
 			level.handleBlockChangedAck(Integer.MAX_VALUE);
+			
+			// the server doesn't know that these were used
+			Inventory inventory = MC.player.getInventory();
+			usedStacks.forEach((slot, used) -> {
+				if(used.isUnchanged(inventory.getItem(slot)))
+					inventory.setItem(slot, used.original);
+			});
 		}
 		
 		heldBackChanges.clear();
-		level = null;
+		usedStacks.clear();
 	}
 	
 	public boolean shouldKeepPlacedItem()
 	{
 		return isEnabled() && infiniteBlocks.isChecked();
+	}
+	
+	/**
+	 * Called right before a placed block is taken from the stack, unless it's
+	 * kept because of "Infinite blocks".
+	 */
+	public void onPlacedItemUsed(LocalPlayer player, ItemStack stack)
+	{
+		if(!isEnabled() || player.hasInfiniteMaterials())
+			return;
+		
+		int slot = stack == player.getOffhandItem() ? Inventory.SLOT_OFFHAND
+			: player.getInventory().getSelectedSlot();
+		UsedStack used = usedStacks.get(slot);
+		if(used == null || !used.isUnchanged(stack))
+		{
+			used = new UsedStack(stack.copy());
+			usedStacks.put(slot, used);
+		}
+		
+		used.count--;
 	}
 	
 	@Override
@@ -123,10 +161,29 @@ public final class GhostBlocksHack extends Hack
 	@Override
 	public void onReceivedPacket(PacketInputEvent event)
 	{
+		Packet<?> packet = event.getPacket();
+		
+		// sent when you join, die or change dimensions, which replaces the
+		// world and the inventory
+		if(packet instanceof ClientboundLoginPacket
+			|| packet instanceof ClientboundRespawnPacket)
+		{
+			heldBackChanges.clear();
+			usedStacks.clear();
+			return;
+		}
+		
+		// same for a chunk that gets sent again
+		if(packet instanceof ClientboundLevelChunkWithLightPacket p)
+		{
+			heldBackChanges.keySet().removeIf(
+				pos -> SectionPos.blockToSectionCoord(pos.getX()) == p.getX()
+					&& SectionPos.blockToSectionCoord(pos.getZ()) == p.getZ());
+			return;
+		}
+		
 		if(!freezeWorld.isChecked())
 			return;
-		
-		Packet<?> packet = event.getPacket();
 		
 		if(packet instanceof ClientboundBlockUpdatePacket p)
 		{
@@ -140,6 +197,31 @@ public final class GhostBlocksHack extends Hack
 			p.runUpdates(
 				(pos, state) -> heldBackChanges.put(pos.immutable(), state));
 			event.cancel();
+		}
+	}
+	
+	private static final class UsedStack
+	{
+		private final ItemStack original;
+		private int count;
+		
+		private UsedStack(ItemStack original)
+		{
+			this.original = original;
+			count = original.getCount();
+		}
+		
+		/**
+		 * Whether only ghost blocks have changed the stack. Otherwise, the
+		 * server has already corrected it.
+		 */
+		private boolean isUnchanged(ItemStack stack)
+		{
+			if(count <= 0)
+				return stack.isEmpty();
+			
+			return stack.getCount() == count
+				&& ItemStack.isSameItemSameComponents(stack, original);
 		}
 	}
 }

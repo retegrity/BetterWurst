@@ -26,6 +26,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -272,8 +273,10 @@ public final class BlockEspHack extends Hack implements UpdateListener,
 		{
 			case ID ->
 			{
+				// blocks that don't exist in this version turn into air
 				Block block = lastId;
-				yield (pos, state) -> state.getBlock() == block;
+				yield block == Blocks.AIR ? (pos, state) -> false
+					: (pos, state) -> state.getBlock() == block;
 			}
 			
 			// a set of blocks is much faster than looking up block names
@@ -283,6 +286,7 @@ public final class BlockEspHack extends Hack implements UpdateListener,
 					Collections.newSetFromMap(new IdentityHashMap<>());
 				for(String name : lastMultiIdList)
 					blocks.add(BlockUtils.getBlockFromName(name));
+				blocks.remove(Blocks.AIR);
 				yield (pos, state) -> blocks.contains(state.getBlock());
 			}
 		};

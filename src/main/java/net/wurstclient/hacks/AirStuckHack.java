@@ -8,6 +8,7 @@
 package net.wurstclient.hacks;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 import net.wurstclient.Category;
@@ -34,7 +35,9 @@ public final class AirStuckHack extends Hack
 			+ " 4 seconds, unless flying is allowed there.",
 		false);
 	
+	private LocalPlayer frozenPlayer;
 	private boolean frozen;
+	private boolean answeringTeleport;
 	private Vec3 position;
 	private Vec3 velocity;
 	
@@ -49,6 +52,7 @@ public final class AirStuckHack extends Hack
 	protected void onEnable()
 	{
 		frozen = false;
+		answeringTeleport = false;
 		EVENTS.add(UpdateListener.class, this);
 		EVENTS.add(PreMotionListener.class, this);
 		EVENTS.add(PacketOutputListener.class, this);
@@ -62,16 +66,28 @@ public final class AirStuckHack extends Hack
 		EVENTS.remove(PacketOutputListener.class, this);
 		
 		// keep falling as if nothing happened
-		if(frozen && MC.player != null)
+		if(frozen && MC.player != null && MC.player == frozenPlayer)
 			MC.player.setDeltaMovement(velocity);
 		
 		frozen = false;
+		frozenPlayer = null;
 	}
 	
 	@Override
 	public void onUpdate()
 	{
 		LocalPlayer player = MC.player;
+		
+		// Respawning, changing dimensions and joining a server create a new
+		// player. If the position has changed since the last tick, you've been
+		// teleported. Takes one tick to find out if there's ground now.
+		if(frozen
+			&& (player != frozenPlayer || !player.position().equals(position)))
+		{
+			frozen = false;
+			return;
+		}
+		
 		if(!frozen)
 		{
 			// waits until you are in the air
@@ -80,6 +96,7 @@ public final class AirStuckHack extends Hack
 				return;
 			
 			frozen = true;
+			frozenPlayer = player;
 			position = player.position();
 			velocity = player.getDeltaMovement();
 		}
@@ -91,7 +108,7 @@ public final class AirStuckHack extends Hack
 	@Override
 	public void onPreMotion()
 	{
-		if(!frozen)
+		if(!isHoldingPlayer())
 			return;
 		
 		// undo whatever moved the player this tick
@@ -100,14 +117,47 @@ public final class AirStuckHack extends Hack
 		player.setDeltaMovement(Vec3.ZERO);
 	}
 	
+	private boolean isHoldingPlayer()
+	{
+		return frozen && MC.player == frozenPlayer;
+	}
+	
+	/**
+	 * Whether the server isn't getting any movement packets. AirBreak needs
+	 * them to work.
+	 */
+	public boolean isHidingMovement()
+	{
+		return isEnabled() && isHoldingPlayer() && !sendRotations.isChecked();
+	}
+	
 	@Override
 	public void onSentPacket(PacketOutputEvent event)
 	{
+		// Vanilla answers a teleport with two packets, the second one says
+		// where you are now.
+		if(event.getPacket() instanceof ServerboundAcceptTeleportationPacket)
+		{
+			answeringTeleport = true;
+			return;
+		}
+		
+		if(answeringTeleport
+			&& event.getPacket() instanceof ServerboundMovePlayerPacket)
+		{
+			answeringTeleport = false;
+			return;
+		}
+		
 		// The server only moves you when you tell it to. Hovering in place
 		// would get you kicked for flying after a few seconds, but sending
 		// nothing doesn't, since the last position it got was still falling.
-		if(!frozen || !(event
+		if(!isHoldingPlayer() || !(event
 			.getPacket() instanceof ServerboundMovePlayerPacket packet))
+			return;
+		
+		if(sendRotations.isChecked()
+			&& WURST.getHax().airBreakHack.isSendingPacket())
 			return;
 		
 		if(!sendRotations.isChecked() || !packet.hasRotation())

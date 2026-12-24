@@ -19,6 +19,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.wurstclient.WurstClient;
+import net.wurstclient.hacks.GhostBlocksHack;
 
 @Mixin(BlockItem.class)
 public abstract class BlockItemMixin
@@ -33,10 +34,15 @@ public abstract class BlockItemMixin
 	private void wrapConsume(ItemStack stack, int amount, LivingEntity entity,
 		Operation<Void> original, BlockPlaceContext context)
 	{
-		if(entity instanceof LocalPlayer
-			&& WurstClient.INSTANCE.getHax().ghostBlocksHack
-				.shouldKeepPlacedItem())
-			return;
+		if(entity instanceof LocalPlayer player)
+		{
+			GhostBlocksHack ghostBlocks =
+				WurstClient.INSTANCE.getHax().ghostBlocksHack;
+			if(ghostBlocks.shouldKeepPlacedItem())
+				return;
+			
+			ghostBlocks.onPlacedItemUsed(player, stack);
+		}
 		
 		original.call(stack, amount, entity);
 	}
