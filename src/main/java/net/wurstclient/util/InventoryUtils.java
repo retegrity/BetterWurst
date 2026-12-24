@@ -230,6 +230,19 @@ public enum InventoryUtils
 	}
 	
 	/**
+	 * Whether there is room for another stack in your hotbar. Otherwise,
+	 * shift-clicking an item in your inventory wouldn't do anything.
+	 */
+	public static boolean hasFreeHotbarSlot()
+	{
+		for(int i = 0; i < 9; i++)
+			if(MC.player.getInventory().getItem(i).isEmpty())
+				return true;
+			
+		return false;
+	}
+	
+	/**
 	 * Whether the server thinks you're standing still: not moving, jumping,
 	 * sprinting or sneaking. Grim's MultiActionsC flags (and cancels)
 	 * inventory clicks otherwise, since you can't do those things with your
