@@ -21,7 +21,7 @@ public interface PacketInputListener extends Listener
 	public static class PacketInputEvent
 		extends CancellableEvent<PacketInputListener>
 	{
-		private final Packet<?> packet;
+		private Packet<?> packet;
 		private final ArrayList<PacketInputListener> notified;
 		
 		public PacketInputEvent(Packet<?> packet)
@@ -46,6 +46,11 @@ public interface PacketInputListener extends Listener
 		public Packet<?> getPacket()
 		{
 			return packet;
+		}
+		
+		public void setPacket(Packet<?> packet)
+		{
+			this.packet = packet;
 		}
 		
 		/**
